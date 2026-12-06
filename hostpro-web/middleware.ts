@@ -16,9 +16,16 @@ const PUBLIC_PATHS = [
   "/api/v1/auth/refresh",
   "/api/v1/auth/forgot-password",
   "/api/v1/auth/reset-password",
+  "/api/v1/auth/verify-email",
   "/api/v1/auth/demo",
+  "/api/v1/auth/google",
+  "/verify-email",
   "/api/health",
   "/api/webhooks/stripe",
+  // Export iCal — récupéré sans authentification par les plateformes externes
+  // (Airbnb/Booking/Abritel), exactement comme leurs propres URL d'export.
+  // Volontairement minimal : seules les dates sont exposées (voir route.ts).
+  "/api/v1/ical/export",
   "/sw.js",
 ];
 
@@ -62,7 +69,40 @@ const BLOCKED_UA = /sqlmap|nikto|nessus|masscan|ZmEu|dirbuster|acunetix|nuclei|w
 // ── Security headers (applied to ALL responses) ───────────────────────────────
 const isProd = process.env.NODE_ENV === "production";
 
+// Content-Security-Policy — barrière anti-XSS.
+//  • connect-src 'self'  → même si un script est injecté, il ne peut PAS
+//    exfiltrer de données vers un domaine tiers (fetch/XHR/WebSocket bloqués).
+//  • base-uri / form-action 'self' → empêche le détournement d'URLs relatives
+//    et l'envoi de formulaires vers un domaine attaquant.
+//  • object-src 'none' + frame-ancestors 'none' → plugins & clickjacking bloqués.
+//  • 'unsafe-inline' sur script-src est requis par l'hydratation inline de
+//    Next.js 14 (App Router) ; le verrouillage de connect-src/base-uri/form-action
+//    neutralise l'exfiltration, qui est le vrai objectif d'une XSS.
+//  • next/font auto-héberge les polices → aucune source externe nécessaire.
+// Exception contrôlée : Cloudflare Turnstile (CAPTCHA) charge un script et
+// affiche son challenge dans une iframe depuis challenges.cloudflare.com.
+const TURNSTILE = "https://challenges.cloudflare.com";
+
+const CSP_DIRECTIVES = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline' ${TURNSTILE}`,
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https:",
+  "font-src 'self' data:",
+  `connect-src 'self' ${TURNSTILE}`,
+  "media-src 'self'",
+  "worker-src 'self' blob:",
+  "manifest-src 'self'",
+  `frame-src 'self' ${TURNSTILE}`,
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+  ...(isProd ? ["upgrade-insecure-requests"] : []),
+];
+
 const SECURITY_HEADERS: Record<string, string> = {
+  "Content-Security-Policy":       CSP_DIRECTIVES.join("; "),
   "X-Frame-Options":               "DENY",
   "X-Content-Type-Options":        "nosniff",
   "Referrer-Policy":               "strict-origin-when-cross-origin",
@@ -135,17 +175,18 @@ export function middleware(request: NextRequest) {
   }
 
   // ── 6. Static / Next.js internals — allow without auth ───────────────────
-  if (
+  // Images/polices du dossier /public (public par nature) : on les autorise par
+  // extension pour qu'ils ne soient pas redirigés vers /login — ex : hostpro-logo.svg
+  // (icône de notification) ou apple-touch-icon.png. On N'inclut PAS .json/.map
+  // pour éviter d'exposer des source maps ou des données.
+  const isStaticAsset =
     pathname.startsWith("/_next/") ||
-    pathname.startsWith("/favicon") ||
-    pathname.startsWith("/icon-") ||
+    /\.(svg|png|jpe?g|webp|avif|gif|ico|woff2?|ttf|otf|eot|txt|xml|webmanifest)$/i.test(pathname);
+  if (
+    isStaticAsset ||
     pathname.startsWith("/apple-splash") ||
-    pathname.startsWith("/robots") ||
-    pathname.startsWith("/sitemap") ||
     pathname === "/sw.js" ||
-    pathname === "/manifest.json" ||
-    pathname === "/browserconfig.xml" ||
-    pathname === "/og-image.png"
+    pathname === "/manifest.json"
   ) {
     return applySecurityHeaders(NextResponse.next(), ip);
   }

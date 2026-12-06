@@ -1,8 +1,8 @@
 const PLATFORMS: Record<string, { bg: string; color: string; label: string }> = {
-  airbnb:  { bg: 'rgba(255,90,95,0.12)',  color: '#FF5A5F', label: 'Airbnb'   },
+  airbnb:  { bg: 'rgba(255,90,95,0.12)',  color: '#C51950', label: 'Airbnb'   },
   booking: { bg: 'rgba(0,53,128,0.1)',    color: '#003580', label: 'Booking'  },
   abritel: { bg: 'rgba(255,107,53,0.12)', color: '#FF6B35', label: 'Abritel'  },
-  direct:  { bg: 'rgba(107,90,96,0.1)',   color: '#6B5A60', label: 'Direct'   },
+  direct:  { bg: 'rgba(107,90,96,0.1)',   color: '#8A6B76', label: 'Direct'   },
 };
 
 interface PlatformBadgeProps {
@@ -20,7 +20,7 @@ export function PlatformBadge({ platform, size = 'sm' }: PlatformBadgeProps) {
       background: cfg.bg,
       color: cfg.color,
       fontSize: fs,
-      fontFamily: "'JetBrains Mono', ui-monospace, monospace",
+      fontFamily: "var(--font-body)",
       fontWeight: 700,
       letterSpacing: '0.06em',
       padding: px,

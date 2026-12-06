@@ -23,7 +23,8 @@ export interface RateLimitResult {
 export async function checkRateLimit(
   key: string,
   limit: number,
-  windowMs: number
+  windowMs: number,
+  opts: { failClosed?: boolean } = {}
 ): Promise<RateLimitResult> {
   const now = new Date();
   const windowEnd = new Date(now.getTime() + windowMs);
@@ -53,8 +54,14 @@ export async function checkRateLimit(
 
     return { allowed, remaining, resetAt, retryAfterSeconds };
   } catch (err) {
-    // On DB error, fail open (allow request) but log
-    console.error("[rate-limit] DB error — failing open:", err);
+    console.error("[rate-limit] DB error:", err);
+    if (opts.failClosed) {
+      // SECURITY: sur les endpoints d'auth, on échoue FERMÉ — une panne DB ne
+      // doit pas ouvrir la porte à une attaque par force brute. Le client est
+      // invité à réessayer plus tard plutôt que d'obtenir un accès illimité.
+      return { allowed: false, remaining: 0, resetAt: windowEnd, retryAfterSeconds: 30 };
+    }
+    // Endpoints non sensibles : on privilégie la disponibilité (fail-open).
     return { allowed: true, remaining: limit, resetAt: windowEnd, retryAfterSeconds: 0 };
   }
 }
@@ -74,17 +81,17 @@ export async function cleanupExpiredRateLimits(): Promise<void> {
 
 // ── Preset limiters ───────────────────────────────────────────────────────────
 
-/** Login: 5 attempts / 15 min per IP */
+/** Login: 5 attempts / 15 min per IP — fail-closed (anti brute-force). */
 export const loginRateLimit = (ip: string) =>
-  checkRateLimit(`auth:login:${ip}`, 5, 15 * 60_000);
+  checkRateLimit(`auth:login:${ip}`, 5, 15 * 60_000, { failClosed: true });
 
-/** Register: 3 accounts / hour per IP */
+/** Register: 3 accounts / hour per IP — fail-closed. */
 export const registerRateLimit = (ip: string) =>
-  checkRateLimit(`auth:register:${ip}`, 3, 60 * 60_000);
+  checkRateLimit(`auth:register:${ip}`, 3, 60 * 60_000, { failClosed: true });
 
-/** Password reset: 5 requests / hour per IP */
+/** Password reset: 5 requests / hour per IP — fail-closed. */
 export const resetRateLimit = (ip: string) =>
-  checkRateLimit(`auth:reset:${ip}`, 5, 60 * 60_000);
+  checkRateLimit(`auth:reset:${ip}`, 5, 60 * 60_000, { failClosed: true });
 
 /** General API: 120 req / min per IP (serverless-safe supplement) */
 export const apiRateLimit = (ip: string) =>

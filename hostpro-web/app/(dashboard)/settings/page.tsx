@@ -5,10 +5,10 @@ import { useAuthStore } from "@/stores/authStore";
 import { Property } from "@/types";
 import { Plus, Save, Lock, User, Link, MessageSquare } from "lucide-react";
 
-const INK = "#1A0E12";
-const INK_SOFT = "#6B5A60";
-const ROSE = "#E02060";
-const PAPER = "#F4F2F0";
+const INK = "#2A0E1B";
+const INK_SOFT = "#8A6B76";
+const ROSE = "#C51950";
+const PAPER = "#F5EAEC";
 
 const inputStyle: React.CSSProperties = {
   border: "1px solid rgba(0,0,0,0.12)", borderRadius: 10,
@@ -17,7 +17,7 @@ const inputStyle: React.CSSProperties = {
 };
 
 export default function SettingsPage() {
-  const { user, setAuth, accessToken, refreshToken, tenantId } = useAuthStore();
+  const { user, setAuth, tenantId } = useAuthStore();
   const [tab, setTab] = useState("profile");
   const [properties, setProperties] = useState<Property[]>([]);
   const [feedForm, setFeedForm] = useState({
@@ -65,8 +65,8 @@ export default function SettingsPage() {
     setProfileSaved(false);
     try {
       const r = await profileApi.update({ full_name: profileForm.full_name });
-      if (user && accessToken && refreshToken && tenantId) {
-        setAuth({ ...user, full_name: r.data.full_name }, accessToken, refreshToken, tenantId);
+      if (user) {
+        setAuth({ ...user, full_name: r.data.full_name }, undefined, undefined, tenantId ?? undefined);
       }
       setProfileSaved(true);
       setTimeout(() => setProfileSaved(false), 3000);
@@ -146,7 +146,7 @@ export default function SettingsPage() {
               padding: "9px 16px", borderRadius: 10, fontSize: 13, fontWeight: 600,
               border: "none", cursor: "pointer",
               background: tab === value ? INK : "transparent",
-              color: tab === value ? "#F4F2F0" : INK_SOFT,
+              color: tab === value ? "#F5EAEC" : INK_SOFT,
             }}
           >
             <Icon size={14} />
@@ -159,12 +159,12 @@ export default function SettingsPage() {
       {tab === "profile" && (
         <div className="max-w-2xl space-y-6">
           {/* Avatar placeholder */}
-          <div style={{ background: "white", borderRadius: 18, border: "1px solid rgba(0,0,0,0.05)", padding: 22, boxShadow: "0 2px 8px rgba(0,0,0,0.04)" }}>
-            <h2 style={{ fontWeight: 800, color: INK, marginBottom: 20, fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>Photo de profil</h2>
+          <div className="hp-stat-card" style={{ background: "white", borderRadius: 18, border: "1px solid rgba(0,0,0,0.05)", padding: 22, boxShadow: "0 2px 8px rgba(0,0,0,0.04)" }}>
+            <h2 style={{ fontWeight: 800, color: INK, marginBottom: 20, fontFamily: "var(--font-body)" }}>Photo de profil</h2>
             <div className="flex items-center gap-5">
               <div style={{
                 width: 80, height: 80,
-                background: "linear-gradient(135deg, rgba(224,32,96,0.15), rgba(224,32,96,0.05))",
+                background: "linear-gradient(135deg, rgba(197,25,80,0.15), rgba(224,32,96,0.05))",
                 borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center",
                 border: "2px solid rgba(224,32,96,0.2)",
               }}>
@@ -185,12 +185,12 @@ export default function SettingsPage() {
           </div>
 
           {/* Profile form */}
-          <div style={{ background: "white", borderRadius: 18, border: "1px solid rgba(0,0,0,0.05)", padding: 22, boxShadow: "0 2px 8px rgba(0,0,0,0.04)" }}>
+          <div className="hp-stat-card" style={{ background: "white", borderRadius: 18, border: "1px solid rgba(0,0,0,0.05)", padding: 22, boxShadow: "0 2px 8px rgba(0,0,0,0.04)" }}>
             <div className="flex items-center gap-3 mb-5">
               <div style={{ width: 36, height: 36, background: "rgba(224,32,96,0.08)", borderRadius: 10, display: "flex", alignItems: "center", justifyContent: "center" }}>
                 <User size={15} style={{ color: ROSE }} />
               </div>
-              <h2 style={{ fontWeight: 800, color: INK, fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>Informations personnelles</h2>
+              <h2 style={{ fontWeight: 800, color: INK, fontFamily: "var(--font-body)" }}>Informations personnelles</h2>
             </div>
 
             <form onSubmit={saveProfile} className="space-y-4">
@@ -235,17 +235,17 @@ export default function SettingsPage() {
           </div>
 
           {/* Password form */}
-          <div style={{ background: "white", borderRadius: 18, border: "1px solid rgba(0,0,0,0.05)", padding: 22, boxShadow: "0 2px 8px rgba(0,0,0,0.04)" }}>
+          <div className="hp-stat-card" style={{ background: "white", borderRadius: 18, border: "1px solid rgba(0,0,0,0.05)", padding: 22, boxShadow: "0 2px 8px rgba(0,0,0,0.04)" }}>
             <div className="flex items-center gap-3 mb-5">
               <div style={{ width: 36, height: 36, background: "rgba(224,32,96,0.08)", borderRadius: 10, display: "flex", alignItems: "center", justifyContent: "center" }}>
                 <Lock size={15} style={{ color: ROSE }} />
               </div>
-              <h2 style={{ fontWeight: 800, color: INK, fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>Changer le mot de passe</h2>
+              <h2 style={{ fontWeight: 800, color: INK, fontFamily: "var(--font-body)" }}>Changer le mot de passe</h2>
             </div>
 
             <form onSubmit={changePassword} className="space-y-4">
               {pwError && (
-                <div style={{ background: "rgba(192,0,64,0.06)", border: "1px solid rgba(192,0,64,0.2)", color: "#C00040", borderRadius: 10, padding: "12px 16px", fontSize: 13 }}>{pwError}</div>
+                <div style={{ background: "rgba(192,0,64,0.06)", border: "1px solid rgba(192,0,64,0.2)", color: "#96123B", borderRadius: 10, padding: "12px 16px", fontSize: 13 }}>{pwError}</div>
               )}
               {pwSuccess && (
                 <div style={{ background: "rgba(27,122,74,0.08)", border: "1px solid rgba(27,122,74,0.2)", color: "#1B7A4A", borderRadius: 10, padding: "12px 16px", fontSize: 13 }}>
@@ -274,7 +274,7 @@ export default function SettingsPage() {
                 disabled={saving}
                 style={{
                   display: "flex", alignItems: "center", gap: 8,
-                  background: INK, color: "#F4F2F0", fontWeight: 700,
+                  background: INK, color: "#F5EAEC", fontWeight: 700,
                   padding: "10px 18px", borderRadius: 12, border: "none", cursor: "pointer",
                   fontSize: 13, opacity: saving ? 0.6 : 1,
                 }}
@@ -290,8 +290,8 @@ export default function SettingsPage() {
       {/* Integrations tab */}
       {tab === "integrations" && (
         <div className="max-w-2xl space-y-6">
-          <div style={{ background: "white", borderRadius: 18, border: "1px solid rgba(0,0,0,0.05)", padding: 22, boxShadow: "0 2px 8px rgba(0,0,0,0.04)" }}>
-            <h2 style={{ fontWeight: 800, color: INK, marginBottom: 8, fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>Ajouter un flux iCal</h2>
+          <div className="hp-stat-card" style={{ background: "white", borderRadius: 18, border: "1px solid rgba(0,0,0,0.05)", padding: 22, boxShadow: "0 2px 8px rgba(0,0,0,0.04)" }}>
+            <h2 style={{ fontWeight: 800, color: INK, marginBottom: 8, fontFamily: "var(--font-body)" }}>Ajouter un flux iCal</h2>
             <p style={{ fontSize: 13, color: INK_SOFT, marginBottom: 20 }}>
               Synchronisez vos calendriers Airbnb, Booking.com et Abritel via iCal.
             </p>
@@ -355,9 +355,9 @@ export default function SettingsPage() {
       {tab === "templates" && (
         <div className="max-w-2xl space-y-6">
           {templates.length > 0 && (
-            <div style={{ background: "white", borderRadius: 18, border: "1px solid rgba(0,0,0,0.05)", overflow: "hidden", boxShadow: "0 2px 8px rgba(0,0,0,0.04)" }}>
+            <div className="hp-stat-card" style={{ background: "white", borderRadius: 18, border: "1px solid rgba(0,0,0,0.05)", overflow: "hidden", boxShadow: "0 2px 8px rgba(0,0,0,0.04)" }}>
               <div style={{ padding: "14px 22px", borderBottom: "1px solid rgba(0,0,0,0.05)", background: PAPER }}>
-                <span style={{ fontSize: 10, fontWeight: 700, color: INK_SOFT, letterSpacing: "0.15em", textTransform: "uppercase", fontFamily: "'JetBrains Mono', monospace" }}>Modèles existants</span>
+                <span style={{ fontSize: 10, fontWeight: 700, color: INK_SOFT, letterSpacing: "0.15em", textTransform: "uppercase", fontFamily: "var(--font-body)" }}>Modèles existants</span>
               </div>
               <div>
                 {templates.map((t) => (
@@ -381,8 +381,8 @@ export default function SettingsPage() {
             </div>
           )}
 
-          <div style={{ background: "white", borderRadius: 18, border: "1px solid rgba(0,0,0,0.05)", padding: 22, boxShadow: "0 2px 8px rgba(0,0,0,0.04)" }}>
-            <h2 style={{ fontWeight: 800, color: INK, marginBottom: 20, fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>Nouveau modèle de message</h2>
+          <div className="hp-stat-card" style={{ background: "white", borderRadius: 18, border: "1px solid rgba(0,0,0,0.05)", padding: 22, boxShadow: "0 2px 8px rgba(0,0,0,0.04)" }}>
+            <h2 style={{ fontWeight: 800, color: INK, marginBottom: 20, fontFamily: "var(--font-body)" }}>Nouveau modèle de message</h2>
             <form onSubmit={saveTemplate} className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div>

@@ -64,12 +64,12 @@ export default function CompliancePage() {
   };
 
   const inputClass =
-    "border border-neutral-200 rounded-xl px-3.5 py-2.5 text-sm text-neutral-900 placeholder-[#717171] focus:outline-none focus:border-neutral-900 focus:ring-2 focus:ring-neutral-900/10 w-full transition-all";
+    "border border-neutral-200 rounded-xl px-3.5 py-2.5 text-sm text-neutral-900 placeholder-[#8A6B76] focus:outline-none focus:border-neutral-900 focus:ring-2 focus:ring-neutral-900/10 w-full transition-all";
 
-  const INK = "#1A0E12";
-  const INK_SOFT = "#6B5A60";
-  const ROSE = "#E02060";
-  const PAPER = "#F4F2F0";
+  const INK = "#2A0E1B";
+  const INK_SOFT = "#8A6B76";
+  const ROSE = "#C51950";
+  const PAPER = "#F5EAEC";
 
   return (
     <div>
@@ -78,7 +78,7 @@ export default function CompliancePage() {
         display: "flex", alignItems: "center", gap: 12,
         padding: "14px 20px", borderRadius: 18, fontSize: 13, fontWeight: 600, marginBottom: 24,
         ...(alertCount > 0
-          ? { background: "rgba(192,0,64,0.06)", border: "1px solid rgba(192,0,64,0.2)", color: "#C00040" }
+          ? { background: "rgba(192,0,64,0.06)", border: "1px solid rgba(192,0,64,0.2)", color: "#96123B" }
           : { background: "rgba(27,122,74,0.08)", border: "1px solid rgba(27,122,74,0.2)", color: "#1B7A4A" }),
       }}>
         {alertCount > 0 ? <ShieldAlert size={18} /> : <ShieldCheck size={18} />}
@@ -94,7 +94,7 @@ export default function CompliancePage() {
           ))}
         </div>
       ) : records.length === 0 ? (
-        <div style={{
+        <div className="hp-stat-card" style={{
           background: "white", borderRadius: 18, border: "1px solid rgba(0,0,0,0.05)",
           display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
           padding: "96px 24px", boxShadow: "0 2px 8px rgba(0,0,0,0.04)",
@@ -108,8 +108,8 @@ export default function CompliancePage() {
           {records.map((r) => {
             const pct = Math.min(100, (r.nuitees_year / r.nuitees_limit) * 100);
             const barColorHex =
-              r.nuitees_year >= r.nuitees_limit ? "#C00040"
-              : r.nuitees_year >= r.nuitees_alert_at ? "#C0A060"
+              r.nuitees_year >= r.nuitees_limit ? "#96123B"
+              : r.nuitees_year >= r.nuitees_alert_at ? "#BE8A2F"
               : "#1B7A4A";
 
             return (
@@ -206,11 +206,11 @@ export default function CompliancePage() {
                   <div className="grid grid-cols-4 gap-6">
                     {/* Nuitées progress */}
                     <div>
-                      <div style={{ fontSize: 10, fontWeight: 700, color: INK_SOFT, textTransform: "uppercase", letterSpacing: "0.12em", marginBottom: 12, fontFamily: "'JetBrains Mono', monospace" }}>
+                      <div style={{ fontSize: 10, fontWeight: 700, color: INK_SOFT, textTransform: "uppercase", letterSpacing: "0.12em", marginBottom: 12, fontFamily: "var(--font-body)" }}>
                         Nuitées {r.current_year || new Date().getFullYear()}
                       </div>
                       <div className="flex items-end gap-1 mb-2">
-                        <span style={{ fontSize: 28, fontWeight: 800, color: INK, fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>{r.nuitees_year}</span>
+                        <span style={{ fontSize: 28, fontWeight: 800, color: INK, fontFamily: "var(--font-body)" }}>{r.nuitees_year}</span>
                         <span style={{ color: INK_SOFT, fontSize: 13, marginBottom: 2 }}>/ {r.nuitees_limit}</span>
                       </div>
                       <div style={{ height: 8, background: "rgba(26,14,18,0.08)", borderRadius: 99, overflow: "hidden", marginBottom: 6 }}>
@@ -248,7 +248,7 @@ export default function CompliancePage() {
                         <div className="flex items-center gap-2">
                           <span
                             className={`w-9 h-9 rounded-xl flex items-center justify-center font-bold text-sm ${
-                              DPE_CONFIG[r.dpe_class]?.bg || "bg-[#DDDDDD]"
+                              DPE_CONFIG[r.dpe_class]?.bg || "bg-[#F2DDDF]"
                             } ${DPE_CONFIG[r.dpe_class]?.text || "text-white"}`}
                           >
                             {r.dpe_class}

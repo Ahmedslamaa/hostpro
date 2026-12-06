@@ -3,7 +3,7 @@
  * Gere les push notifications et le cache offline
  */
 
-const CACHE_NAME = 'hostpro-v1';
+const CACHE_NAME = 'hostpro-v2';
 const STATIC_ASSETS = ['/manifest.json'];
 
 // Installation
@@ -87,11 +87,21 @@ self.addEventListener('notificationclose', () => {
 self.addEventListener('fetch', (event) => {
   const { request } = event;
 
-  // Skip non-GET and API routes
+  // Laisser le navigateur gérer seul : requêtes non-GET, API, pages HTML
+  // et fichiers Next.js (/_next/). Les noms de fichiers changent à chaque
+  // déploiement : les intercepter pouvait laisser une page sans CSS.
   if (request.method !== 'GET') return;
-  if (request.url.includes('/api/')) return;
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
+  if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/_next/')) return;
+  if (request.mode === 'navigate' || request.destination === 'document') return;
 
+  // Autres fichiers statiques : réseau d'abord, cache en secours,
+  // et jamais de réponse vide (qui provoquerait une erreur réseau).
   event.respondWith(
-    fetch(request).catch(() => caches.match(request))
+    fetch(request).catch(async () => {
+      const cached = await caches.match(request);
+      return cached || Response.error();
+    })
   );
 });

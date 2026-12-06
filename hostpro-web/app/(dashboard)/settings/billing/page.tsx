@@ -8,11 +8,11 @@ import { cn } from "@/lib/utils";
 
 type LucideIcon = ForwardRefExoticComponent<Omit<LucideProps, "ref"> & RefAttributes<SVGSVGElement>>;
 
-const INK = "#1A0E12";
-const INK_SOFT = "#6B5A60";
-const ROSE = "#E02060";
-const ROSE_DEEP = "#C00040";
-const PAPER = "#F4F2F0";
+const INK = "#2A0E1B";
+const INK_SOFT = "#8A6B76";
+const ROSE = "#C51950";
+const ROSE_DEEP = "#96123B";
+const PAPER = "#F5EAEC";
 
 // Icônes par plan
 const PLAN_ICONS: Record<PlanId, LucideIcon> = {
@@ -26,7 +26,7 @@ const PLAN_COLORS: Record<PlanId, { bg: string; iconBg: string; iconColor: strin
   trial:      { bg: PAPER,                      iconBg: "rgba(26,14,18,0.08)",   iconColor: INK_SOFT,  border: "rgba(0,0,0,0.08)" },
   starter:    { bg: "rgba(59,130,246,0.05)",    iconBg: "rgba(59,130,246,0.12)", iconColor: "#1d4ed8", border: "rgba(59,130,246,0.2)" },
   pro:        { bg: "rgba(224,32,96,0.04)",     iconBg: "rgba(224,32,96,0.12)", iconColor: ROSE,      border: "rgba(224,32,96,0.25)" },
-  enterprise: { bg: "rgba(26,14,18,0.04)",      iconBg: INK,                    iconColor: "#F4F2F0", border: "rgba(26,14,18,0.2)" },
+  enterprise: { bg: "rgba(26,14,18,0.04)",      iconBg: INK,                    iconColor: "#F5EAEC", border: "rgba(26,14,18,0.2)" },
 };
 
 const FEATURES_TABLE = [
@@ -82,7 +82,7 @@ export default function BillingPage() {
   const getPrice = (base: number) => annual ? Math.round(base * (1 - discount)) : base;
 
   const monoLabel: React.CSSProperties = {
-    fontFamily: "'JetBrains Mono', ui-monospace, monospace",
+    fontFamily: "var(--font-body)",
     fontSize: 10, color: INK_SOFT, letterSpacing: "0.15em", textTransform: "uppercase",
   };
 
@@ -93,7 +93,7 @@ export default function BillingPage() {
 
       {/* Header */}
       <div style={{ marginBottom: 32 }}>
-        <h1 style={{ fontSize: 22, fontWeight: 800, color: INK, fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>Abonnement</h1>
+        <h1 style={{ fontSize: 22, fontWeight: 800, color: INK, fontFamily: "var(--font-body)" }}>Abonnement</h1>
         <p style={{ color: INK_SOFT, fontSize: 13, marginTop: 4 }}>Gérez votre plan et vos fonctionnalités</p>
       </div>
 
@@ -113,14 +113,14 @@ export default function BillingPage() {
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 style={{ fontSize: 17, fontWeight: 800, color: INK, fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
+                <h2 style={{ fontSize: 17, fontWeight: 800, color: INK, fontFamily: "var(--font-body)" }}>
                   Plan {PLANS[plan as PlanId]?.name ?? plan}
                 </h2>
                 <span style={{
                   fontSize: 9, fontWeight: 800, padding: "4px 8px", borderRadius: 99,
                   letterSpacing: "0.1em", textTransform: "uppercase",
                   ...(status === "trialing"
-                    ? { background: "rgba(192,160,96,0.15)", color: "#C0A060" }
+                    ? { background: "rgba(192,160,96,0.15)", color: "#BE8A2F" }
                     : { background: "rgba(27,122,74,0.1)", color: "#1B7A4A" }),
                 }}>
                   {status === "trialing" ? "Essai" : status === "active" ? "Actif" : status ?? "Inconnu"}
@@ -240,16 +240,22 @@ export default function BillingPage() {
                 <Icon size={18} style={{ color: colors.iconColor }} />
               </div>
 
-              <h3 style={{ fontSize: 16, fontWeight: 800, color: INK, fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", marginBottom: 4 }}>{p.name}</h3>
+              <h3 style={{ fontSize: 16, fontWeight: 800, color: INK, fontFamily: "var(--font-body)", marginBottom: 4 }}>{p.name}</h3>
               <p style={{ color: INK_SOFT, fontSize: 13, marginBottom: 16 }}>{p.description}</p>
 
               <div style={{ marginBottom: 20 }}>
-                <span style={{ fontSize: 30, fontWeight: 800, color: INK, fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>{price}€</span>
-                <span style={{ color: INK_SOFT, fontSize: 13 }}>/mois</span>
-                {annual && (
-                  <div style={{ fontSize: 11, color: "#1B7A4A", fontWeight: 600, marginTop: 2 }}>
-                    Soit {price * 12}€/an — économisez {Math.round(p.price * 12 * discount)}€
-                  </div>
+                {p.priceLabel ? (
+                  <span style={{ fontSize: 30, fontWeight: 800, color: INK, fontFamily: "var(--font-body)" }}>{p.priceLabel}</span>
+                ) : (
+                  <>
+                    <span style={{ fontSize: 30, fontWeight: 800, color: INK, fontFamily: "var(--font-body)" }}>{price}€</span>
+                    <span style={{ color: INK_SOFT, fontSize: 13 }}>/mois</span>
+                    {annual && (
+                      <div style={{ fontSize: 11, color: "#1B7A4A", fontWeight: 600, marginTop: 2 }}>
+                        Soit {price * 12}€/an — économisez {Math.round(p.price * 12 * discount)}€
+                      </div>
+                    )}
+                  </>
                 )}
               </div>
 
@@ -331,7 +337,7 @@ export default function BillingPage() {
       )}
 
       {/* Tableau comparatif */}
-      <div style={{ borderRadius: 18, border: "1px solid rgba(0,0,0,0.07)", overflow: "hidden", boxShadow: "0 2px 8px rgba(0,0,0,0.04)" }}>
+      <div className="hp-stat-card" style={{ borderRadius: 18, border: "1px solid rgba(0,0,0,0.07)", overflow: "hidden", boxShadow: "0 2px 8px rgba(0,0,0,0.04)" }}>
         <div style={{ background: PAPER, padding: "16px 24px", borderBottom: "1px solid rgba(0,0,0,0.06)" }}>
           <h2 style={{ fontWeight: 700, color: INK, fontSize: 14 }}>Comparaison détaillée</h2>
         </div>
@@ -345,7 +351,7 @@ export default function BillingPage() {
                     padding: "12px 16px", textAlign: "center",
                     fontWeight: 800, fontSize: 13,
                     color: pid === plan ? ROSE : INK,
-                    fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
+                    fontFamily: "var(--font-body)",
                   }}>
                     {PLANS[pid].name}
                     {pid === plan && <span style={{ display: "block", fontSize: 10, color: INK_SOFT, fontWeight: 500 }}>actuel</span>}
@@ -401,7 +407,7 @@ function UsageBar({ label, current, limit }: { label: string; current: number; l
     <div style={{ minWidth: 100 }}>
       <div className="flex justify-between" style={{ fontSize: 11, marginBottom: 4 }}>
         <span style={{ color: INK_SOFT }}>{label}</span>
-        <span style={{ fontWeight: 700, color: isWarning ? "#C0A060" : INK }}>
+        <span style={{ fontWeight: 700, color: isWarning ? "#BE8A2F" : INK }}>
           {current}/{isUnlimited ? "∞" : limit}
         </span>
       </div>
@@ -410,7 +416,7 @@ function UsageBar({ label, current, limit }: { label: string; current: number; l
           <div
             style={{
               height: "100%", borderRadius: 99, transition: "width 0.3s",
-              background: isWarning ? "#C0A060" : ROSE,
+              background: isWarning ? "#BE8A2F" : ROSE,
               width: `${pct}%`,
             }}
           />

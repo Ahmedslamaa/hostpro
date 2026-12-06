@@ -1,0 +1,53 @@
+export const dynamic = "force-dynamic";
+
+import { NextRequest, NextResponse } from "next/server";
+import { db } from "@/lib/db";
+import { getAuthFromRequest, getTenantId } from "@/lib/auth-server";
+import { z } from "zod";
+
+const FeedSchema = z.object({
+  property_id: z.string().min(1),
+  platform: z.string().min(1).max(50),
+  url: z.string().url(),
+  direction: z.enum(["import", "export"]).default("import"),
+});
+
+export async function GET(req: NextRequest) {
+  const auth = getAuthFromRequest(req);
+  if (!auth) return NextResponse.json({ error: "Non authentifié" }, { status: 401 });
+  const tenantId = getTenantId(req, auth);
+
+  const { searchParams } = req.nextUrl;
+  const property_id = searchParams.get("property_id");
+
+  const feeds = await db.icalFeed.findMany({
+    where: {
+      property: { tenant_id: tenantId },
+      ...(property_id ? { property_id } : {}),
+    },
+    orderBy: { created_at: "desc" },
+  });
+  return NextResponse.json(feeds);
+}
+
+export async function POST(req: NextRequest) {
+  const auth = getAuthFromRequest(req);
+  if (!auth) return NextResponse.json({ error: "Non authentifié" }, { status: 401 });
+  const tenantId = getTenantId(req, auth);
+
+  const raw = await req.json().catch(() => null);
+  const parsed = FeedSchema.safeParse(raw);
+  if (!parsed.success) {
+    return NextResponse.json({ error: "Validation échouée", details: parsed.error.errors }, { status: 400 });
+  }
+  const body = parsed.data;
+
+  // Anti-IDOR : la propriété ciblée doit appartenir au tenant du JWT.
+  const property = await db.property.findFirst({ where: { id: body.property_id, tenant_id: tenantId } });
+  if (!property) return NextResponse.json({ error: "Propriété introuvable" }, { status: 404 });
+
+  const feed = await db.icalFeed.create({
+    data: { property_id: body.property_id, platform: body.platform, url: body.url, direction: body.direction },
+  });
+  return NextResponse.json(feed, { status: 201 });
+}

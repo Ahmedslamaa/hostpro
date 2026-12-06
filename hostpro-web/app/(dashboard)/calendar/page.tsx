@@ -4,19 +4,19 @@ import { calendarApi } from "@/lib/api";
 import { CalendarEvent, Property } from "@/types";
 import { ChevronLeft, ChevronRight, Plus, X } from "lucide-react";
 
-const INK = "#1A0E12";
-const INK_SOFT = "#6B5A60";
-const ROSE = "#E02060";
-const PAPER = "#F4F2F0";
+const INK = "#2A0E1B";
+const INK_SOFT = "#8A6B76";
+const ROSE = "#C51950";
+const PAPER = "#F5EAEC";
 
 const SOURCE_CONFIG: Record<string, { color: string; label: string }> = {
-  manual:      { color: "#1A0E12", label: "Direct/Manuel" },
-  airbnb:      { color: "#E02060", label: "Airbnb" },
+  manual:      { color: "#2A0E1B", label: "Direct/Manuel" },
+  airbnb:      { color: "#C51950", label: "Airbnb" },
   booking:     { color: "#003580", label: "Booking" },
   abritel:     { color: "#00adef", label: "Abritel" },
   ical:        { color: "#6366f1", label: "iCal" },
-  reservation: { color: "#E02060", label: "Réservation" },
-  block:       { color: "#6B5A60", label: "Blocage" },
+  reservation: { color: "#C51950", label: "Réservation" },
+  block:       { color: "#8A6B76", label: "Blocage" },
 };
 
 function getDaysInMonth(year: number, month: number) {
@@ -146,7 +146,7 @@ export default function CalendarPage() {
             onClick={() => setShowBlock(true)}
             style={{
               display: "flex", alignItems: "center", gap: 8,
-              background: INK, color: "#F4F2F0",
+              background: INK, color: "#F5EAEC",
               borderRadius: 12, padding: "10px 18px",
               fontWeight: 700, fontSize: 13, border: "none", cursor: "pointer",
             }}
@@ -158,7 +158,7 @@ export default function CalendarPage() {
 
       {/* Block form */}
       {showBlock && (
-        <div style={{
+        <div className="hp-stat-card" style={{
           background: "white", borderRadius: 18, border: "1px solid rgba(0,0,0,0.05)",
           padding: 22, marginBottom: 24, boxShadow: "0 2px 8px rgba(0,0,0,0.04)",
         }}>
@@ -235,14 +235,14 @@ export default function CalendarPage() {
       )}
 
       {/* Calendar grid */}
-      <div style={{ background: "white", borderRadius: 18, border: "1px solid rgba(0,0,0,0.05)", overflow: "hidden", boxShadow: "0 2px 8px rgba(0,0,0,0.04)" }}>
+      <div className="hp-stat-card" style={{ background: "white", borderRadius: 18, border: "1px solid rgba(0,0,0,0.05)", overflow: "hidden", boxShadow: "0 2px 8px rgba(0,0,0,0.04)" }}>
         {/* Day headers */}
         <div className="grid grid-cols-7" style={{ borderBottom: "1px solid rgba(0,0,0,0.06)", background: PAPER }}>
           {DAYS_FR.map((d) => (
             <div key={d} style={{
               textAlign: "center", fontSize: 10, fontWeight: 700, color: INK_SOFT,
               textTransform: "uppercase", letterSpacing: "0.12em", padding: "12px 0",
-              fontFamily: "'JetBrains Mono', monospace",
+              fontFamily: "var(--font-body)",
             }}>
               {d}
             </div>

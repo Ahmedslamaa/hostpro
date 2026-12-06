@@ -6,6 +6,7 @@ export const dynamic = "force-dynamic";
 
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
+import { getAuthFromRequest, getTenantId } from '@/lib/auth-server';
 
 const VALID_STATUSES = ['open', 'closed', 'archived'];
 
@@ -14,13 +15,10 @@ export async function PATCH(
   { params }: { params: { id: string } }
 ) {
   try {
-    const tenantId = req.headers.get('x-tenant-id');
-    if (!tenantId) {
-      return NextResponse.json(
-        { error: 'Missing x-tenant-id header' },
-        { status: 400 }
-      );
-    }
+    // SÉCURITÉ : tenant_id vient du JWT vérifié, jamais d'un header client.
+    const auth = getAuthFromRequest(req);
+    if (!auth) return NextResponse.json({ error: 'Non authentifié' }, { status: 401 });
+    const tenantId = getTenantId(req, auth);
 
     const { status } = await req.json();
 

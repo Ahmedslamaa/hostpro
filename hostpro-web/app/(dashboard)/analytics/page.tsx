@@ -3,10 +3,10 @@ import { useEffect, useState } from "react";
 import { TrendingUp, TrendingDown, Home, Calendar, Euro, Moon, BarChart2, RefreshCw } from "lucide-react";
 import { formatCurrency } from "@/lib/utils";
 
-const INK = "#1A0E12";
-const INK_SOFT = "#6B5A60";
-const ROSE = "#E02060";
-const PAPER = "#F4F2F0";
+const INK = "#2A0E1B";
+const INK_SOFT = "#8A6B76";
+const ROSE = "#C51950";
+const PAPER = "#F5EAEC";
 
 const PERIODS = ["Ce mois", "3 mois", "Cette année"] as const;
 type Period = typeof PERIODS[number];
@@ -19,7 +19,7 @@ const PERIOD_MAP: Record<Period, string> = {
 
 function KpiCard({ label, value, sub, icon: Icon, up }: { label: string; value: string | number; sub?: string; icon: any; up?: boolean }) {
   return (
-    <div style={{
+    <div className="hp-stat-card" style={{
       background: "white", borderRadius: 18, border: "1px solid rgba(0,0,0,0.05)",
       padding: 22, boxShadow: "0 2px 8px rgba(0,0,0,0.04)",
     }}>
@@ -35,7 +35,7 @@ function KpiCard({ label, value, sub, icon: Icon, up }: { label: string; value: 
             display: "flex", alignItems: "center", gap: 4, fontSize: 11, fontWeight: 700,
             padding: "4px 8px", borderRadius: 99,
             background: up ? "rgba(27,122,74,0.1)" : "rgba(192,0,64,0.1)",
-            color: up ? "#1B7A4A" : "#C00040",
+            color: up ? "#1B7A4A" : "#96123B",
           }}>
             {up ? <TrendingUp size={10} /> : <TrendingDown size={10} />}
           </span>
@@ -43,7 +43,7 @@ function KpiCard({ label, value, sub, icon: Icon, up }: { label: string; value: 
       </div>
       <div style={{
         fontSize: 26, fontWeight: 800, color: INK, marginBottom: 2,
-        fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
+        fontFamily: "var(--font-body)",
       }}>{value}</div>
       <div style={{ fontSize: 13, color: INK_SOFT }}>{label}</div>
       {sub && <div style={{ fontSize: 10, color: "rgba(0,0,0,0.25)", marginTop: 4 }}>{sub}</div>}
@@ -110,7 +110,7 @@ export default function AnalyticsPage() {
                 padding: "8px 14px", borderRadius: 10, fontSize: 13, fontWeight: 600,
                 border: "none", cursor: "pointer",
                 background: period === p ? INK : "transparent",
-                color: period === p ? "#F4F2F0" : INK_SOFT,
+                color: period === p ? "#F5EAEC" : INK_SOFT,
               }}>
               {p}
             </button>
@@ -138,7 +138,7 @@ export default function AnalyticsPage() {
           <div className="grid grid-cols-2 gap-6">
 
             {/* Revenue par mois */}
-            <div style={{ background: "white", borderRadius: 18, border: "1px solid rgba(0,0,0,0.05)", padding: 22, boxShadow: "0 2px 8px rgba(0,0,0,0.04)" }}>
+            <div className="hp-stat-card" style={{ background: "white", borderRadius: 18, border: "1px solid rgba(0,0,0,0.05)", padding: 22, boxShadow: "0 2px 8px rgba(0,0,0,0.04)" }}>
               <h2 style={{ fontWeight: 700, color: INK, marginBottom: 20, fontSize: 15 }}>Revenus sur 6 mois</h2>
               {revenue.length === 0 ? (
                 <div className="flex flex-col items-center justify-center h-40" style={{ color: INK_SOFT }}>
@@ -150,7 +150,7 @@ export default function AnalyticsPage() {
                 <div className="space-y-3">
                   {revenue.map((r, i) => (
                     <div key={i} className="flex items-center gap-3">
-                      <span style={{ fontSize: 11, color: INK_SOFT, width: 52, flexShrink: 0, fontWeight: 600, fontFamily: "'JetBrains Mono', monospace" }}>{r.month}</span>
+                      <span style={{ fontSize: 11, color: INK_SOFT, width: 52, flexShrink: 0, fontWeight: 600, fontFamily: "var(--font-body)" }}>{r.month}</span>
                       <div style={{ flex: 1, background: "rgba(26,14,18,0.06)", borderRadius: 99, height: 10 }}>
                         <div style={{
                           background: ROSE, height: 10, borderRadius: 99,
@@ -158,7 +158,7 @@ export default function AnalyticsPage() {
                           transition: "width 0.5s",
                         }} />
                       </div>
-                      <span style={{ fontSize: 11, fontWeight: 700, color: INK, width: 72, textAlign: "right", fontFamily: "'JetBrains Mono', monospace" }}>
+                      <span style={{ fontSize: 11, fontWeight: 700, color: INK, width: 72, textAlign: "right", fontFamily: "var(--font-body)" }}>
                         {(r.revenue || 0) > 0 ? formatCurrency(r.revenue) : "—"}
                       </span>
                     </div>
@@ -168,7 +168,7 @@ export default function AnalyticsPage() {
             </div>
 
             {/* Réservations par source */}
-            <div style={{ background: "white", borderRadius: 18, border: "1px solid rgba(0,0,0,0.05)", padding: 22, boxShadow: "0 2px 8px rgba(0,0,0,0.04)" }}>
+            <div className="hp-stat-card" style={{ background: "white", borderRadius: 18, border: "1px solid rgba(0,0,0,0.05)", padding: 22, boxShadow: "0 2px 8px rgba(0,0,0,0.04)" }}>
               <h2 style={{ fontWeight: 700, color: INK, marginBottom: 20, fontSize: 15 }}>Réservations par source</h2>
               {Object.keys(bySource).length === 0 ? (
                 <div className="flex flex-col items-center justify-center h-40" style={{ color: INK_SOFT }}>
@@ -197,7 +197,7 @@ export default function AnalyticsPage() {
           </div>
 
           {/* Propriétés */}
-          <div style={{ background: "white", borderRadius: 18, border: "1px solid rgba(0,0,0,0.05)", padding: 22, boxShadow: "0 2px 8px rgba(0,0,0,0.04)" }}>
+          <div className="hp-stat-card" style={{ background: "white", borderRadius: 18, border: "1px solid rgba(0,0,0,0.05)", padding: 22, boxShadow: "0 2px 8px rgba(0,0,0,0.04)" }}>
             <h2 style={{ fontWeight: 700, color: INK, marginBottom: 20, fontSize: 15 }}>Performance par bien</h2>
             {properties.length === 0 ? (
               <p style={{ fontSize: 13, color: INK_SOFT }}>Aucun bien configuré</p>
@@ -225,7 +225,7 @@ export default function AnalyticsPage() {
                         <div style={{ fontSize: 11, color: INK_SOFT }}>{totalNights} nuits · {propBlocked.length} périodes bloquées</div>
                       </div>
                       <div style={{ width: 80, textAlign: "right" }}>
-                        <div style={{ fontSize: 20, fontWeight: 800, color: ROSE, fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>{occ}%</div>
+                        <div style={{ fontSize: 20, fontWeight: 800, color: ROSE, fontFamily: "var(--font-body)" }}>{occ}%</div>
                         <div style={{ fontSize: 10, color: INK_SOFT }}>occupation</div>
                       </div>
                     </div>
@@ -239,7 +239,7 @@ export default function AnalyticsPage() {
           {(kpis?.total_revenue === 0 || kpis?.total_revenue == null) && (
             <div style={{
               background: "rgba(192,160,96,0.1)", border: "1px solid rgba(192,160,96,0.3)",
-              borderRadius: 18, padding: 16, fontSize: 13, color: "#C0A060",
+              borderRadius: 18, padding: 16, fontSize: 13, color: "#BE8A2F",
             }}>
               <strong>Revenus à 0€</strong> — Le format iCal Airbnb ne transmet pas les montants des réservations. Pour afficher vos vrais revenus, ajoutez les prix manuellement dans chaque réservation ou connectez un channel manager officiel (Guesty, Hostaway…).
             </div>

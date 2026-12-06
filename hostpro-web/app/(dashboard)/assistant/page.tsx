@@ -2,10 +2,10 @@
 import { useState, useRef, useEffect } from "react";
 import { Send, Bot, User, Sparkles, RefreshCw } from "lucide-react";
 
-const INK = "#1A0E12";
-const INK_SOFT = "#6B5A60";
-const ROSE = "#E02060";
-const PAPER = "#F4F2F0";
+const INK = "#2A0E1B";
+const INK_SOFT = "#8A6B76";
+const ROSE = "#C51950";
+const PAPER = "#F5EAEC";
 
 interface Message {
   role: "user" | "assistant";
@@ -50,18 +50,28 @@ export default function AssistantPage() {
     setMessages((prev) => [...prev, assistantMsg]);
 
     try {
-      const token = typeof window !== "undefined" ? localStorage.getItem("access_token") : null;
+      // Auth via cookie httpOnly (envoyé automatiquement en same-origin).
+      // Le token CSRF est requis par le middleware sur les POST /api/.
+      const csrf =
+        typeof document !== "undefined"
+          ? document.cookie.match(/(?:^|;\s*)csrf_token=([^;]+)/)?.[1]
+          : undefined;
       const response = await fetch("/api/v1/ai/chat", {
         method: "POST",
+        credentials: "same-origin",
         headers: {
           "Content-Type": "application/json",
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          ...(csrf ? { "X-CSRF-Token": decodeURIComponent(csrf) } : {}),
         },
         body: JSON.stringify({
           messages: newMessages.map((m) => ({ role: m.role, content: m.content })),
         }),
       });
 
+      if (response.status === 403) {
+        const data = await response.json().catch(() => null);
+        if (data?.upgrade_required) throw new Error("upgrade_required");
+      }
       if (!response.ok) throw new Error("API error");
 
       const reader = response.body!.getReader();
@@ -96,8 +106,10 @@ export default function AssistantPage() {
         updated[updated.length - 1] = { role: "assistant", content: fullContent, streaming: false };
         return updated;
       });
-    } catch {
-      const demoReply = "Je suis en mode démo (clé API Anthropic non configurée). Pour activer l'IA, ajoutez votre `ANTHROPIC_API_KEY` dans `.env.local`.";
+    } catch (e) {
+      const demoReply = e instanceof Error && e.message === "upgrade_required"
+        ? "L'Assistant IA fait partie du plan Pro et au-delà. Passez à un plan supérieur depuis Abonnement pour en profiter."
+        : "Je suis en mode démo (clé API Anthropic non configurée). Pour activer l'IA, ajoutez votre `ANTHROPIC_API_KEY` dans `.env.local`.";
       setMessages((prev) => {
         const updated = [...prev];
         updated[updated.length - 1] = { role: "assistant", content: demoReply, streaming: false };
@@ -128,7 +140,7 @@ export default function AssistantPage() {
             <Sparkles size={17} style={{ color: ROSE }} />
           </div>
           <div>
-            <h2 style={{ fontWeight: 800, color: INK, fontSize: 13, fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>Assistant IA HOST PRO</h2>
+            <h2 style={{ fontWeight: 800, color: INK, fontSize: 13, fontFamily: "var(--font-body)" }}>Assistant IA HOST PRO</h2>
             <p style={{ fontSize: 11, color: INK_SOFT }}>Propulsé par Claude (Anthropic)</p>
           </div>
         </div>

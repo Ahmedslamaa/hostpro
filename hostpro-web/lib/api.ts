@@ -6,6 +6,10 @@ const BASE = "/api/v1";
 export const api = axios.create({
   baseURL: BASE,
   headers: { "Content-Type": "application/json" },
+  // SECURITY: l'auth passe exclusivement par des cookies httpOnly. withCredentials
+  // garantit qu'ils sont envoyés (et rafraîchis) sur chaque requête, y compris le
+  // refresh. Aucun token n'est jamais lu ni stocké côté JS → immunité au vol XSS.
+  withCredentials: true,
 });
 
 // Read CSRF token from cookie (set by middleware, readable by JS)
@@ -17,14 +21,8 @@ function getCsrfToken(): string | null {
 
 api.interceptors.request.use((config) => {
   if (typeof window !== "undefined") {
-    const token = localStorage.getItem("access_token");
-    const tenantId = localStorage.getItem("tenant_id");
-    if (token) config.headers.Authorization = `Bearer ${token}`;
-    // SECURITY: tenant_id should come from the JWT on the server.
-    // We still send it as a hint for logging only — server ignores it for auth decisions.
-    if (tenantId) config.headers["X-Tenant-Id"] = tenantId;
-
-    // Attach CSRF token on all mutating requests
+    // Le token d'accès (cookie httpOnly) part automatiquement — on ne le touche pas.
+    // Le tenant_id est déduit du JWT côté serveur ; on ne l'envoie plus en en-tête.
     const method = (config.method ?? "GET").toUpperCase();
     if (!["GET", "HEAD", "OPTIONS"].includes(method)) {
       const csrf = getCsrfToken();
@@ -34,21 +32,28 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
+// Empêche les tempêtes de refresh concurrents (un seul refresh à la fois)
+let refreshing: Promise<unknown> | null = null;
+
 api.interceptors.response.use(
   (res) => res,
   async (error) => {
-    if (error.response?.status === 401 && typeof window !== "undefined") {
+    const original = error.config;
+    if (
+      error.response?.status === 401 &&
+      typeof window !== "undefined" &&
+      original &&
+      !original._retried
+    ) {
+      original._retried = true;
       try {
-        const res = await axios.post("/api/v1/auth/refresh");
-        const { access_token, refresh_token } = res.data;
-        if (access_token) {
-          localStorage.setItem("access_token", access_token);
-          if (refresh_token) localStorage.setItem("refresh_token", refresh_token);
-          error.config.headers.Authorization = `Bearer ${access_token}`;
-          return api.request(error.config);
-        }
+        // Le refresh lit/écrit les cookies httpOnly ; aucun token en JSON à gérer.
+        refreshing = refreshing ?? axios.post("/api/v1/auth/refresh", null, { withCredentials: true });
+        await refreshing;
+        refreshing = null;
+        return api.request(original); // rejoue avec le nouveau cookie d'accès
       } catch {
-        localStorage.clear();
+        refreshing = null;
         window.location.href = "/login";
       }
     }

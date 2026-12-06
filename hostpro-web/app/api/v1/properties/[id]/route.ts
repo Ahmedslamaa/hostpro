@@ -3,6 +3,24 @@ export const dynamic = "force-dynamic";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getAuthFromRequest, getTenantId } from "@/lib/auth-server";
+import { isR2Configured, deleteFromR2, r2KeyFromUrl } from "@/lib/r2";
+import { unlink } from "fs/promises";
+import path from "path";
+
+async function deletePhotoFile(url: string): Promise<void> {
+  try {
+    if (isR2Configured()) {
+      const key = r2KeyFromUrl(url);
+      if (key) await deleteFromR2(key);
+    } else if (url.startsWith("/uploads/photos/")) {
+      await unlink(path.join(process.cwd(), "public", url));
+    }
+  } catch (e) {
+    // Non-bloquant : un fichier déjà absent ou une erreur de stockage ne doit
+    // pas empêcher la suppression de la propriété — logué pour nettoyage manuel.
+    console.error("[properties/delete] échec suppression fichier", url, e instanceof Error ? e.message : e);
+  }
+}
 
 async function guard(req: NextRequest, id: string) {
   const auth = getAuthFromRequest(req);
@@ -53,6 +71,7 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
       check_in_time: data.check_in_time,
       check_out_time: data.check_out_time,
       amenities: data.amenities ? JSON.stringify(data.amenities) : undefined,
+      platform_rates: data.platform_rates ? JSON.stringify(data.platform_rates) : undefined,
     },
   });
   return NextResponse.json(property);
@@ -61,6 +80,12 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
 export async function DELETE(req: NextRequest, { params }: { params: { id: string } }) {
   const g = await guard(req, params.id);
   if ("error" in g) return g.error;
+
+  // Nettoie les fichiers de stockage AVANT la suppression DB — la cascade
+  // Prisma supprime les lignes PropertyPhoto mais jamais les fichiers R2/disque,
+  // ce qui laisserait des fichiers orphelins facturés indéfiniment.
+  const photos = await db.propertyPhoto.findMany({ where: { property_id: params.id }, select: { url: true } });
+  await Promise.all(photos.map((p) => deletePhotoFile(p.url)));
 
   await db.property.delete({ where: { id: params.id } });
   return NextResponse.json({ success: true });

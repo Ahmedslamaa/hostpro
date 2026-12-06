@@ -35,7 +35,8 @@ export async function POST(req: NextRequest) {
     const isProduction = process.env.NODE_ENV === "production";
     const cookieOpts = { httpOnly: true, secure: isProduction, sameSite: "lax" as const, path: "/" };
 
-    const response = NextResponse.json({ access_token: newAccess });
+    // SECURITY: token renvoyé uniquement via cookie httpOnly, pas dans le JSON.
+    const response = NextResponse.json({ ok: true });
     response.cookies.set("access_token", newAccess, { ...cookieOpts, maxAge: 60 * 15 });
     response.cookies.set("refresh_token", newRefresh, { ...cookieOpts, maxAge: 60 * 60 * 24 * 7 });
     return response;

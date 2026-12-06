@@ -2,7 +2,9 @@ export const dynamic = "force-dynamic";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getTenantId, hashPassword } from "@/lib/auth-server";
-import { requireAuth, parseBody } from "@/lib/api-guard";
+import { requireAuth, requireWithinLimit, parseBody } from "@/lib/api-guard";
+import { sendTeamInviteEmail } from "@/lib/email";
+import crypto from "crypto";
 import { z } from "zod";
 
 const InviteMemberSchema = z.object({
@@ -39,7 +41,12 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  const guard = await requireAuth(req, { minRole: "admin" });
+  const guard = await requireWithinLimit(
+    req,
+    "team_members_limit",
+    (tenantId) => db.userTenant.count({ where: { tenant_id: tenantId, is_active: true } }),
+    { minRole: "admin" }
+  );
   if (guard instanceof NextResponse) return guard;
   const { auth } = guard;
   const tenantId = getTenantId(req, auth);
@@ -51,8 +58,11 @@ export async function POST(req: NextRequest) {
 
   // Trouver ou créer l'utilisateur
   let user = await db.user.findUnique({ where: { email } });
+  let tempPassword: string | null = null;
   if (!user) {
-    const tempPassword = Math.random().toString(36).slice(2, 12);
+    // crypto, pas Math.random() — un mot de passe (même temporaire, même pour un
+    // nouveau compte) ne doit jamais dépendre d'un générateur non cryptographique.
+    tempPassword = crypto.randomBytes(9).toString("base64url");
     user = await db.user.create({
       data: { email, password_hash: await hashPassword(tempPassword), full_name: full_name ?? null },
     });
@@ -65,6 +75,18 @@ export async function POST(req: NextRequest) {
     data: { user_id: user.id, tenant_id: tenantId, role, invited_by: auth.sub },
     include: { user: { select: { email: true, full_name: true } } },
   });
+
+  // Envoie les identifiants uniquement pour un compte nouvellement créé — un
+  // utilisateur existant ajouté à ce tenant garde son mot de passe actuel.
+  if (tempPassword) {
+    const [inviter, tenant] = await Promise.all([
+      db.user.findUnique({ where: { id: auth.sub }, select: { full_name: true } }),
+      db.tenant.findUnique({ where: { id: tenantId }, select: { name: true } }),
+    ]);
+    await sendTeamInviteEmail(email, inviter?.full_name ?? "Un administrateur", tempPassword, tenant?.name ?? "HostPro").catch((e) =>
+      console.error("[team/invite] échec envoi email d'invitation", e instanceof Error ? e.message : e)
+    );
+  }
 
   return NextResponse.json(member, { status: 201 });
 }

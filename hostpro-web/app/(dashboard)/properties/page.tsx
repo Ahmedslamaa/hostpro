@@ -4,16 +4,16 @@ import Link from "next/link";
 import { formatCurrency, cn } from "@/lib/utils";
 import { Plus, Home, MapPin, Users, BedDouble, TrendingUp, Moon, Eye, Pencil, Star } from "lucide-react";
 
-const INK = "#1A0E12";
-const INK_SOFT = "#6B5A60";
-const ROSE = "#E02060";
-const GOLD_DEEP = "#C0A060";
-const PAPER = "#F4F2F0";
+const INK = "#2A0E1B";
+const INK_SOFT = "#8A6B76";
+const ROSE = "#C51950";
+const GOLD_DEEP = "#BE8A2F";
+const PAPER = "#F5EAEC";
 
 const STATUS_CONFIG: Record<string, { label: string; style: React.CSSProperties }> = {
   active:      { label: "Actif",       style: { background: "rgba(27,122,74,0.1)", color: "#1B7A4A" } },
   inactive:    { label: "Inactif",     style: { background: "rgba(26,14,18,0.06)", color: INK_SOFT } },
-  maintenance: { label: "Maintenance", style: { background: "rgba(192,160,96,0.15)", color: "#C0A060" } },
+  maintenance: { label: "Maintenance", style: { background: "rgba(192,160,96,0.15)", color: "#BE8A2F" } },
 };
 
 const TYPE_LABELS: Record<string, string> = {
@@ -25,7 +25,7 @@ const TYPE_LABELS: Record<string, string> = {
 };
 
 const PLATFORM_COLORS: Record<string, React.CSSProperties> = {
-  airbnb:  { background: "rgba(224,32,96,0.08)", color: "#C00040" },
+  airbnb:  { background: "rgba(224,32,96,0.08)", color: "#96123B" },
   booking: { background: "rgba(59,130,246,0.1)", color: "#1d4ed8" },
   abritel: { background: "rgba(6,182,212,0.1)",  color: "#0891b2" },
   direct:  { background: "rgba(27,122,74,0.1)",  color: "#1B7A4A" },
@@ -62,7 +62,7 @@ export default function PropertiesPage() {
           href="/properties/new"
           style={{
             display: "flex", alignItems: "center", gap: 8,
-            background: INK, color: "#F4F2F0",
+            background: INK, color: "#F5EAEC",
             borderRadius: 12, padding: "10px 18px",
             fontWeight: 700, fontSize: 13, textDecoration: "none",
           }}
@@ -79,7 +79,7 @@ export default function PropertiesPage() {
           { label: "Revenus ce mois",       value: formatCurrency(totalRevenue),  icon: TrendingUp },
           { label: "Taux d'occupation moy", value: `${avgOcc}%`,                  icon: Moon },
         ].map((s, i) => (
-          <div key={i} style={{
+          <div key={i} className="hp-stat-card" style={{
             background: "white", borderRadius: 18, border: "1px solid rgba(0,0,0,0.05)",
             padding: 18, display: "flex", alignItems: "center", gap: 12,
             boxShadow: "0 2px 8px rgba(0,0,0,0.04)",
@@ -91,7 +91,7 @@ export default function PropertiesPage() {
               <s.icon size={18} style={{ color: ROSE }} />
             </div>
             <div>
-              <div style={{ fontSize: 20, fontWeight: 800, color: INK, fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>{s.value}</div>
+              <div style={{ fontSize: 20, fontWeight: 800, color: INK, fontFamily: "var(--font-body)" }}>{s.value}</div>
               <div style={{ fontSize: 11, color: INK_SOFT }}>{s.label}</div>
             </div>
           </div>
@@ -108,7 +108,7 @@ export default function PropertiesPage() {
               padding: "8px 16px", borderRadius: 10, fontSize: 13, fontWeight: 600,
               border: filter === f ? "none" : "1px solid rgba(0,0,0,0.1)",
               background: filter === f ? INK : "white",
-              color: filter === f ? "#F4F2F0" : INK_SOFT,
+              color: filter === f ? "#F5EAEC" : INK_SOFT,
               cursor: "pointer",
             }}
           >
@@ -121,7 +121,7 @@ export default function PropertiesPage() {
       {loading ? (
         <div className="grid grid-cols-3 gap-6">
           {[...Array(6)].map((_, i) => (
-            <div key={i} style={{ background: "white", borderRadius: 18, border: "1px solid rgba(0,0,0,0.05)", overflow: "hidden" }}>
+            <div key={i} className="hp-stat-card" style={{ background: "white", borderRadius: 18, border: "1px solid rgba(0,0,0,0.05)", overflow: "hidden" }}>
               <div className="h-44 animate-pulse" style={{ background: PAPER }} />
               <div className="p-4 space-y-2">
                 <div className="h-4 animate-pulse" style={{ background: PAPER, borderRadius: 8 }} />
@@ -131,7 +131,7 @@ export default function PropertiesPage() {
           ))}
         </div>
       ) : filtered.length === 0 ? (
-        <div style={{
+        <div className="hp-stat-card" style={{
           background: "white", borderRadius: 18, border: "1px solid rgba(0,0,0,0.05)",
           display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
           padding: "96px 24px", boxShadow: "0 2px 8px rgba(0,0,0,0.04)",
@@ -147,7 +147,7 @@ export default function PropertiesPage() {
             const occ = p.occupancy_rate ?? 0;
             return (
               <div
-                key={p.id}
+                key={p.id} className="hp-stat-card"
                 style={{
                   background: "white", borderRadius: 18, border: "1px solid rgba(0,0,0,0.05)",
                   overflow: "hidden", boxShadow: "0 2px 8px rgba(0,0,0,0.04)",
@@ -155,7 +155,7 @@ export default function PropertiesPage() {
               >
                 {/* Image / placeholder */}
                 <div style={{
-                  height: 176, background: "linear-gradient(135deg, #F4F2F0, #E8E5E2)",
+                  height: 176, background: "linear-gradient(135deg, #F5EAEC, #E8E5E2)",
                   position: "relative", display: "flex", alignItems: "center", justifyContent: "center",
                 }}>
                   <Home size={48} style={{ color: "rgba(0,0,0,0.15)" }} />

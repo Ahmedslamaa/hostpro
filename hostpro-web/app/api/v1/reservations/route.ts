@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getTenantId } from "@/lib/auth-server";
 import { requireAuth, parseBody } from "@/lib/api-guard";
+import { runWorkflowsForTrigger } from "@/lib/workflows";
 import { z } from "zod";
 
 const ReservationSchema = z.object({
@@ -103,6 +104,16 @@ export async function POST(req: NextRequest) {
     where: { property_id: body.property_id },
     data: { nuitees_year: { increment: nights } },
   }).catch(() => null);
+
+  // Déclenche les automatisations "réservation confirmée" — best-effort, ne
+  // doit jamais faire échouer la création de la réservation elle-même.
+  if (reservation.status === "confirmed") {
+    try {
+      await runWorkflowsForTrigger(tenantId, "reservation_confirmed", reservation);
+    } catch (e) {
+      console.error("[reservations/post] échec exécution automatisations", e instanceof Error ? e.message : e);
+    }
+  }
 
   return NextResponse.json(reservation, { status: 201 });
 }

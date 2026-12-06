@@ -1,288 +1,260 @@
 "use client";
-import { useState } from "react";
 import Link from "next/link";
-import { LogoMark } from "@/components/ui/LogoMark";
+import { useEffect, useRef, useState } from "react";
+import { PLANS } from "@/lib/plans";
+import { CalendarDays, RefreshCw, TrendingUp, MessageCircle, Wrench, Users, Bot, BarChart3, Receipt, Globe } from "lucide-react";
 
-/* ── Design tokens ── */
-const INK = "#1A0E12";
-const INK_SOFT = "#6B5A60";
-const ROSE = "#E02060";
-const ROSE_DEEP = "#C00040";
-const GOLD = "#E0C080";
-const GOLD_DEEP = "#C0A060";
-const PAPER = "#F4F2F0";
-const BG = "#E0E0E0";
+/* ── Charte Host Pro — refonte 2026 (Figtree, boutons pilules, fonds clairs) ── */
+const PRIMARY = "#C51950";
+const PRIMARY_DARK = "#96123B";
+const BURGUNDY = "#5C0A22";
+const GOLD = "#F0CA6C";
+const INK = "#2A0E1B";
+const MUTED = "#7A4C5E";
+const LINE = "#EFE3E6";
 
-const mktBtnPrimary: React.CSSProperties = {
-  background: ROSE, color: "white",
-  border: "none", borderRadius: 99, padding: "10px 20px",
-  fontWeight: 600, fontSize: 14, cursor: "pointer",
-  fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
-  boxShadow: "0 8px 20px -8px rgba(224,32,96,0.5)",
-  textDecoration: "none", display: "inline-block",
+const FEATURES = [
+  { icon: CalendarDays, t: "Calendrier unifié", d: "Tous vos canaux, une seule vue." },
+  { icon: RefreshCw, t: "Channel manager", d: "Publiez une fois, synchronisé partout." },
+  { icon: TrendingUp, t: "Prix intelligents", d: "Ajustés chaque nuit selon la demande." },
+  { icon: MessageCircle, t: "Messagerie 24/7", d: "Réponses instantanées, toutes langues." },
+  { icon: Wrench, t: "Ménage & entretien", d: "Missions assignées automatiquement." },
+  { icon: Users, t: "Équipe", d: "Rôles, accès et suivi d'activité." },
+  { icon: Bot, t: "Assistant IA", d: "Un co-pilote pour vos questions." },
+  { icon: BarChart3, t: "Statistiques", d: "Occupation et revenus en direct." },
+  { icon: Receipt, t: "Comptabilité", d: "Relevés propriétaires en un clic." },
+];
+
+const STEPS = [
+  { t: "Connectez vos annonces", d: "Importez vos biens Airbnb, Booking ou Vrbo en quelques minutes." },
+  { t: "Automatisez le quotidien", d: "Messages, ménages et prix se gèrent tout seuls, selon vos règles." },
+  { t: "Pilotez d'un coup d'œil", d: "Revenus, occupation et équipe réunis dans un seul tableau de bord." },
+];
+
+// Canaux réellement pris en charge (Airbnb, Booking.com, Vrbo/Abritel via iCal, site direct)
+const CHANNELS = [
+  { name: "Airbnb", src: "/airbnb.svg", h: 26 },
+  { name: "Booking.com", src: "/booking.svg", h: 20 },
+  { name: "Vrbo", src: "/vrbo.svg", h: 28 },
+];
+
+// Fonctionnalités affichées par plan (issues de la vraie grille de features — lib/plans.ts)
+const PLAN_FEATURE_LISTS: Record<string, string[]> = {
+  starter: ["Calendrier unifié", "Channel manager (2 canaux)", "Messagerie voyageurs", "Automatisation de base", "Support par e-mail"],
+  pro: ["Tout Starter, plus :", "Channel manager illimité", "Tarification dynamique IA", "Assistant IA & analytics avancées", "Comptabilité intégrée", "Support prioritaire"],
+  enterprise: ["Tout Pro, plus :", "Comptabilité & relevés propriétaires", "Multi-utilisateurs & rôles avancés", "API & intégrations sur mesure", "Marque blanche"],
 };
-const mktBtnGhost: React.CSSProperties = {
-  background: "transparent", color: INK,
-  border: `1px solid rgba(0,0,0,0.15)`, borderRadius: 99,
-  padding: "10px 20px", fontWeight: 600, fontSize: 14, cursor: "pointer",
-  fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
-  textDecoration: "none", display: "inline-block",
-};
 
-function MktStat({ n, l }: { n: string; l: string }) {
+const wrap: React.CSSProperties = { maxWidth: 1200, margin: "0 auto" };
+
+function Check({ color = PRIMARY }: { color?: string }) {
   return (
-    <div>
-      <div style={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", fontWeight: 800, fontSize: 28, letterSpacing: "-0.02em", color: INK }}>{n}</div>
-      <div style={{ fontSize: 12, color: INK_SOFT }}>{l}</div>
-    </div>
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M20 6L9 17l-5-5" />
+    </svg>
   );
 }
 
-function Bullet({ children }: { children: React.ReactNode }) {
+/* Aperçu produit dessiné en CSS (aucune image externe) */
+function ProductPreview() {
+  const rows = [
+    { name: "Villa Les Pins", bars: [{ l: 4, w: 34, c: "#FF5A5F" }, { l: 46, w: 26, c: PRIMARY }] },
+    { name: "Studio Vieux-Nice", bars: [{ l: 14, w: 40, c: "#2F6FEB" }, { l: 62, w: 30, c: "#FF5A5F" }] },
+    { name: "T2 Promenade", bars: [{ l: 0, w: 22, c: PRIMARY }, { l: 30, w: 44, c: "#2F6FEB" }] },
+    { name: "Loft Antibes", bars: [{ l: 22, w: 52, c: "#FF5A5F" }] },
+  ];
   return (
-    <div style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
-      <div style={{
-        width: 22, height: 22, borderRadius: 99,
-        background: "rgba(224,32,96,0.1)", color: ROSE_DEEP,
-        display: "flex", alignItems: "center", justifyContent: "center",
-        flexShrink: 0, fontSize: 12, fontWeight: 700, marginTop: 1,
-      }}>✓</div>
-      <span style={{ fontSize: 14, lineHeight: 1.5 }}>{children}</span>
+    <div className="hp-float" style={{
+      background: "#fff", border: `1px solid ${LINE}`, borderRadius: 24, padding: 22,
+      boxShadow: "0 40px 80px -40px rgba(92,10,34,.35)", width: "100%", maxWidth: 520,
+    }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 18 }}>
+        <div>
+          <div style={{ fontSize: 13, color: MUTED }}>Cette semaine</div>
+          <div style={{ fontSize: 22, fontWeight: 600, color: INK, letterSpacing: "-0.01em" }}>Calendrier</div>
+        </div>
+        <span style={{ fontSize: 12, fontWeight: 600, color: PRIMARY_DARK, background: "#FBEEF2", padding: "6px 12px", borderRadius: 999 }}>
+          4 biens synchronisés
+        </span>
+      </div>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(7,1fr)", marginLeft: 120, marginBottom: 8, fontSize: 11, color: "#B79AA4" }}>
+        {["L", "M", "M", "J", "V", "S", "D"].map((d, i) => <span key={i}>{d}</span>)}
+      </div>
+      <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+        {rows.map((r) => (
+          <div key={r.name} style={{ display: "flex", alignItems: "center", gap: 12 }}>
+            <span style={{ width: 108, fontSize: 13, fontWeight: 500, color: INK, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{r.name}</span>
+            <div style={{ position: "relative", flex: 1, height: 26, background: "#FBF6F7", borderRadius: 8 }}>
+              {r.bars.map((b, i) => (
+                <span key={i} style={{ position: "absolute", top: 4, bottom: 4, left: `${b.l}%`, width: `${b.w}%`, background: b.c, borderRadius: 6, opacity: .9 }} />
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 10, marginTop: 20 }}>
+        {[{ k: "Occupation", v: "86 %" }, { k: "Revenus", v: "4 820 €" }, { k: "Messages", v: "0 en attente" }].map((s) => (
+          <div key={s.k} style={{ background: "#FFF8F3", borderRadius: 14, padding: "10px 12px" }}>
+            <div style={{ fontSize: 11, color: MUTED }}>{s.k}</div>
+            <div style={{ fontSize: 15, fontWeight: 600, color: INK }}>{s.v}</div>
+          </div>
+        ))}
+      </div>
+      <div style={{ marginTop: 10, fontSize: 11, color: "#B79AA4", textAlign: "right" }}>Aperçu illustratif</div>
     </div>
   );
 }
 
 export default function LandingPage() {
-  const [openFaq, setOpenFaq] = useState<number | null>(null);
+  const [scrolled, setScrolled] = useState(false);
+  const [hidden, setHidden] = useState(false);
+  const lastY = useRef(0);
 
-  const faqs = [
-    { q: "Combien de temps pour démarrer ?", a: "5 minutes. Importez vos logements depuis Airbnb, Booking ou un ICS, et vous êtes en ligne." },
-    { q: "Mes données sont-elles en sécurité ?", a: "Oui, hébergement Europe, chiffrement AES-256, conforme RGPD." },
-    { q: "Est-ce que ça remplace Airbnb ?", a: "Non, c'est complémentaire. Host Pro gère le back-office, Airbnb reste votre canal de réservation." },
-    { q: "Puis-je essayer avant de payer ?", a: "Bien sûr. 30 jours gratuits sur le plan Pro, sans carte bancaire requise." },
-    { q: "Comment fonctionne la conformité loi Le Meur ?", a: "HOSTPRO gère automatiquement les numéros d'enregistrement, les déclarations en mairie et le suivi des plafonds de nuitées." },
-  ];
+  // En-tête : fond blanc après défilement, se masque en descendant, réapparaît en remontant
+  useEffect(() => {
+    const onScroll = () => {
+      const y = window.scrollY;
+      setScrolled(y > 12);
+      setHidden(y > 240 && y > lastY.current);
+      lastY.current = y;
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  // Apparition douce des blocs au défilement
+  useEffect(() => {
+    const els = Array.from(document.querySelectorAll<HTMLElement>(".hp-reveal, .hp-reveal-scale"));
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("hp-vis"); io.unobserve(e.target); } }),
+      { threshold: 0.12, rootMargin: "0px 0px -40px 0px" }
+    );
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
 
   return (
-    <div style={{
-      width: "100%", minHeight: "100vh",
-      background: PAPER, color: INK,
-      fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
-    }}>
+    <div style={{ width: "100%", background: "#fff", fontFamily: "var(--font-body)", color: INK }}>
+      <style dangerouslySetInnerHTML={{ __html: `
+        .lp-nav-link { font-size: 15px; font-weight: 500; color: ${INK}; text-decoration: none; padding: 8px 4px; transition: color .26s ease; }
+        .lp-nav-link:hover { color: ${PRIMARY}; }
+        .lp-h1 { margin: 0; font-size: clamp(40px, 5.6vw, 68px); font-weight: 600; line-height: 1.04; letter-spacing: -0.03em; color: ${INK}; }
+        .lp-h2 { margin: 0; font-size: clamp(30px, 3.6vw, 44px); font-weight: 600; line-height: 1.1; letter-spacing: -0.025em; color: ${INK}; }
+        .lp-lead { margin: 0; font-size: 19px; line-height: 1.5; color: ${MUTED}; }
+        .lp-hero-grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 56px; align-items: center; }
+        .lp-features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; max-width: 1040px; margin: 0 auto; }
+        .lp-feat { display: flex; align-items: center; gap: 14px; padding: 16px 18px; border-radius: 18px; background: #FFF8F3; border: 1px solid transparent; transition: background-color .26s ease, border-color .26s ease, transform .26s ease; }
+        .lp-feat:hover { background: #fff; border-color: ${LINE}; transform: translateY(-2px); }
+        .lp-feat-icon { width: 42px; height: 42px; flex-shrink: 0; border-radius: 12px; background: #FBEEF2; color: ${PRIMARY}; display: flex; align-items: center; justify-content: center; transition: background-color .26s ease, color .26s ease; }
+        .lp-feat:hover .lp-feat-icon { background: ${PRIMARY}; color: #fff; }
+        .lp-feat-title { font-size: 16px; font-weight: 600; color: ${INK}; letter-spacing: -0.01em; }
+        .lp-feat-desc { font-size: 14px; color: ${MUTED}; margin-top: 2px; }
+        .lp-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+        .lp-pricing { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; align-items: stretch; }
+        .lp-section { padding: 104px 48px; }
+        .lp-mark { color: ${PRIMARY}; position: relative; white-space: nowrap; }
+        .lp-mark::after { content: ""; position: absolute; left: 0; right: 0; bottom: .06em; height: .14em; background: ${GOLD}; border-radius: 4px; z-index: -1; opacity: .85; transform-origin: left; animation: lpUnderline .9s cubic-bezier(.22,.61,.36,1) .5s both; }
+        @keyframes lpUnderline { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+        .lp-chip { display: inline-flex; align-items: center; padding: 10px 18px; border-radius: 999px; background: #fff; border: 1px solid ${LINE}; font-size: 15px; font-weight: 500; color: ${INK}; }
+        .lp-logo-chip { height: 52px; padding: 0 22px; transition: transform .26s ease, box-shadow .26s ease; }
+        .lp-logo-chip:hover { transform: translateY(-2px); box-shadow: 0 10px 24px -14px rgba(92,10,34,.3); }
+        .lp-step-num { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: ${INK}; color: ${GOLD}; font-weight: 600; font-size: 17px; }
+        @media (max-width: 960px) {
+          .lp-hero-grid { grid-template-columns: 1fr; gap: 48px; }
+          .lp-steps, .lp-pricing { grid-template-columns: 1fr; }
+          .lp-features { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 640px) {
+          .lp-section { padding: 72px 20px; }
+          .lp-nav { padding: 12px 18px !important; }
+          .lp-nav-links, .lp-nav-login { display: none !important; }
+          .lp-footer { flex-direction: column; text-align: center; }
+          .lp-features { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+          .lp-feat { flex-direction: column; text-align: center; gap: 8px; padding: 14px 6px; }
+          .lp-feat-icon { width: 38px; height: 38px; }
+          .lp-feat-title { font-size: 13px; line-height: 1.25; }
+          .lp-feat-desc { display: none; }
+        }
+      ` }} />
 
-      {/* ── NAV ── */}
-      <nav style={{
-        display: "flex", alignItems: "center", justifyContent: "space-between",
-        padding: "22px 56px",
-        position: "sticky", top: 0, zIndex: 10,
-        background: "rgba(244,242,240,0.88)",
-        backdropFilter: "blur(12px)",
-        WebkitBackdropFilter: "blur(12px)",
-        borderBottom: "1px solid rgba(0,0,0,0.05)",
+      {/* ── EN-TÊTE ── */}
+      <header className={`hp-header lp-nav${scrolled ? " is-scrolled" : ""}${hidden ? " is-hidden" : ""}`} style={{
+        position: "fixed", top: 0, left: 0, right: 0, zIndex: 30,
+        display: "flex", alignItems: "center", gap: 36, padding: "16px 48px",
+        background: scrolled ? undefined : "transparent",
       }}>
-        <LogoMark as="link" href="/" variant="light" size="md" />
-        <div style={{ display: "flex", gap: 32, fontSize: 14 }}>
-          {[["Plateforme","#fonctionnalites"],["Tarifs","#tarifs"],["Avis","#avis"],["FAQ","#faq"]].map(([l, h]) => (
-            <a key={l} href={h} style={{ color: INK, fontWeight: 500, textDecoration: "none" }}>{l}</a>
-          ))}
+        <Link href="/" style={{ display: "inline-flex", alignItems: "center", gap: 10, textDecoration: "none", flexShrink: 0 }}>
+          <span className="hp-wordmark" style={{ fontSize: 22 }}>Host <span className="hp-wordmark-pro">Pro</span></span>
+        </Link>
+        <nav className="lp-nav-links" style={{ display: "flex", gap: 26 }}>
+          <a href="#fonctionnalites" className="lp-nav-link">Fonctionnalités</a>
+          <a href="#comment" className="lp-nav-link">Comment ça marche</a>
+          <a href="#tarifs" className="lp-nav-link">Tarifs</a>
+        </nav>
+        <div style={{ display: "flex", alignItems: "center", gap: 10, marginLeft: "auto" }}>
+          <Link href="/login" className="hp-btn hp-btn-ghost hp-btn-sm lp-nav-login">Connexion</Link>
+          <Link href="/register" className="hp-btn hp-btn-primary hp-btn-sm">Essai gratuit</Link>
         </div>
-        <div style={{ display: "flex", gap: 10 }}>
-          <Link href="/login" style={{ ...mktBtnGhost, padding: "9px 18px" }}>Se connecter</Link>
-          <Link href="/register" style={{ ...mktBtnPrimary, padding: "9px 18px" }}>Démarrer gratuitement</Link>
-        </div>
-      </nav>
+      </header>
 
-      {/* ── HERO ── */}
-      <section style={{ padding: "72px 56px 40px", display: "grid", gridTemplateColumns: "1.05fr 0.95fr", gap: 56, alignItems: "center", maxWidth: 1280, margin: "0 auto" }}>
-        <div>
-          {/* Pill */}
-          <div style={{
-            display: "inline-flex", alignItems: "center", gap: 8,
-            padding: "8px 14px", borderRadius: 99,
-            background: "rgba(224,32,96,0.08)", color: ROSE_DEEP,
-            fontSize: 13, fontWeight: 500, marginBottom: 20,
-          }}>
-            <span style={{ width: 6, height: 6, borderRadius: 99, background: ROSE, display: "inline-block" }} />
-            Nouveau · co-pilote IA pour hôtes
-          </div>
-          <h1 style={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", fontWeight: 800, fontSize: "clamp(48px,5vw,80px)", lineHeight: 0.95, margin: "0 0 22px", letterSpacing: "-0.035em" }}>
-            Gérez vos locations<br />
-            <span style={{ color: GOLD_DEEP }}>saisonnières</span> sans effort.
-          </h1>
-          <p style={{ fontSize: 18, lineHeight: 1.5, color: INK_SOFT, maxWidth: 540, margin: 0 }}>
-            Stocks, ménages, commandes, messages, prix : Host Pro orchestre tout, et son IA fait le reste. 4 800 hôtes, 11h gagnées par semaine.
-          </p>
-          <div style={{ display: "flex", gap: 12, marginTop: 32, flexWrap: "wrap" }}>
-            <Link href="/register" style={{ ...mktBtnPrimary, padding: "14px 24px", fontSize: 15 }}>Démarrer gratuitement →</Link>
-            <a href="#fonctionnalites" style={{ ...mktBtnGhost, padding: "14px 24px", fontSize: 15 }}>Voir la démo · 2 min</a>
-          </div>
-          <div style={{ display: "flex", gap: 28, marginTop: 40, alignItems: "center", flexWrap: "wrap" }}>
-            <MktStat n="4 800+" l="hôtes connectés" />
-            <div style={{ width: 1, height: 36, background: "rgba(0,0,0,0.1)" }} />
-            <MktStat n="98 %" l="check-in à l'heure" />
-            <div style={{ width: 1, height: 36, background: "rgba(0,0,0,0.1)" }} />
-            <MktStat n="11h" l="économisées / semaine" />
-          </div>
-        </div>
-
-        {/* Right — Dashboard visual */}
-        <div style={{ position: "relative", aspectRatio: "4/5", display: "flex", alignItems: "center", justifyContent: "center" }}>
-          <div style={{
-            position: "absolute", inset: "6% 4%",
-            borderRadius: 32,
-            background: "linear-gradient(150deg, #E02060 0%, #C00040 60%, #1A0E12 110%)",
-            boxShadow: "0 40px 80px -20px rgba(192,0,64,0.45)",
-            overflow: "hidden",
-          }}>
-            <div style={{ position: "absolute", inset: 0, background: "radial-gradient(circle at 30% 20%, rgba(224,192,128,0.3), transparent 50%)" }} />
-            <div style={{ position: "absolute", top: 22, left: 24, display: "flex", alignItems: "center", gap: 8, color: "rgba(255,255,255,0.8)" }}>
-              <div style={{ width: 8, height: 8, borderRadius: 99, background: GOLD }} />
-              <span style={{ fontFamily: "'JetBrains Mono', ui-monospace, monospace", fontSize: 11, letterSpacing: "0.12em" }}>DASHBOARD · LIVE</span>
-            </div>
-
-            {/* Float 1 */}
-            <div style={{ position: "absolute", top: "18%", left: "8%", width: 190, background: "#fff", borderRadius: 14, padding: "12px 14px", transform: "rotate(-4deg)", boxShadow: "0 16px 30px -12px rgba(0,0,0,0.25)", border: "1px solid rgba(0,0,0,0.04)" }}>
-              <div style={{ fontFamily: "'JetBrains Mono', ui-monospace, monospace", fontSize: 10, color: INK_SOFT }}>OCCUPATION · MAI</div>
-              <div style={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", fontWeight: 800, fontSize: 32, color: INK }}>87%</div>
-              <div style={{ display: "flex", alignItems: "flex-end", gap: 3, height: 26, marginTop: 4 }}>
-                {[40,55,62,50,70,68,82,76,88,84,90,87].map((v,i) => (
-                  <div key={i} style={{ flex: 1, height: `${v}%`, background: ROSE, opacity: 0.5 + i*0.04, borderRadius: 2 }} />
-                ))}
-              </div>
-            </div>
-
-            {/* Float 2 */}
-            <div style={{ position: "absolute", top: "46%", left: "38%", width: 220, background: "#fff", borderRadius: 14, padding: "12px 14px", transform: "rotate(3deg)", boxShadow: "0 16px 30px -12px rgba(0,0,0,0.25)", border: "1px solid rgba(0,0,0,0.04)" }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                <div style={{ width: 28, height: 28, borderRadius: 8, background: ROSE }} />
-                <div>
-                  <div style={{ fontSize: 12, fontWeight: 700, color: INK }}>Stock — Serviettes</div>
-                  <div style={{ fontFamily: "'JetBrains Mono', ui-monospace, monospace", fontSize: 10, color: INK_SOFT }}>42 disponibles · ↓ 6</div>
-                </div>
-              </div>
-            </div>
-
-            {/* Float 3 */}
-            <div style={{ position: "absolute", top: "68%", left: "10%", width: 240, background: "#fff", borderRadius: 14, padding: "12px 14px", transform: "rotate(-2deg)", boxShadow: "0 16px 30px -12px rgba(0,0,0,0.25)", border: "1px solid rgba(0,0,0,0.04)" }}>
-              <div style={{ fontFamily: "'JetBrains Mono', ui-monospace, monospace", fontSize: 10, color: ROSE_DEEP }}>✦ AI SUGGESTION</div>
-              <div style={{ fontSize: 13, color: INK, marginTop: 4, lineHeight: 1.35 }}>
-                Réapprovisionner café Loft Bastille avant samedi.
-              </div>
-            </div>
-          </div>
-
-          {/* Logo floating card */}
-          <div style={{
-            position: "absolute", top: "-2%", right: "-4%",
-            background: "#FFFFFF", padding: "14px 22px", borderRadius: 16,
-            transform: "rotate(-6deg)",
-            boxShadow: "0 20px 40px -12px rgba(0,0,0,0.2)",
-            border: "1px solid rgba(0,0,0,0.05)",
-          }}>
-            <LogoMark variant="light" size="sm" />
-            <div style={{ fontFamily: "'JetBrains Mono', ui-monospace, monospace", fontSize: 9, color: INK_SOFT, marginTop: 4, letterSpacing: "0.1em" }}>HOSPITALITY · OS</div>
-          </div>
-        </div>
-      </section>
-
-      {/* ── INTEGRATIONS STRIP ── */}
-      <section style={{ padding: "12px 56px 56px", maxWidth: 1280, margin: "0 auto" }}>
-        <div style={{
-          display: "flex", alignItems: "center", gap: 24,
-          background: "rgba(26,14,18,0.04)", borderRadius: 16,
-          padding: "14px 24px",
-        }}>
-          <div style={{ fontFamily: "'JetBrains Mono', ui-monospace, monospace", fontSize: 11, color: INK_SOFT, whiteSpace: "nowrap", letterSpacing: "0.1em" }}>
-            HOST PRO S'INTÈGRE AUX APPLICATIONS
-          </div>
-          <div style={{ width: 1, height: 20, background: "rgba(0,0,0,0.12)", flexShrink: 0 }} />
-          {["Airbnb", "Booking", "Vrbo"].map((name, i) => (
-            <div key={name} style={{ display: "flex", alignItems: "center", gap: 16 }}>
-              {i > 0 && <div style={{ width: 4, height: 4, borderRadius: 99, background: "rgba(0,0,0,0.2)" }} />}
-              <span style={{
-                fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
-                fontWeight: 800, fontSize: 15,
-                color: INK,
-                letterSpacing: "-0.02em",
-              }}>{name}</span>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* ── FEATURES ── */}
-      <section id="fonctionnalites" style={{ padding: "72px 56px", maxWidth: 1280, margin: "0 auto" }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", marginBottom: 40 }}>
-          <h2 style={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", fontWeight: 800, fontSize: "clamp(36px,4vw,56px)", margin: 0, letterSpacing: "-0.03em", maxWidth: 760 }}>
-            Tout ce qu'un hôte gère,{" "}
-            <span style={{ color: GOLD_DEEP }}>en un endroit</span>.
-          </h2>
-          <div style={{ fontFamily: "'JetBrains Mono', ui-monospace, monospace", fontSize: 11, color: INK_SOFT }}>04 MODULES · 1 PLATEFORME</div>
-        </div>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 16 }}>
-          {[
-            { i: "◐", tag: "STOCKS", t: "Inventaire vivant", d: "Linge, savons, café, kits welcome. Décompte automatique à chaque check-out.", accent: ROSE },
-            { i: "✦", tag: "IA", t: "Co-pilote prédictif", d: "Prévoit les ruptures, suggère les commandes, rédige les messages d'arrivée.", accent: GOLD_DEEP },
-            { i: "◇", tag: "COMMANDES", t: "Scanner & re-stock", d: "Scan QR sur le terrain, panier automatique, validation en un swipe.", accent: ROSE_DEEP },
-            { i: "◉", tag: "ÉQUIPE", t: "Équipiers synchronisés", d: "Ménage, conciergerie, maintenance. Une chronologie unique, zéro SMS.", accent: "#E04060" },
-          ].map((f) => (
-            <div key={f.tag} style={{
-              background: "#FFFFFF", borderRadius: 22, padding: 24,
-              border: "1px solid rgba(0,0,0,0.06)",
-              display: "flex", flexDirection: "column", gap: 14, minHeight: 240,
-            }}>
-              <div style={{
-                width: 44, height: 44, borderRadius: 12,
-                background: f.accent, color: "white",
-                display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22,
-              }}>{f.i}</div>
-              <div style={{ fontFamily: "'JetBrains Mono', ui-monospace, monospace", fontSize: 10, color: f.accent, letterSpacing: "0.15em" }}>{f.tag}</div>
-              <div style={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", fontWeight: 700, fontSize: 22, letterSpacing: "-0.02em" }}>{f.t}</div>
-              <div style={{ fontSize: 14, color: INK_SOFT, lineHeight: 1.5 }}>{f.d}</div>
-            </div>
-          ))}
-        </div>
-
-        {/* Feature detail */}
-        <div style={{ marginTop: 64, display: "grid", gridTemplateColumns: "1fr 1fr", gap: 56, alignItems: "center" }}>
-          <div>
-            <div style={{ fontFamily: "'JetBrains Mono', ui-monospace, monospace", fontSize: 11, color: ROSE_DEEP, letterSpacing: "0.15em" }}>★ FEATURE FOCUS</div>
-            <h3 style={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", fontWeight: 800, fontSize: 44, margin: "10px 0 14px", letterSpacing: "-0.03em", lineHeight: 1 }}>
-              Vos stocks comptent,<br />
-              <span style={{ color: GOLD_DEEP }}>littéralement</span>.
-            </h3>
-            <p style={{ fontSize: 16, color: INK_SOFT, lineHeight: 1.5, maxWidth: 500, margin: 0 }}>
-              Posez un QR code dans chaque placard. À chaque ménage, votre équipe scanne ce qui sort. Host Pro met à jour les stocks en temps réel et déclenche les commandes avant que vous ne manquiez de rien.
+      {/* ── HÉRO ── */}
+      <section className="lp-section hp-section-warm" style={{ paddingTop: 156, paddingBottom: 96, position: "relative", overflow: "hidden" }}>
+        <div aria-hidden style={{ position: "absolute", top: -160, right: -120, width: 520, height: 520, borderRadius: "50%", background: "radial-gradient(circle, rgba(240,202,108,.28) 0%, transparent 70%)" }} />
+        <div className="lp-hero-grid" style={{ ...wrap, position: "relative" }}>
+          <div style={{ display: "flex", flexDirection: "column", gap: 26, alignItems: "flex-start" }}>
+            <span className="hp-eyebrow hero-sub">Logiciel de gestion locative</span>
+            <h1 className="lp-h1 hero-title" style={{ isolation: "isolate" }}>
+              Vos locations courte durée, <span className="lp-mark">simplement</span> pilotées.
+            </h1>
+            <p className="lp-lead hero-sub" style={{ maxWidth: 520 }}>
+              Calendrier, messages, ménages et prix réunis au même endroit. Moins de tâches répétitives, plus de temps pour vos voyageurs.
             </p>
-            <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 22 }}>
-              <Bullet>QR codes imprimables · 30 secondes</Bullet>
-              <Bullet>Catalogues B2B intégrés (Linéa, Nespresso, …)</Bullet>
-              <Bullet>Seuils personnalisables par article et logement</Bullet>
+            <div className="hero-cta" style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
+              <Link href="/register" className="hp-btn hp-btn-primary hp-btn-lg">Démarrer gratuitement</Link>
+              <a href="#tarifs" className="hp-btn hp-btn-secondary hp-btn-lg">Voir les tarifs</a>
             </div>
+            <p className="hero-note" style={{ margin: 0, fontSize: 14, color: MUTED }}>14 jours d&apos;essai · Sans carte bancaire · Sans engagement</p>
           </div>
-          <div style={{ background: "white", borderRadius: 22, border: "1px solid rgba(0,0,0,0.06)", padding: 22, boxShadow: "0 24px 50px -20px rgba(0,0,0,0.12)" }}>
-            {[
-              { name: "Gel douche · 200ml", status: "critical", qty: 4, min: 12 },
-              { name: "Café dosettes x50", status: "low", qty: 8, min: 20 },
-              { name: "Serviettes bain", status: "ok", qty: 42, min: 24 },
-              { name: "Kit bienvenue", status: "critical", qty: 2, min: 10 },
-              { name: "Linge de lit", status: "ok", qty: 16, min: 12 },
-            ].map((s, idx) => {
-              const isLast = idx === 4;
-              const color = s.status === "critical" ? ROSE_DEEP : s.status === "low" ? GOLD_DEEP : "#1B7A4A";
-              const label = s.status === "critical" ? "CRITIQUE" : s.status === "low" ? "FAIBLE" : "OK";
-              const pct = Math.min(100, (s.qty / (s.min * 2)) * 100);
+          <div className="hero-partners" style={{ display: "flex", justifyContent: "center" }}>
+            <ProductPreview />
+          </div>
+        </div>
+      </section>
+
+      {/* ── CANAUX ── */}
+      <section style={{ padding: "40px 48px", borderBottom: `1px solid ${LINE}` }}>
+        <div className="hp-reveal" style={{ ...wrap, display: "flex", alignItems: "center", justifyContent: "center", gap: 14, flexWrap: "wrap" }}>
+          <span style={{ fontSize: 15, color: MUTED, marginRight: 6 }}>Synchronisé avec</span>
+          {CHANNELS.map((c) => (
+            <span key={c.name} className="lp-chip lp-logo-chip">
+              <img src={c.src} alt={c.name} height={c.h} style={{ height: c.h, width: "auto", display: "block" }} />
+            </span>
+          ))}
+          <span className="lp-chip lp-logo-chip" style={{ gap: 8 }}>
+            <Globe size={18} color={PRIMARY} strokeWidth={2} />
+            <span style={{ fontWeight: 600 }}>Site direct</span>
+          </span>
+        </div>
+      </section>
+
+      {/* ── FONCTIONNALITÉS ── */}
+      <section id="fonctionnalites" className="lp-section hp-section-white">
+        <div style={wrap}>
+          <div className="hp-reveal" style={{ display: "flex", flexDirection: "column", gap: 14, alignItems: "center", textAlign: "center", marginBottom: 44 }}>
+            <span className="hp-eyebrow">Tout dans une plateforme</span>
+            <h2 className="lp-h2" style={{ maxWidth: 620 }}>9 outils, une seule application</h2>
+          </div>
+          <div className="lp-features hp-reveal">
+            {FEATURES.map((f) => {
+              const Icon = f.icon;
               return (
-                <div key={s.name} style={{
-                  display: "grid", gridTemplateColumns: "1.6fr 80px 80px",
-                  gap: 10, padding: "10px 0", alignItems: "center",
-                  borderBottom: !isLast ? "1px dashed rgba(0,0,0,0.08)" : "none",
-                }}>
-                  <div style={{ fontSize: 13, fontWeight: 600 }}>{s.name}</div>
-                  <div style={{ height: 6, background: "rgba(0,0,0,0.06)", borderRadius: 99 }}>
-                    <div style={{ width: `${pct}%`, height: "100%", background: color, borderRadius: 99 }} />
+                <div key={f.t} className="lp-feat">
+                  <span className="lp-feat-icon"><Icon size={20} strokeWidth={2} /></span>
+                  <div style={{ minWidth: 0 }}>
+                    <div className="lp-feat-title">{f.t}</div>
+                    <div className="lp-feat-desc">{f.d}</div>
                   </div>
-                  <div style={{ fontSize: 9, fontWeight: 800, letterSpacing: "0.1em", background: `${color}18`, color, padding: "4px 8px", borderRadius: 99, textAlign: "center" }}>{label}</div>
                 </div>
               );
             })}
@@ -290,212 +262,117 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ── TESTIMONIALS ── */}
-      <section id="avis" style={{ padding: "72px 56px", background: BG }}>
-        <div style={{ maxWidth: 1280, margin: "0 auto" }}>
-          <div style={{ fontFamily: "'JetBrains Mono', ui-monospace, monospace", fontSize: 11, color: ROSE_DEEP, letterSpacing: "0.15em" }}>★ TÉMOIGNAGES</div>
-          <h2 style={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", fontWeight: 800, fontSize: "clamp(32px,4vw,48px)", margin: "10px 0 32px", letterSpacing: "-0.03em" }}>
-            Des hôtes qui dorment <span style={{ color: GOLD_DEEP }}>mieux</span>.
-          </h2>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 18 }}>
-            {[
-              { q: "Host Pro a remplacé 4 outils. Mes ménagères scannent, mon stock se commande tout seul.", n: "Léa Doré", r: "3 appartements · Bordeaux", featured: false },
-              { q: "Le co-pilote IA rédige mes messages mieux que moi. Mes notes invités ont grimpé à 4.9.", n: "Tomás Esquivel", r: "5 logements · Lisbonne", featured: true },
-              { q: "11h par semaine de moins sur l'admin. C'est un week-end en plus chaque mois.", n: "Amélie Vasseur", r: "2 chalets · Annecy", featured: false },
-            ].map((t, i) => (
-              <div key={i} style={{
-                background: t.featured ? "linear-gradient(155deg, #1A0E12 0%, #3A0F1F 60%, #C00040 130%)" : "white",
-                color: t.featured ? "#F4F2F0" : INK,
-                borderRadius: 20, padding: 24,
-                border: t.featured ? "none" : "1px solid rgba(0,0,0,0.06)",
-                display: "flex", flexDirection: "column", gap: 16,
-              }}>
-                <div style={{ fontFamily: "'Instrument Serif', Georgia, serif", fontStyle: "italic", fontSize: 22, lineHeight: 1.25, flex: 1, color: t.featured ? GOLD : INK }}>"{t.q}"</div>
-                <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                  <div style={{
-                    width: 36, height: 36, borderRadius: 99,
-                    background: t.featured ? GOLD : "linear-gradient(140deg, #E04060, #C00040)",
-                    color: t.featured ? INK : "white",
-                    display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700, fontSize: 13,
-                  }}>{t.n.split(" ").map((x) => x[0]).join("")}</div>
-                  <div>
-                    <div style={{ fontSize: 12, fontWeight: 700 }}>{t.n}</div>
-                    <div style={{ fontFamily: "'JetBrains Mono', ui-monospace, monospace", fontSize: 10, opacity: 0.6 }}>{t.r}</div>
+      {/* ── COMMENT ÇA MARCHE ── */}
+      <section id="comment" className="lp-section hp-section-warm">
+        <div style={wrap}>
+          <div className="hp-reveal" style={{ display: "flex", flexDirection: "column", gap: 16, alignItems: "center", textAlign: "center", marginBottom: 56 }}>
+            <span className="hp-eyebrow">Comment ça marche</span>
+            <h2 className="lp-h2" style={{ maxWidth: 640 }}>Opérationnel en trois étapes</h2>
+          </div>
+          <div className="lp-steps">
+            {STEPS.map((s, i) => (
+              <div key={s.t} className={`hp-reveal s${i}`} style={{ display: "flex", flexDirection: "column", gap: 14, padding: "8px 4px" }}>
+                <span className="lp-step-num">{i + 1}</span>
+                <div style={{ fontSize: 21, fontWeight: 600, letterSpacing: "-0.01em" }}>{s.t}</div>
+                <div style={{ fontSize: 16, lineHeight: 1.55, color: MUTED }}>{s.d}</div>
+              </div>
+            ))}
+          </div>
+          <div className="hp-reveal" style={{ textAlign: "center", marginTop: 48 }}>
+            <Link href="/register" className="hp-link-arrow">Créer mon espace <span>→</span></Link>
+          </div>
+        </div>
+      </section>
+
+      {/* ── TARIFS ── */}
+      <section id="tarifs" className="lp-section hp-section-rose">
+        <div style={wrap}>
+          <div className="hp-reveal" style={{ display: "flex", flexDirection: "column", gap: 16, alignItems: "center", textAlign: "center", marginBottom: 56 }}>
+            <span className="hp-eyebrow">Tarifs</span>
+            <h2 className="lp-h2" style={{ maxWidth: 640 }}>Un plan pour chaque étape de votre croissance</h2>
+            <p className="lp-lead" style={{ fontSize: 17 }}>Sans engagement · 14 jours d&apos;essai gratuit · Annulation à tout moment</p>
+          </div>
+          <div className="lp-pricing">
+            {(["starter", "pro", "enterprise"] as const).map((id, i) => {
+              const plan = PLANS[id];
+              const featured = !!plan.highlight;
+              return (
+                <div key={id} className={`hp-tile hp-reveal s${i}`} style={{
+                  position: "relative", padding: "36px 30px", display: "flex", flexDirection: "column", gap: 22,
+                  background: featured ? INK : "#fff", color: featured ? "#fff" : INK,
+                  borderColor: featured ? INK : LINE,
+                }}>
+                  {featured && (
+                    <span style={{ position: "absolute", top: 20, right: 20, background: GOLD, color: BURGUNDY, fontSize: 12, fontWeight: 600, padding: "6px 12px", borderRadius: 999 }}>
+                      Le plus choisi
+                    </span>
+                  )}
+                  <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                    <span style={{ fontSize: 18, fontWeight: 600 }}>{plan.name}</span>
+                    <span style={{ fontSize: 15, lineHeight: 1.45, color: featured ? "rgba(255,255,255,.7)" : MUTED }}>{plan.description}</span>
+                  </div>
+                  <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
+                    <span style={{ fontSize: 48, fontWeight: 600, letterSpacing: "-0.03em", lineHeight: 1 }}>
+                      {plan.priceLabel ?? `${plan.price} €`}
+                    </span>
+                    {!plan.priceLabel && (
+                      <span style={{ fontSize: 15, color: featured ? "rgba(255,255,255,.7)" : MUTED }}>/ bien / mois</span>
+                    )}
+                  </div>
+                  <Link href={`/register?plan=${id}`} className={`hp-btn ${featured ? "hp-btn-gold" : "hp-btn-secondary"}`} style={{ width: "100%" }}>
+                    {featured ? "Démarrer l'essai gratuit" : id === "enterprise" ? "Contacter l'équipe" : "Commencer"}
+                  </Link>
+                  <div style={{ height: 1, background: featured ? "rgba(255,255,255,.14)" : LINE }} />
+                  <div style={{ display: "flex", flexDirection: "column", gap: 13 }}>
+                    {PLAN_FEATURE_LISTS[id].map((ft) => (
+                      <div key={ft} style={{ display: "flex", alignItems: "flex-start", gap: 10 }}>
+                        <span style={{ width: 20, height: 20, borderRadius: "50%", flexShrink: 0, marginTop: 1, background: featured ? "rgba(240,202,108,.18)" : "#FBEEF2", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                          <Check color={featured ? GOLD : PRIMARY} />
+                        </span>
+                        <span style={{ fontSize: 15, lineHeight: 1.4, color: featured ? "rgba(255,255,255,.9)" : "#43222F" }}>{ft}</span>
+                      </div>
+                    ))}
                   </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
+          </div>
+          <p style={{ margin: "40px 0 0", textAlign: "center", fontSize: 16, color: MUTED }}>
+            Plus de 50 biens ?{" "}
+            <a href="mailto:contact@hostpro.fr" className="hp-link-arrow">Parlons de votre plan sur mesure <span>→</span></a>
+          </p>
+        </div>
+      </section>
+
+      {/* ── BANDEAU CTA ── */}
+      <section className="lp-section" style={{ background: "#fff" }}>
+        <div className="hp-reveal-scale" style={{
+          ...wrap, background: INK, borderRadius: 32, padding: "72px 48px", textAlign: "center",
+          display: "flex", flexDirection: "column", alignItems: "center", gap: 22, position: "relative", overflow: "hidden",
+        }}>
+          <div aria-hidden style={{ position: "absolute", bottom: -180, left: "50%", transform: "translateX(-50%)", width: 640, height: 360, borderRadius: "50%", background: "radial-gradient(circle, rgba(197,25,80,.45) 0%, transparent 70%)" }} />
+          <h2 className="lp-h2" style={{ color: "#fff", position: "relative" }}>Prêt à gérer comme un pro ?</h2>
+          <p className="lp-lead" style={{ color: "rgba(255,255,255,.75)", position: "relative" }}>14 jours d&apos;essai gratuit. Sans carte bancaire.</p>
+          <div style={{ display: "flex", gap: 12, flexWrap: "wrap", justifyContent: "center", position: "relative" }}>
+            <Link href="/register" className="hp-btn hp-btn-gold hp-btn-lg">Créer mon compte</Link>
+            <Link href="/login" className="hp-btn hp-btn-lg" style={{ color: "#fff", borderColor: "rgba(255,255,255,.4)" }}>J&apos;ai déjà un compte</Link>
           </div>
         </div>
       </section>
 
-      {/* ── PRICING ── */}
-      <section id="tarifs" style={{ padding: "72px 56px" }}>
-        <div style={{ maxWidth: 1280, margin: "0 auto" }}>
-          <div style={{ textAlign: "center", marginBottom: 36 }}>
-            <div style={{ fontFamily: "'JetBrains Mono', ui-monospace, monospace", fontSize: 11, color: ROSE, letterSpacing: "0.15em" }}>TARIFS</div>
-            <h2 style={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", fontWeight: 800, fontSize: "clamp(36px,4vw,56px)", margin: "10px 0 8px", letterSpacing: "-0.03em" }}>
-              Simple, comme l'hospitalité.
-            </h2>
-            <p style={{ color: INK_SOFT, fontSize: 17, margin: 0 }}>Sans engagement · annulation en 1 clic</p>
+      {/* ── PIED DE PAGE ── */}
+      <footer style={{ padding: "40px 48px 48px", borderTop: `1px solid ${LINE}` }}>
+        <div className="lp-footer" style={{ ...wrap, display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 20 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            <span className="hp-wordmark" style={{ fontSize: 20 }}>Host <span className="hp-wordmark-pro">Pro</span></span>
           </div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 18, maxWidth: 1100, margin: "0 auto" }}>
-            {[
-              { name: "Solo", price: "19", tagline: "1 logement", featured: false,
-                features: ["Stocks illimités", "Co-pilote IA basique", "Application mobile", "Support email"] },
-              { name: "Pro", price: "49", tagline: "2 à 10 logements", featured: true,
-                features: ["Tout Solo +", "Équipe & permissions", "IA prédictive complète", "Intégrations PMS", "Support prioritaire"] },
-              { name: "Studio", price: "Sur mesure", tagline: "11 logements et +", featured: false,
-                features: ["Tout Pro +", "Multi-marques", "API & webhooks", "Customer success dédié"] },
-            ].map((plan) => (
-              <div key={plan.name} style={{
-                background: plan.featured ? INK : "#FFFFFF",
-                color: plan.featured ? "#F4F2F0" : INK,
-                borderRadius: 24, padding: 32,
-                border: plan.featured ? "none" : "1px solid rgba(0,0,0,0.06)",
-                position: "relative",
-                boxShadow: plan.featured ? "0 30px 60px -20px rgba(192,0,64,0.35)" : "none",
-              }}>
-                {plan.featured && (
-                  <div style={{
-                    position: "absolute", top: 16, right: 16,
-                    background: GOLD, color: INK,
-                    fontSize: 10, padding: "4px 10px", borderRadius: 99, fontWeight: 800, letterSpacing: "0.1em",
-                  }}>POPULAIRE</div>
-                )}
-                <div style={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", fontWeight: 700, fontSize: 22 }}>{plan.name}</div>
-                <div style={{ fontSize: 13, color: plan.featured ? "rgba(244,242,240,0.6)" : INK_SOFT, marginBottom: 16 }}>{plan.tagline}</div>
-                <div style={{ display: "flex", alignItems: "baseline", gap: 6, marginBottom: 20 }}>
-                  <span style={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", fontWeight: 800, fontSize: 56, letterSpacing: "-0.03em" }}>
-                    {plan.price === "Sur mesure" ? plan.price : `${plan.price}€`}
-                  </span>
-                  {plan.price !== "Sur mesure" && <span style={{ fontSize: 14, color: plan.featured ? "rgba(244,242,240,0.6)" : INK_SOFT }}>/mois</span>}
-                </div>
-                <Link href="/register" style={{
-                  display: "block", width: "100%", textAlign: "center",
-                  background: plan.featured ? GOLD : ROSE,
-                  color: plan.featured ? INK : "white",
-                  border: "none", borderRadius: 99, padding: "12px 18px",
-                  marginBottom: 20, fontWeight: 700, fontSize: 14, textDecoration: "none",
-                }}>Choisir {plan.name}</Link>
-                <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-                  {plan.features.map((f) => (
-                    <div key={f} style={{ fontSize: 13, display: "flex", gap: 10, alignItems: "flex-start" }}>
-                      <span style={{ color: plan.featured ? GOLD : ROSE }}>✓</span>
-                      <span style={{ color: plan.featured ? "rgba(244,242,240,0.85)" : INK }}>{f}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ))}
+          <div style={{ display: "flex", gap: 24, fontSize: 15, flexWrap: "wrap", justifyContent: "center" }}>
+            <a href="#fonctionnalites" className="lp-nav-link">Fonctionnalités</a>
+            <a href="#tarifs" className="lp-nav-link">Tarifs</a>
+            <Link href="/privacy" className="lp-nav-link">Confidentialité</Link>
+            <Link href="/privacy" className="lp-nav-link">CGU</Link>
           </div>
-        </div>
-      </section>
-
-      {/* ── FAQ ── */}
-      <section id="faq" style={{ padding: "72px 56px", background: BG }}>
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1.5fr", gap: 56, maxWidth: 1100, margin: "0 auto" }}>
-          <div>
-            <div style={{ fontFamily: "'JetBrains Mono', ui-monospace, monospace", fontSize: 11, color: ROSE_DEEP, letterSpacing: "0.15em" }}>FAQ</div>
-            <h2 style={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", fontWeight: 800, fontSize: 44, margin: "10px 0 14px", letterSpacing: "-0.03em", lineHeight: 1.05 }}>
-              Tout ce que vous vous demandez.
-            </h2>
-            <p style={{ color: INK_SOFT, fontSize: 15 }}>
-              Une question sans réponse ? Notre équipe vous répond en moins d'1h.
-            </p>
-          </div>
-          <div>
-            {faqs.map((f, i) => (
-              <div key={i} style={{ borderTop: "1px solid rgba(0,0,0,0.1)", padding: "16px 0" }}>
-                <button
-                  onClick={() => setOpenFaq(openFaq === i ? null : i)}
-                  style={{
-                    display: "flex", justifyContent: "space-between", alignItems: "center",
-                    width: "100%", background: "transparent", border: "none", cursor: "pointer",
-                    fontFamily: "inherit", textAlign: "left", padding: 0,
-                  }}
-                >
-                  <span style={{ fontSize: 17, fontWeight: 700, color: INK }}>{f.q}</span>
-                  <span style={{ color: ROSE_DEEP, fontSize: 20, flexShrink: 0 }}>{openFaq === i ? "−" : "+"}</span>
-                </button>
-                {openFaq === i && (
-                  <div style={{ fontSize: 14, color: INK_SOFT, lineHeight: 1.6, marginTop: 10 }}>{f.a}</div>
-                )}
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── CTA ── */}
-      <section style={{ padding: "32px 56px 96px" }}>
-        <div style={{ maxWidth: 1280, margin: "0 auto" }}>
-          <div style={{
-            background: "linear-gradient(120deg, #1A0E12 0%, #3A1020 60%, #C00040 110%)",
-            borderRadius: 32, padding: "64px 56px",
-            color: "#F4F2F0",
-            display: "grid", gridTemplateColumns: "1.5fr 1fr",
-            gap: 40, alignItems: "center",
-            position: "relative", overflow: "hidden",
-          }}>
-            <div style={{ position: "absolute", right: 0, top: 0, bottom: 0, width: "40%", background: "radial-gradient(circle at 70% 50%, rgba(224,192,128,0.3), transparent 60%)" }} />
-            <div style={{ position: "absolute", right: -20, top: 30, opacity: 0.06, pointerEvents: "none", transform: "rotate(-8deg)" }}>
-              <span style={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", fontWeight: 800, fontSize: 260, letterSpacing: "-0.05em", color: "#F4E4B0", lineHeight: 0.8 }}>Pro</span>
-            </div>
-            <div style={{ position: "relative" }}>
-              <div style={{ fontFamily: "'JetBrains Mono', ui-monospace, monospace", fontSize: 11, color: GOLD, letterSpacing: "0.15em" }}>PRÊT À ACCUEILLIR ?</div>
-              <h2 style={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", fontWeight: 800, fontSize: 56, margin: "12px 0 16px", letterSpacing: "-0.03em", lineHeight: 1 }}>
-                Recevez vos invités<br />
-                <span style={{ color: GOLD }}>comme un pro</span>.
-              </h2>
-              <p style={{ fontSize: 17, color: "rgba(244,242,240,0.8)", margin: 0, maxWidth: 480 }}>
-                Démarrez en 5 minutes. Importez vos logements depuis Airbnb, Booking, ou un calendrier ICS.
-              </p>
-            </div>
-            <div style={{ position: "relative", display: "flex", flexDirection: "column", gap: 12 }}>
-              <Link href="/register" style={{ ...mktBtnPrimary, background: GOLD, color: INK, padding: "16px 22px", fontSize: 16, textAlign: "center" }}>
-                Créer mon compte →
-              </Link>
-              <a href="#" style={{ ...mktBtnGhost, color: "#F4F2F0", borderColor: "rgba(255,255,255,0.3)", padding: "16px 22px", fontSize: 16, textAlign: "center" }}>
-                Parler à un humain
-              </a>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ── FOOTER ── */}
-      <footer style={{ padding: "32px 56px 40px", borderTop: "1px solid rgba(0,0,0,0.08)", background: "white" }}>
-        <div style={{ maxWidth: 1280, margin: "0 auto" }}>
-          <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr 1fr 1fr 1fr", gap: 40, marginBottom: 32 }}>
-            <div>
-              <LogoMark variant="light" size="md" />
-              <p style={{ fontSize: 12, color: INK_SOFT, marginTop: 14, maxWidth: 260, lineHeight: 1.5 }}>
-                Le système d'exploitation des hôtes professionnels. Stocks, IA, équipe, en une seule connexion.
-              </p>
-            </div>
-            {[
-              { title: "Plateforme", links: ["Dashboard", "Stocks", "Co-pilote IA", "App mobile", "API"] },
-              { title: "Pour qui", links: ["Hôtes solo", "Multi-logements", "Conciergerie", "Property managers", "Hôtels boutique"] },
-              { title: "Ressources", links: ["Documentation", "Blog", "Cas clients", "Statut", "Changelog"] },
-              { title: "Entreprise", links: ["À propos", "Carrières", "Contact", "Presse", "CGU & vie privée"] },
-            ].map((col) => (
-              <div key={col.title}>
-                <div style={{ fontFamily: "'JetBrains Mono', ui-monospace, monospace", fontSize: 10, color: INK_SOFT, letterSpacing: "0.15em", marginBottom: 12 }}>{col.title.toUpperCase()}</div>
-                <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                  {col.links.map((l) => <a key={l} href="#" style={{ color: INK, fontWeight: 500, textDecoration: "none", fontSize: 13 }}>{l}</a>)}
-                </div>
-              </div>
-            ))}
-          </div>
-          <div style={{ display: "flex", justifyContent: "space-between", color: INK_SOFT, paddingTop: 18, borderTop: "1px solid rgba(0,0,0,0.06)" }}>
-            <div style={{ fontFamily: "'JetBrains Mono', ui-monospace, monospace", fontSize: 11 }}>© 2026 HOST PRO · MADE WITH ✦ IN PARIS</div>
-            <div style={{ display: "flex", gap: 18, fontSize: 12 }}>
-              {["Mentions légales", "Politique de confidentialité", "Cookies"].map((l) => (
-                <a key={l} href="#" style={{ color: INK_SOFT, textDecoration: "none" }}>{l}</a>
-              ))}
-            </div>
-          </div>
+          <span style={{ fontSize: 14, color: MUTED }}>© 2026 Host Pro — Tous droits réservés</span>
         </div>
       </footer>
     </div>

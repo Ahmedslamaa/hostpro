@@ -9,13 +9,24 @@ export async function GET(req: NextRequest) {
 
   const user = await db.user.findUnique({
     where: { id: auth.sub },
-    select: { id: true, email: true, full_name: true, avatar_url: true, created_at: true },
+    select: {
+      id: true, email: true, full_name: true, avatar_url: true,
+      created_at: true, email_verified_at: true,
+    },
   });
   if (!user) return NextResponse.json({ error: "Utilisateur introuvable" }, { status: 404 });
 
   const tenant = await db.tenant.findUnique({ where: { id: auth.tenant_id } });
 
-  return NextResponse.json({ ...user, tenant_id: auth.tenant_id, role: auth.role, plan: tenant?.plan ?? "starter" });
+  return NextResponse.json({
+    ...user,
+    email_verified: user.email_verified_at != null,
+    tenant_id: auth.tenant_id,
+    role: auth.role,
+    plan: tenant?.plan ?? "starter",
+    stripe_status: tenant?.stripe_status ?? "trialing",
+    current_period_end: tenant?.stripe_current_period_end ?? null,
+  });
 }
 
 export async function PATCH(req: NextRequest) {

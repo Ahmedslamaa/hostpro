@@ -25,7 +25,8 @@ export interface PlanFeatures {
 export interface PlanDefinition {
   id: PlanId;
   name: string;
-  price: number;          // €/mois
+  price: number;          // €/mois — ignoré côté affichage si priceLabel est défini
+  priceLabel?: string;    // ex. "Sur devis" — prioritaire sur `price` pour l'affichage
   description: string;
   highlight?: boolean;    // plan mis en avant
   features: PlanFeatures;
@@ -57,7 +58,7 @@ export const PLANS: Record<PlanId, PlanDefinition> = {
   starter: {
     id: "starter",
     name: "Starter",
-    price: 49,
+    price: 99,
     description: "Pour les gestionnaires indépendants",
     features: {
       properties_limit:    5,
@@ -79,7 +80,7 @@ export const PLANS: Record<PlanId, PlanDefinition> = {
   pro: {
     id: "pro",
     name: "Pro",
-    price: 99,
+    price: 199,
     description: "Pour les agences en croissance",
     highlight: true,
     features: {
@@ -102,7 +103,8 @@ export const PLANS: Record<PlanId, PlanDefinition> = {
   enterprise: {
     id: "enterprise",
     name: "Enterprise",
-    price: 179,
+    price: 0,
+    priceLabel: "Sur devis",
     description: "Pour les grandes structures",
     features: {
       properties_limit:    -1,

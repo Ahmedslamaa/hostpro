@@ -43,7 +43,7 @@ async function gen(size, outPath, options = {}) {
         width: size,
         height: size,
         channels: 4,
-        background: { r: 30, g: 8, b: 53, alpha: 1 }, // matches SVG bg #1E0835
+        background: { r: 180, g: 0, b: 58, alpha: 1 }, // matches SVG rose bg edge #B4003A
       },
     }).composite([{ input: innerBuf, top: padding, left: padding }]);
   } else {

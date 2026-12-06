@@ -4,20 +4,34 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { authApi } from "@/lib/api";
 import { useAuthStore } from "@/stores/authStore";
-import { LogoMark } from "@/components/ui/LogoMark";
+import { Turnstile } from "@/components/ui/Turnstile";
+import { AuthShell, AuthChecklist, GoogleIcon } from "@/components/auth/AuthShell";
+import { Mail, Lock, Eye, EyeOff } from "lucide-react";
+
+
+const CHECKLIST = [
+  "14 jours d'essai gratuit",
+  "Sans carte bancaire",
+  "Configuration en 10 minutes",
+  "Annulation à tout moment",
+];
 
 export default function RegisterPage() {
   const router = useRouter();
   const { setAuth } = useAuthStore();
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
   const [form, setForm] = useState({
-    full_name: "",
     email: "",
     password: "",
     tenant_name: "",
     tenant_slug: "",
   });
+  const [acceptTerms, setAcceptTerms] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
 
   const generateSlug = (name: string) =>
     name
@@ -27,14 +41,27 @@ export default function RegisterPage() {
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/^-|-$/g, "");
 
+  // Reflète les règles réelles de validation du mot de passe (12+ car., maj, min, chiffre+symbole)
+  const strength = [
+    form.password.length >= 12,
+    /[A-Z]/.test(form.password),
+    /[a-z]/.test(form.password),
+    /[0-9]/.test(form.password) && /[^A-Za-z0-9]/.test(form.password),
+  ].filter(Boolean).length;
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!acceptTerms) {
+      setError("Veuillez accepter les CGU et la politique de confidentialité.");
+      return;
+    }
     setLoading(true);
     setError("");
     try {
-      const res = await authApi.register(form);
-      const { access_token, refresh_token, user, tenant_id } = res.data;
-      setAuth(user, access_token, refresh_token, tenant_id || "");
+      const full_name = `${firstName} ${lastName}`.trim();
+      const res = await authApi.register({ ...form, full_name, captcha_token: captchaToken });
+      const { user, tenant_id } = res.data;
+      setAuth(user, undefined, undefined, tenant_id || "");
       router.replace("/onboarding");
     } catch (err: any) {
       setError(err.response?.data?.error || err.response?.data?.detail || "Erreur lors de la création du compte");
@@ -43,243 +70,148 @@ export default function RegisterPage() {
     }
   };
 
-  const inputStyle: React.CSSProperties = {
-    width: "100%", padding: "12px 14px",
-    border: "1px solid rgba(0,0,0,0.12)", borderRadius: 10,
-    background: "white", fontFamily: "inherit", fontSize: 14, outline: "none",
-    transition: "border-color 0.15s",
-  };
-
-  const Field = ({
-    label, type = "text", value, onChange, placeholder, hint, required = true,
-  }: {
-    label: string; type?: string; value: string; onChange: (v: string) => void;
-    placeholder?: string; hint?: string; required?: boolean;
-  }) => (
-    <div>
-      <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
-        <label style={{ fontFamily: "'JetBrains Mono', ui-monospace, monospace", fontSize: 10, color: "#6B5A60", letterSpacing: "0.1em" }}>
-          {label.toUpperCase()}
-        </label>
-        {hint && <span style={{ fontSize: 11, color: "#C00040" }}>{hint}</span>}
-      </div>
-      <input
-        type={type} required={required} value={value}
-        onChange={(e) => onChange(e.target.value)}
-        placeholder={placeholder}
-        style={inputStyle}
-        onFocus={(e) => (e.target.style.borderColor = "#E02060")}
-        onBlur={(e) => (e.target.style.borderColor = "rgba(0,0,0,0.12)")}
-      />
-    </div>
-  );
+  const strengthLabel = ["Trop faible", "Faible", "Moyen", "Bon", "Excellent"][strength];
 
   return (
-    <div style={{
-      width: "100%", minHeight: "100vh",
-      display: "grid", gridTemplateColumns: "1fr 1fr",
-      background: "#F4F2F0",
-      fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
-      color: "#1A0E12",
-      overflow: "hidden",
-    }}>
-      {/* ── Right — Visual (shown first visually on left) ── */}
-      <div style={{
-        background: "linear-gradient(155deg, #1A0E12 0%, #3A0F1F 50%, #C00040 110%)",
-        position: "relative", overflow: "hidden",
-        padding: 48, display: "flex", flexDirection: "column", justifyContent: "flex-end",
-        color: "#F4F2F0",
-        order: 1,
-      }}>
-        {/* Gold glow */}
-        <div style={{
-          position: "absolute", inset: 0,
-          background: "radial-gradient(circle at 30% 25%, rgba(224,192,128,0.35), transparent 55%)",
-          pointerEvents: "none",
-        }} />
+    <AuthShell
+      eyebrow="Essai gratuit"
+      title={<>Gérez comme un <span className="au-mark">pro</span>.</>}
+      lead="Créez votre espace en quelques minutes et centralisez toute votre activité de location courte durée."
+      aside={<AuthChecklist items={CHECKLIST} />}
+    >
+      <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+        <h1 className="au-title">Créer un compte</h1>
+        <p className="au-sub">
+          Déjà inscrit ? <Link href="/login">Se connecter</Link>
+        </p>
+      </div>
 
-        {/* Floating stats */}
-        <div style={{
-          position: "absolute", top: "14%", right: "10%", width: 220,
-          background: "white", borderRadius: 14, padding: "14px 16px",
-          transform: "rotate(3deg)",
-          boxShadow: "0 16px 30px -12px rgba(0,0,0,0.3)",
-        }}>
-          <div style={{ fontFamily: "'JetBrains Mono', ui-monospace, monospace", fontSize: 9, color: "#6B5A60" }}>ESSAI GRATUIT · 30 JOURS</div>
-          <div style={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", fontWeight: 800, fontSize: 24, color: "#1A0E12", marginTop: 4 }}>
-            Aucune carte
-          </div>
-          <div style={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", fontSize: 12, color: "#6B5A60" }}>requise pour commencer</div>
+      {error && (
+        <div className="au-alert" role="alert" style={{ background: "#FDF2F5", border: "1px solid rgba(197,25,80,.25)", color: "#96123B" }}>
+          {error}
         </div>
+      )}
 
-        <div style={{
-          position: "absolute", top: "42%", left: "8%", width: 230,
-          background: "white", borderRadius: 14, padding: "12px 14px",
-          transform: "rotate(-2deg)",
-          boxShadow: "0 16px 30px -12px rgba(0,0,0,0.25)",
-        }}>
-          <div style={{ fontFamily: "'JetBrains Mono', ui-monospace, monospace", fontSize: 9, color: "#C00040" }}>✦ CONFIGURATION</div>
-          <div style={{ fontSize: 12, color: "#1A0E12", marginTop: 4, lineHeight: 1.4 }}>
-            Importez depuis Airbnb, Booking ou ICS en 5 minutes.
+      <a href="/api/v1/auth/google?next=/onboarding" className="au-google">
+        <GoogleIcon />
+        S&apos;inscrire avec Google
+      </a>
+
+      <div className="au-divider">ou avec votre e-mail</div>
+
+      <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+        <div className="au-row" style={{ display: "flex", gap: 12 }}>
+          <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 8 }}>
+            <label htmlFor="reg-first" className="au-label">Prénom</label>
+            <div className="au-field">
+              <input id="reg-first" required autoComplete="given-name" placeholder="Sarah" value={firstName}
+                onChange={(e) => setFirstName(e.target.value)} />
+            </div>
           </div>
-        </div>
-
-        <div style={{
-          position: "absolute", top: "62%", right: "6%", width: 200,
-          background: "white", borderRadius: 14, padding: "12px 14px",
-          transform: "rotate(2deg)",
-          boxShadow: "0 16px 30px -12px rgba(0,0,0,0.2)",
-        }}>
-          <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-            <div style={{ width: 32, height: 32, borderRadius: 8, background: "linear-gradient(140deg, #E0E0A0, #C0A060)", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 800, fontSize: 12, color: "#1A0E12" }}>4.9</div>
-            <div>
-              <div style={{ fontSize: 12, fontWeight: 700, color: "#1A0E12" }}>Score hôte · IA</div>
-              <div style={{ fontFamily: "'JetBrains Mono', ui-monospace, monospace", fontSize: 9, color: "#C0A060" }}>↑ niveau Gold</div>
+          <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 8 }}>
+            <label htmlFor="reg-last" className="au-label">Nom</label>
+            <div className="au-field">
+              <input id="reg-last" required autoComplete="family-name" placeholder="Meyer" value={lastName}
+                onChange={(e) => setLastName(e.target.value)} />
             </div>
           </div>
         </div>
 
-        {/* Bottom copy */}
-        <div style={{ position: "relative", zIndex: 1 }}>
-          <div style={{ fontFamily: "'JetBrains Mono', ui-monospace, monospace", fontSize: 11, color: "#C0A060", letterSpacing: "0.2em" }}>★ REJOIGNEZ 4 800 HÔTES</div>
-          <h2 style={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", fontWeight: 800, fontSize: 44, margin: "10px 0 12px", letterSpacing: "-0.03em", lineHeight: 1 }}>
-            Démarrez en<br />
-            <span style={{ color: "#C0A060" }}>5 minutes</span>.
-          </h2>
-          <p style={{ fontSize: 14, color: "rgba(244,242,240,0.8)", maxWidth: 400, margin: 0, lineHeight: 1.5 }}>
-            11h économisées par semaine. Aucune carte bancaire pour commencer.
-          </p>
-          <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 20 }}>
-            {["Aucune carte bancaire requise", "Configuration en 5 minutes", "Support dédié en français"].map((item) => (
-              <div key={item} style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13, color: "rgba(244,242,240,0.9)" }}>
-                <span style={{ color: "#C0A060", fontWeight: 700 }}>✓</span> {item}
-              </div>
+        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          <label htmlFor="reg-email" className="au-label">Adresse e-mail professionnelle</label>
+          <div className="au-field">
+            <Mail size={18} color="#B79AA4" aria-hidden="true" />
+            <input
+              id="reg-email" type="email" required autoComplete="email" placeholder="vous@exemple.com"
+              value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })}
+            />
+          </div>
+        </div>
+
+        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          <label htmlFor="reg-password" className="au-label">Mot de passe</label>
+          <div className="au-field">
+            <Lock size={18} color="#B79AA4" aria-hidden="true" />
+            <input
+              id="reg-password" type={showPassword ? "text" : "password"} required autoComplete="new-password"
+              placeholder="12 caractères minimum"
+              value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })}
+            />
+            <button
+              type="button" onClick={() => setShowPassword((v) => !v)}
+              aria-label={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}
+              style={{ background: "none", border: "none", padding: 4, cursor: "pointer", color: "#A88C96", display: "flex" }}
+            >
+              {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+            </button>
+          </div>
+          <div style={{ display: "flex", gap: 6, marginTop: 2 }}>
+            {[0, 1, 2, 3].map((i) => (
+              <span key={i} style={{
+                flex: 1, height: 4, borderRadius: 999, transition: "background .25s ease",
+                background: i < strength ? (strength >= 4 ? "#E0B24E" : "#C51950") : "#F1E4E8",
+              }} />
             ))}
           </div>
+          <span style={{ fontSize: 12, color: "#7A5E69" }}>
+            {form.password ? <><strong style={{ color: "#2A0E1B", fontWeight: 600 }}>{strengthLabel}</strong> · </> : null}
+            12 caractères min. · majuscule, minuscule, chiffre et symbole
+          </span>
         </div>
-      </div>
 
-      {/* ── Left — Form ── */}
-      <div style={{ padding: "48px 64px", display: "flex", flexDirection: "column", overflowY: "auto", order: 2 }}>
-        <LogoMark as="link" href="/" variant="light" size="md" />
-
-        <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "center", maxWidth: 420, paddingTop: 32, paddingBottom: 32 }}>
-          <div style={{ fontFamily: "'JetBrains Mono', ui-monospace, monospace", fontSize: 11, color: "#C00040", letterSpacing: "0.15em", marginBottom: 10 }}>
-            BIENVENUE
+        {/* Nom de structure : personnalise le nom et l'URL de l'espace ; sinon déduits par le serveur. */}
+        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          <label htmlFor="reg-tenant" className="au-label">
+            Nom de votre structure <span style={{ color: "#A88C96", fontWeight: 400 }}>(optionnel)</span>
+          </label>
+          <div className="au-field">
+            <input
+              id="reg-tenant" autoComplete="organization" placeholder="Ma conciergerie" value={form.tenant_name}
+              onChange={(e) => setForm({ ...form, tenant_name: e.target.value, tenant_slug: generateSlug(e.target.value) })}
+            />
           </div>
-          <h1 style={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", fontWeight: 800, fontSize: 40, margin: "0 0 8px", letterSpacing: "-0.03em", lineHeight: 1 }}>
-            Démarrons.
-          </h1>
-          <p style={{ color: "#6B5A60", fontSize: 15, marginBottom: 28 }}>
-            Créez votre compte et commencez votre essai gratuit de 30 jours.
-          </p>
-
-          {error && (
-            <div style={{
-              background: "rgba(192,0,64,0.06)", border: "1px solid rgba(192,0,64,0.2)",
-              color: "#C00040", borderRadius: 10, padding: "10px 14px",
-              fontSize: 13, marginBottom: 16,
-            }}>{error}</div>
-          )}
-
-          <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-            <Field
-              label="Nom complet"
-              value={form.full_name}
-              onChange={(v) => setForm({ ...form, full_name: v })}
-              placeholder="Sofia Marchetti"
-            />
-            <Field
-              label="Email"
-              type="email"
-              value={form.email}
-              onChange={(v) => setForm({ ...form, email: v })}
-              placeholder="vous@exemple.fr"
-            />
-            <Field
-              label="Mot de passe"
-              type="password"
-              value={form.password}
-              onChange={(v) => setForm({ ...form, password: v })}
-              placeholder="8 caractères minimum"
-              hint="Min. 8 caractères"
-            />
-
-            <div style={{ borderTop: "1px solid rgba(0,0,0,0.08)", paddingTop: 14 }}>
-              <Field
-                label="Nom de votre structure"
-                value={form.tenant_name}
-                onChange={(v) => setForm({ ...form, tenant_name: v, tenant_slug: generateSlug(v) })}
-                placeholder="Slama Riviera"
+        </div>
+        {form.tenant_name && (
+          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+            <label htmlFor="reg-slug" className="au-label">Identifiant URL</label>
+            <div className="au-field" style={{ paddingLeft: 0, overflow: "hidden" }}>
+              <span style={{ alignSelf: "stretch", display: "flex", alignItems: "center", background: "#FFF8F3", padding: "0 14px", color: "#7A5E69", fontSize: 14, borderRight: "1px solid #EFE3E6", whiteSpace: "nowrap" }}>
+                hostpro.fr/
+              </span>
+              <input
+                id="reg-slug" value={form.tenant_slug}
+                onChange={(e) => setForm({ ...form, tenant_slug: e.target.value })}
               />
             </div>
-
-            <div>
-              <div style={{ marginBottom: 6 }}>
-                <label style={{ fontFamily: "'JetBrains Mono', ui-monospace, monospace", fontSize: 10, color: "#6B5A60", letterSpacing: "0.1em" }}>
-                  IDENTIFIANT URL
-                </label>
-              </div>
-              <div style={{
-                display: "flex", alignItems: "center",
-                border: "1px solid rgba(0,0,0,0.12)", borderRadius: 10, overflow: "hidden",
-                background: "white",
-              }}>
-                <span style={{
-                  background: "rgba(0,0,0,0.04)", padding: "12px 14px",
-                  color: "#6B5A60", fontSize: 13, borderRight: "1px solid rgba(0,0,0,0.1)",
-                  whiteSpace: "nowrap",
-                }}>
-                  hostpro.fr/
-                </span>
-                <input
-                  type="text" required
-                  value={form.tenant_slug}
-                  onChange={(e) => setForm({ ...form, tenant_slug: e.target.value })}
-                  style={{ flex: 1, padding: "12px 14px", border: "none", outline: "none", fontSize: 13, fontFamily: "inherit", background: "transparent" }}
-                />
-              </div>
-            </div>
-
-            <button
-              type="submit" disabled={loading}
-              style={{
-                marginTop: 8,
-                background: "#1A0E12", color: "#F4F2F0",
-                border: "none", borderRadius: 12, padding: "14px 18px",
-                fontSize: 14, fontWeight: 700, cursor: loading ? "not-allowed" : "pointer",
-                fontFamily: "inherit",
-                opacity: loading ? 0.6 : 1,
-                display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
-              }}
-            >
-              {loading ? "Création en cours…" : "Essai gratuit 30 jours — Créer mon compte"}
-              {!loading && <span style={{ color: "#C0A060" }}>→</span>}
-            </button>
-
-            <p style={{ textAlign: "center", fontSize: 11, color: "#6B5A60" }}>
-              Aucune carte bancaire requise. Annulez à tout moment.
-            </p>
-          </form>
-
-          <div style={{ display: "flex", alignItems: "center", gap: 12, margin: "22px 0" }}>
-            <div style={{ flex: 1, height: 1, background: "rgba(0,0,0,0.1)" }} />
-            <span style={{ fontFamily: "'JetBrains Mono', ui-monospace, monospace", fontSize: 10, color: "#6B5A60" }}>OU</span>
-            <div style={{ flex: 1, height: 1, background: "rgba(0,0,0,0.1)" }} />
           </div>
+        )}
 
-          <div style={{ marginTop: 4, fontSize: 13, color: "#6B5A60" }}>
-            Déjà un compte ?{" "}
-            <Link href="/login" style={{ color: "#C00040", fontWeight: 600, textDecoration: "underline" }}>
-              Se connecter
+        <Turnstile onVerify={setCaptchaToken} />
+
+        <label style={{ display: "flex", alignItems: "flex-start", gap: 10, cursor: "pointer" }}>
+          <input
+            type="checkbox" checked={acceptTerms} onChange={(e) => setAcceptTerms(e.target.checked)}
+            style={{ width: 18, height: 18, marginTop: 2, accentColor: "#C51950", flexShrink: 0, cursor: "pointer" }}
+          />
+          <span style={{ fontSize: 14, color: "#6B4F5B", lineHeight: 1.45 }}>
+            J&apos;accepte les <span style={{ color: "#2A0E1B", fontWeight: 600 }}>CGU</span> et la{" "}
+            <Link href="/privacy" target="_blank" style={{ color: "#C51950", fontWeight: 600, textDecoration: "none" }}>
+              politique de confidentialité
             </Link>
-          </div>
-        </div>
+          </span>
+        </label>
 
-        <div style={{ fontFamily: "'JetBrains Mono', ui-monospace, monospace", fontSize: 10, color: "#6B5A60", letterSpacing: "0.1em" }}>
-          © 2026 HOST PRO · CGU · CONFIDENTIALITÉ · HÉBERGÉ EN UE 🇪🇺
-        </div>
-      </div>
-    </div>
+        <button
+          type="submit" disabled={loading}
+          className="hp-btn hp-btn-primary hp-btn-lg"
+          style={{ width: "100%", opacity: loading ? 0.7 : 1 }}
+        >
+          {loading ? "Création en cours…" : "Commencer l'essai gratuit"}
+        </button>
+        <p style={{ margin: 0, textAlign: "center", fontSize: 13, color: "#A88C96" }}>
+          14 jours d&apos;essai · Sans carte bancaire · Sans engagement
+        </p>
+      </form>
+    </AuthShell>
   );
 }

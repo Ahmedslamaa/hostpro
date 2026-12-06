@@ -3,44 +3,26 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
 
 const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-all duration-250 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed active:scale-95',
+  // Boutons pilules — refonte 2026 (Figtree, couleurs Host Pro)
+  'inline-flex items-center justify-center gap-2 rounded-full font-semibold whitespace-nowrap transition-[background-color,color,border-color,transform,box-shadow] duration-[260ms] ease-out hover:-translate-y-px active:translate-y-0 active:scale-[.98] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#C51950]/20 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none border-[1.5px] border-transparent',
   {
     variants: {
       variant: {
-        // Primary button - Main CTAs
-        primary:
-          'bg-primary-500 text-white hover:bg-primary-600 active:bg-primary-700 focus-visible:ring-primary-300 shadow-md hover:shadow-lg',
-        // Primary outline - Secondary importance
-        outline:
-          'border-2 border-primary-500 text-primary-500 hover:bg-primary-50 active:bg-primary-100 focus-visible:ring-primary-300',
-        // Ghost button - Tertiary actions
-        ghost:
-          'text-neutral-700 hover:bg-neutral-100 active:bg-neutral-200 focus-visible:ring-neutral-300',
-        // Secondary button
-        secondary:
-          'bg-secondary-500 text-white hover:bg-secondary-600 active:bg-secondary-700 focus-visible:ring-secondary-300 shadow-md hover:shadow-lg',
-        // Danger button - Destructive actions
-        danger:
-          'bg-danger text-white hover:bg-red-600 active:bg-red-700 focus-visible:ring-red-300 shadow-md hover:shadow-lg',
-        // Success button
-        success:
-          'bg-success text-white hover:bg-green-600 active:bg-green-700 focus-visible:ring-green-300 shadow-md hover:shadow-lg',
-        // Subtle button - Minimal emphasis
-        subtle:
-          'bg-neutral-100 text-neutral-700 hover:bg-neutral-200 active:bg-neutral-300 focus-visible:ring-neutral-300',
-        // Link button - Text-only
-        link: 'text-primary-500 hover:underline active:text-primary-700 focus-visible:ring-primary-300',
+        primary: 'bg-[#C51950] text-white hover:bg-[#96123B] hover:shadow-[0_10px_24px_-10px_rgba(150,18,59,.55)]',
+        outline: 'bg-white border-[#2A0E1B] text-[#2A0E1B] hover:bg-[#2A0E1B] hover:text-white',
+        ghost: 'bg-transparent text-[#2A0E1B] hover:bg-[#2A0E1B]/[.06]',
+        secondary: 'bg-[#FBEEF2] text-[#96123B] hover:bg-[#F6DCE4]',
+        gold: 'bg-[#F0CA6C] text-[#5C0A22] hover:bg-[#F5D88A]',
+        danger: 'bg-[#E8265E] text-white hover:bg-[#C81E50]',
+        success: 'bg-[#1F8A5B] text-white hover:bg-[#18724A]',
+        subtle: 'bg-[#F7EEF0] text-[#43222F] hover:bg-[#F0E2E5]',
+        link: 'border-0 rounded-none px-0 text-[#C51950] hover:underline hover:translate-y-0',
       },
       size: {
-        // Small - 32px height, compact spacing
-        sm: 'h-8 px-3 text-sm',
-        // Medium - 40px height (default)
-        md: 'h-10 px-4 text-base',
-        // Large - 48px height
-        lg: 'h-12 px-6 text-base',
-        // Extra large - 56px height
-        xl: 'h-14 px-8 text-lg',
-        // Icon-only buttons
+        sm: 'h-9 px-4 text-sm',
+        md: 'h-11 px-6 text-[15px]',
+        lg: 'h-12 px-7 text-base',
+        xl: 'h-14 px-9 text-[17px]',
         icon: 'h-10 w-10 p-0',
         'icon-sm': 'h-8 w-8 p-0',
         'icon-lg': 'h-12 w-12 p-0',

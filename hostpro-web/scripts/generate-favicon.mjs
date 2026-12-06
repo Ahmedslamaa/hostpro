@@ -8,6 +8,8 @@ import { fileURLToPath } from "url";
 
 const __dir = dirname(fileURLToPath(import.meta.url));
 const publicDir = resolve(__dir, "../public");
+// Le favicon utilise le logo complet (icône de marque) pour rester cohérent
+// avec l'icône d'application partout.
 const svgBuffer = readFileSync(resolve(publicDir, "icon-source.svg"));
 
 async function svgToPng(size) {

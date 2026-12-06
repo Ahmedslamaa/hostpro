@@ -22,21 +22,21 @@ interface IcalFeed {
 }
 
 const SOURCE_STYLE: Record<string, { bg: string; text: string; label: string }> = {
-  airbnb:  { bg: "bg-[#FF5A5F]",  text: "text-white",     label: "Airbnb"   },
+  airbnb:  { bg: "bg-[#C51950]",  text: "text-white",     label: "Airbnb"   },
   booking: { bg: "bg-blue-500",   text: "text-white",     label: "Booking"  },
   abritel: { bg: "bg-cyan-500",   text: "text-white",     label: "Abritel"  },
   direct:  { bg: "bg-green-500",  text: "text-white",     label: "Direct"   },
-  blocked: { bg: "bg-[#BBBBBB]",  text: "text-white",     label: "Bloqué"   },
-  free:    { bg: "bg-white",      text: "text-[#717171]", label: "Libre"    },
+  blocked: { bg: "bg-[#B79AA4]",  text: "text-white",     label: "Bloqué"   },
+  free:    { bg: "bg-white",      text: "text-[#8A6B76]", label: "Libre"    },
 };
 
 const PLATFORM_META: Record<string, { name: string; logo: string; color: string; bg: string; commission: string }> = {
-  airbnb:  { name: "Airbnb",        logo: "A", color: "text-[#FF5A5F]", bg: "bg-[#FF5A5F]/10", commission: "3%"  },
+  airbnb:  { name: "Airbnb",        logo: "A", color: "text-[#C51950]", bg: "bg-[#C51950]/10", commission: "3%"  },
   booking: { name: "Booking.com",   logo: "B", color: "text-blue-600",  bg: "bg-blue-50",      commission: "15%" },
   abritel: { name: "Abritel/VRBO",  logo: "V", color: "text-cyan-600",  bg: "bg-cyan-50",      commission: "8%"  },
   direct:  { name: "Direct / Site", logo: "D", color: "text-green-600", bg: "bg-green-50",     commission: "0%"  },
   expedia: { name: "Expedia",       logo: "E", color: "text-amber-600", bg: "bg-amber-50",     commission: "20%" },
-  other:   { name: "Autre / iCal",  logo: "i", color: "text-slate-600", bg: "bg-slate-50",     commission: "—"   },
+  other:   { name: "Autre / iCal",  logo: "i", color: "text-[#7A4C5E]", bg: "bg-[#FBEEE2]",     commission: "—"   },
 };
 
 // ── Helpers ────────────────────────────────────────────────────
@@ -113,38 +113,38 @@ function AvailabilityMatrix({ properties, reservations }: { properties: Property
 
   if (properties.length === 0) {
     return (
-      <div className="bg-white border border-[#DDDDDD] rounded-2xl p-12 text-center">
-        <Calendar size={32} className="text-[#DDDDDD] mx-auto mb-3" />
-        <p className="font-semibold text-[#222222]">Aucune propriété</p>
-        <p className="text-sm text-[#717171] mt-1">Ajoutez un bien depuis <strong>Propriétés  Ajouter un bien</strong></p>
+      <div className="bg-white border border-[#F2DDDF] rounded-2xl p-12 text-center">
+        <Calendar size={32} className="text-[#F2DDDF] mx-auto mb-3" />
+        <p className="font-semibold text-[#2A0E1B]">Aucune propriété</p>
+        <p className="text-sm text-[#8A6B76] mt-1">Ajoutez un bien depuis <strong>Propriétés  Ajouter un bien</strong></p>
       </div>
     );
   }
 
   return (
-    <div className="bg-white border border-[#DDDDDD] rounded-2xl overflow-hidden">
-      <div className="flex items-center justify-between px-5 py-3 border-b border-[#DDDDDD]">
+    <div className="bg-white border border-[#F2DDDF] rounded-2xl overflow-hidden">
+      <div className="flex items-center justify-between px-5 py-3 border-b border-[#F2DDDF]">
         <div className="flex items-center gap-2">
           <button onClick={() => setOffset(o => Math.max(0, o - 7))} disabled={offset === 0}
-            className="w-8 h-8 flex items-center justify-center rounded-lg border border-[#DDDDDD] hover:bg-[#F7F7F7] disabled:opacity-30 transition-colors">
+            className="w-8 h-8 flex items-center justify-center rounded-lg border border-[#F2DDDF] hover:bg-[#F5EAEC] disabled:opacity-30 transition-colors">
             <ChevronLeft size={14} />
           </button>
-          <button onClick={() => setOffset(0)} className="px-3 py-1.5 text-xs font-semibold border border-[#DDDDDD] rounded-lg hover:bg-[#F7F7F7] transition-colors">
+          <button onClick={() => setOffset(0)} className="px-3 py-1.5 text-xs font-semibold border border-[#F2DDDF] rounded-lg hover:bg-[#F5EAEC] transition-colors">
             Aujourd'hui
           </button>
           <button onClick={() => setOffset(o => o + 7)}
-            className="w-8 h-8 flex items-center justify-center rounded-lg border border-[#DDDDDD] hover:bg-[#F7F7F7] transition-colors">
+            className="w-8 h-8 flex items-center justify-center rounded-lg border border-[#F2DDDF] hover:bg-[#F5EAEC] transition-colors">
             <ChevronRight size={14} />
           </button>
-          <span className="text-sm font-semibold text-[#222222] ml-2">
+          <span className="text-sm font-semibold text-[#2A0E1B] ml-2">
             {days[0].toLocaleDateString("fr-FR", { day: "numeric", month: "long" })}  {days[days.length-1].toLocaleDateString("fr-FR", { day: "numeric", month: "long" })}
           </span>
         </div>
         <div className="flex items-center gap-2">
           {(["airbnb","booking","abritel","direct","blocked","free"]).map(s => (
             <div key={s} className="flex items-center gap-1">
-              <div className={`w-2.5 h-2.5 rounded-sm ${SOURCE_STYLE[s]?.bg ?? "bg-slate-200"}`} />
-              <span className="text-[10px] text-[#717171]">{SOURCE_STYLE[s]?.label ?? s}</span>
+              <div className={`w-2.5 h-2.5 rounded-sm ${SOURCE_STYLE[s]?.bg ?? "bg-[#F2DDDF]"}`} />
+              <span className="text-[10px] text-[#8A6B76]">{SOURCE_STYLE[s]?.label ?? s}</span>
             </div>
           ))}
         </div>
@@ -154,13 +154,13 @@ function AvailabilityMatrix({ properties, reservations }: { properties: Property
         <table className="w-full border-collapse" style={{ minWidth: "900px" }}>
           <thead>
             <tr>
-              <th className="sticky left-0 bg-white z-10 w-36 px-4 py-2 text-left border-b border-r border-[#DDDDDD]">
-                <span className="text-xs font-bold text-[#717171] uppercase tracking-wide">Propriété</span>
+              <th className="sticky left-0 bg-white z-10 w-36 px-4 py-2 text-left border-b border-r border-[#F2DDDF]">
+                <span className="text-xs font-bold text-[#8A6B76] uppercase tracking-wide">Propriété</span>
               </th>
               {days.map(d => (
-                <th key={d.toISOString()} className={`border-b border-[#DDDDDD] px-0.5 py-1.5 text-center w-10 ${isWeekend(d) ? "bg-[#FAFAFA]" : "bg-white"} ${isToday(d) ? "bg-[#FF5A5F]/5" : ""}`}>
-                  <div className={`text-[9px] font-semibold mb-0.5 ${isToday(d) ? "text-[#FF5A5F]" : "text-[#BBBBBB]"}`}>{dayLabels[d.getDay()]}</div>
-                  <div className={`text-xs font-black ${isToday(d) ? "text-[#FF5A5F]" : "text-[#222222]"}`}>{d.getDate()}</div>
+                <th key={d.toISOString()} className={`border-b border-[#F2DDDF] px-0.5 py-1.5 text-center w-10 ${isWeekend(d) ? "bg-[#FAFAFA]" : "bg-white"} ${isToday(d) ? "bg-[#C51950]/5" : ""}`}>
+                  <div className={`text-[9px] font-semibold mb-0.5 ${isToday(d) ? "text-[#C51950]" : "text-[#B79AA4]"}`}>{dayLabels[d.getDay()]}</div>
+                  <div className={`text-xs font-black ${isToday(d) ? "text-[#C51950]" : "text-[#2A0E1B]"}`}>{d.getDate()}</div>
                 </th>
               ))}
             </tr>
@@ -168,9 +168,9 @@ function AvailabilityMatrix({ properties, reservations }: { properties: Property
           <tbody>
             {properties.map((prop, pi) => (
               <tr key={prop.id} className={pi % 2 === 0 ? "bg-white" : "bg-[#FAFAFA]/50"}>
-                <td className="sticky left-0 bg-inherit z-10 border-r border-b border-[#DDDDDD] px-4 py-2">
-                  <div className="font-semibold text-sm text-[#222222] truncate">{prop.name}</div>
-                  <div className="text-xs text-[#717171]">{prop.city}</div>
+                <td className="sticky left-0 bg-inherit z-10 border-r border-b border-[#F2DDDF] px-4 py-2">
+                  <div className="font-semibold text-sm text-[#2A0E1B] truncate">{prop.name}</div>
+                  <div className="text-xs text-[#8A6B76]">{prop.city}</div>
                 </td>
                 {days.map(d => {
                   const key = d.toISOString().slice(0,10);
@@ -179,13 +179,13 @@ function AvailabilityMatrix({ properties, reservations }: { properties: Property
                   const isSelected = selected?.propId === prop.id && selected?.date === key;
                   return (
                     <td key={key}
-                      className={`border-b border-r border-[#F7F7F7] p-0.5 cursor-pointer ${isWeekend(d) ? "bg-[#FAFAFA]/70" : ""}`}
+                      className={`border-b border-r border-[#F5EAEC] p-0.5 cursor-pointer ${isWeekend(d) ? "bg-[#FAFAFA]/70" : ""}`}
                       onClick={() => setSelected(isSelected ? null : { propId: prop.id, date: key })}
                     >
-                      <div className={`h-9 rounded flex items-center justify-center text-[9px] font-bold transition-all ${st.bg} ${st.text} ${isSelected ? "ring-2 ring-[#222222] ring-offset-1" : ""} ${cell.source === "free" ? "border border-[#DDDDDD]/50 hover:bg-[#F7F7F7]" : "hover:opacity-80"} ${cell.isStart ? "rounded-l-lg rounded-r-none" : ""} ${cell.isEnd ? "rounded-r-lg rounded-l-none" : ""} ${cell.isMid ? "rounded-none" : ""}`}>
+                      <div className={`h-9 rounded flex items-center justify-center text-[9px] font-bold transition-all ${st.bg} ${st.text} ${isSelected ? "ring-2 ring-[#2A0E1B] ring-offset-1" : ""} ${cell.source === "free" ? "border border-[#F2DDDF]/50 hover:bg-[#F5EAEC]" : "hover:opacity-80"} ${cell.isStart ? "rounded-l-lg rounded-r-none" : ""} ${cell.isEnd ? "rounded-r-lg rounded-l-none" : ""} ${cell.isMid ? "rounded-none" : ""}`}>
                         {cell.isStart && cell.guestName
                           ? <span className="px-1 truncate max-w-[36px]">{cell.guestName.split(" ")[0]}</span>
-                          : cell.source === "free" ? <span className="text-[#DDDDDD]">·</span> : null}
+                          : cell.source === "free" ? <span className="text-[#F2DDDF]">·</span> : null}
                       </div>
                     </td>
                   );
@@ -197,18 +197,18 @@ function AvailabilityMatrix({ properties, reservations }: { properties: Property
       </div>
 
       {selected && (
-        <div className="px-5 py-3 border-t border-[#DDDDDD] bg-[#F7F7F7] flex items-center gap-3">
-          <span className="text-sm text-[#222222] font-medium">
+        <div className="px-5 py-3 border-t border-[#F2DDDF] bg-[#F5EAEC] flex items-center gap-3">
+          <span className="text-sm text-[#2A0E1B] font-medium">
             {properties.find(p => p.id === selected.propId)?.name} · {new Date(selected.date).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })}
           </span>
           <div className="flex items-center gap-2 ml-auto">
-            <button className="flex items-center gap-1.5 bg-[#222222] text-white text-xs font-semibold px-3 py-1.5 rounded-lg hover:bg-[#444] transition-colors">
+            <button className="flex items-center gap-1.5 bg-[#2A0E1B] text-white text-xs font-semibold px-3 py-1.5 rounded-lg hover:bg-[#444] transition-colors">
               <Minus size={11} /> Bloquer
             </button>
-            <button className="flex items-center gap-1.5 bg-[#FF5A5F] text-white text-xs font-semibold px-3 py-1.5 rounded-lg hover:bg-[#E00B41] transition-colors">
+            <button className="flex items-center gap-1.5 bg-[#C51950] text-white text-xs font-semibold px-3 py-1.5 rounded-lg hover:bg-[#96123B] transition-colors">
               <Plus size={11} /> Réservation
             </button>
-            <button onClick={() => setSelected(null)} className="text-[#717171] hover:text-[#222222]"><X size={14} /></button>
+            <button onClick={() => setSelected(null)} className="text-[#8A6B76] hover:text-[#2A0E1B]"><X size={14} /></button>
           </div>
         </div>
       )}
@@ -277,23 +277,23 @@ function ConnectTab({ properties, feeds, onFeedAdded, onFeedDeleted, onSync }: {
       <div className="grid grid-cols-3 gap-4">
         <div className="bg-green-50 rounded-2xl p-4">
           <div className="text-2xl font-black text-green-600">{Object.keys(platformsWithFeeds).length}</div>
-          <div className="text-xs text-[#717171]">Plateformes connectées</div>
+          <div className="text-xs text-[#8A6B76]">Plateformes connectées</div>
         </div>
-        <div className="bg-[#FF5A5F]/10 rounded-2xl p-4">
-          <div className="text-2xl font-black text-[#FF5A5F]">{feeds.length}</div>
-          <div className="text-xs text-[#717171]">Flux iCal actifs</div>
+        <div className="bg-[#C51950]/10 rounded-2xl p-4">
+          <div className="text-2xl font-black text-[#C51950]">{feeds.length}</div>
+          <div className="text-xs text-[#8A6B76]">Flux iCal actifs</div>
         </div>
         <div className="bg-blue-50 rounded-2xl p-4">
           <div className="text-2xl font-black text-blue-600">{properties.length}</div>
-          <div className="text-xs text-[#717171]">Propriétés gérées</div>
+          <div className="text-xs text-[#8A6B76]">Propriétés gérées</div>
         </div>
       </div>
 
       {/* Add feed button */}
       <div className="flex justify-between items-center">
-        <h2 className="font-bold text-[#222222]">Flux iCal connectés</h2>
+        <h2 className="font-bold text-[#2A0E1B]">Flux iCal connectés</h2>
         <button onClick={() => setShowAdd(!showAdd)}
-          className="flex items-center gap-2 bg-[#FF5A5F] hover:bg-[#E00B41] text-white text-sm font-bold px-4 py-2 rounded-xl transition-colors">
+          className="flex items-center gap-2 bg-[#C51950] hover:bg-[#96123B] text-white text-sm font-bold px-4 py-2 rounded-xl transition-colors">
           <Plus size={14} /> Ajouter un flux iCal
         </button>
       </div>
@@ -304,34 +304,34 @@ function ConnectTab({ properties, feeds, onFeedAdded, onFeedDeleted, onSync }: {
           <p className="font-bold text-blue-800 text-sm">Connecter un calendrier iCal</p>
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-[#717171] mb-1">Propriété *</label>
+              <label className="block text-xs font-semibold text-[#8A6B76] mb-1">Propriété *</label>
               <select required value={form.property_id} onChange={e => setForm({...form, property_id: e.target.value})}
-                className="w-full border border-[#DDDDDD] rounded-xl px-3 py-2 text-sm outline-none focus:border-[#FF5A5F]">
+                className="w-full border border-[#F2DDDF] rounded-xl px-3 py-2 text-sm outline-none focus:border-[#C51950]">
                 <option value="">Choisir un bien...</option>
                 {properties.map(p => <option key={p.id} value={p.id}>{p.name} — {p.city}</option>)}
               </select>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#717171] mb-1">Plateforme *</label>
+              <label className="block text-xs font-semibold text-[#8A6B76] mb-1">Plateforme *</label>
               <select value={form.platform} onChange={e => setForm({...form, platform: e.target.value})}
-                className="w-full border border-[#DDDDDD] rounded-xl px-3 py-2 text-sm outline-none focus:border-[#FF5A5F]">
+                className="w-full border border-[#F2DDDF] rounded-xl px-3 py-2 text-sm outline-none focus:border-[#C51950]">
                 {Object.entries(PLATFORM_META).map(([id, m]) => <option key={id} value={id}>{m.name}</option>)}
               </select>
             </div>
           </div>
           <div>
-            <label className="block text-xs font-semibold text-[#717171] mb-1">URL iCal (.ics) *</label>
+            <label className="block text-xs font-semibold text-[#8A6B76] mb-1">URL iCal (.ics) *</label>
             <input required type="url" value={form.url} onChange={e => setForm({...form, url: e.target.value})}
               placeholder="https://www.airbnb.fr/calendar/ical/XXXXXXX.ics?s=..."
-              className="w-full border border-[#DDDDDD] rounded-xl px-3 py-2 text-sm outline-none focus:border-[#FF5A5F]" />
+              className="w-full border border-[#F2DDDF] rounded-xl px-3 py-2 text-sm outline-none focus:border-[#C51950]" />
             <p className="text-xs text-blue-600 mt-1.5">
               Airbnb  Calendrier  Exporter le calendrier  Copier le lien iCal
             </p>
           </div>
           <div>
-            <label className="block text-xs font-semibold text-[#717171] mb-1">Direction</label>
+            <label className="block text-xs font-semibold text-[#8A6B76] mb-1">Direction</label>
             <select value={form.direction} onChange={e => setForm({...form, direction: e.target.value})}
-              className="w-full border border-[#DDDDDD] rounded-xl px-3 py-2 text-sm outline-none focus:border-[#FF5A5F]">
+              className="w-full border border-[#F2DDDF] rounded-xl px-3 py-2 text-sm outline-none focus:border-[#C51950]">
               <option value="import">Import (importer leurs réservations)</option>
               <option value="export">Export (exporter mes dispos)</option>
               <option value="both">Bidirectionnel</option>
@@ -339,11 +339,11 @@ function ConnectTab({ properties, feeds, onFeedAdded, onFeedDeleted, onSync }: {
           </div>
           <div className="flex gap-3">
             <button type="button" onClick={() => setShowAdd(false)}
-              className="flex-1 border border-[#DDDDDD] text-[#717171] rounded-xl py-2 text-sm font-semibold hover:bg-white transition-colors">
+              className="flex-1 border border-[#F2DDDF] text-[#8A6B76] rounded-xl py-2 text-sm font-semibold hover:bg-white transition-colors">
               Annuler
             </button>
             <button type="submit" disabled={saving}
-              className="flex-1 bg-[#FF5A5F] text-white rounded-xl py-2 text-sm font-bold hover:bg-[#E00B41] transition-colors disabled:opacity-50">
+              className="flex-1 bg-[#C51950] text-white rounded-xl py-2 text-sm font-bold hover:bg-[#96123B] transition-colors disabled:opacity-50">
               {saving ? "Enregistrement..." : "Ajouter et synchroniser"}
             </button>
           </div>
@@ -352,10 +352,10 @@ function ConnectTab({ properties, feeds, onFeedAdded, onFeedDeleted, onSync }: {
 
       {/* Feeds list */}
       {feeds.length === 0 ? (
-        <div className="bg-white border border-[#DDDDDD] rounded-2xl p-10 text-center">
-          <Link size={28} className="text-[#DDDDDD] mx-auto mb-3" />
-          <p className="font-semibold text-[#222222]">Aucun flux iCal connecté</p>
-          <p className="text-sm text-[#717171] mt-1">Cliquez sur <strong>Ajouter un flux iCal</strong> pour connecter Airbnb, Booking ou autre.</p>
+        <div className="bg-white border border-[#F2DDDF] rounded-2xl p-10 text-center">
+          <Link size={28} className="text-[#F2DDDF] mx-auto mb-3" />
+          <p className="font-semibold text-[#2A0E1B]">Aucun flux iCal connecté</p>
+          <p className="text-sm text-[#8A6B76] mt-1">Cliquez sur <strong>Ajouter un flux iCal</strong> pour connecter Airbnb, Booking ou autre.</p>
         </div>
       ) : (
         <div className="space-y-3">
@@ -363,7 +363,7 @@ function ConnectTab({ properties, feeds, onFeedAdded, onFeedDeleted, onSync }: {
             const meta = PLATFORM_META[feed.platform] ?? PLATFORM_META.other;
             const result = syncResult[feed.id];
             return (
-              <div key={feed.id} className="bg-white border border-[#DDDDDD] rounded-2xl p-5">
+              <div key={feed.id} className="bg-white border border-[#F2DDDF] rounded-2xl p-5">
                 <div className="flex items-start gap-4">
                   <div className={`w-11 h-11 ${meta.bg} rounded-xl flex items-center justify-center font-black text-sm flex-shrink-0 ${meta.color}`}>
                     {meta.logo}
@@ -371,27 +371,27 @@ function ConnectTab({ properties, feeds, onFeedAdded, onFeedDeleted, onSync }: {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-2">
                       <div>
-                        <span className="font-bold text-[#222222] text-sm">{meta.name}</span>
-                        <span className="text-xs text-[#717171] ml-2"> {feed.property.name}</span>
+                        <span className="font-bold text-[#2A0E1B] text-sm">{meta.name}</span>
+                        <span className="text-xs text-[#8A6B76] ml-2"> {feed.property.name}</span>
                         <span className={`ml-2 text-xs font-semibold px-2 py-0.5 rounded-full ${feed.direction === "import" ? "bg-blue-50 text-blue-600" : feed.direction === "export" ? "bg-green-50 text-green-600" : "bg-purple-50 text-purple-600"}`}>
                           {feed.direction === "import" ? "↓ Import" : feed.direction === "export" ? "↑ Export" : "↕ Bidirectionnel"}
                         </span>
                       </div>
                       <div className="flex items-center gap-2 flex-shrink-0">
                         <button onClick={() => handleSync(feed.id)} disabled={syncing === feed.id}
-                          className="flex items-center gap-1.5 bg-[#FF5A5F] hover:bg-[#E00B41] text-white text-xs font-bold px-3 py-1.5 rounded-lg transition-colors disabled:opacity-50">
+                          className="flex items-center gap-1.5 bg-[#C51950] hover:bg-[#96123B] text-white text-xs font-bold px-3 py-1.5 rounded-lg transition-colors disabled:opacity-50">
                           <RefreshCw size={11} className={syncing === feed.id ? "animate-spin" : ""} />
                           {syncing === feed.id ? "Sync..." : "Synchroniser"}
                         </button>
                         <button onClick={() => handleDelete(feed.id)}
-                          className="w-7 h-7 flex items-center justify-center text-[#BBBBBB] hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors">
+                          className="w-7 h-7 flex items-center justify-center text-[#B79AA4] hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors">
                           <Trash2 size={13} />
                         </button>
                       </div>
                     </div>
-                    <p className="text-xs text-[#BBBBBB] mt-1 truncate font-mono">{feed.url}</p>
+                    <p className="text-xs text-[#B79AA4] mt-1 truncate font-mono">{feed.url}</p>
                     <div className="flex items-center gap-3 mt-2">
-                      <span className="text-xs text-[#717171]">Dernière sync : <strong>{formatSince(feed.last_sync)}</strong></span>
+                      <span className="text-xs text-[#8A6B76]">Dernière sync : <strong>{formatSince(feed.last_sync)}</strong></span>
                       {result && (
                         <span className="text-xs text-green-700 bg-green-50 px-2 py-0.5 rounded-full font-semibold">
                            {result.imported} importées · {result.skipped} doublons
@@ -426,57 +426,75 @@ function RateManager({ properties }: { properties: Property[] }) {
   const [rates, setRates] = useState<Array<Property & { rates: Record<string, number> }>>([]);
 
   useEffect(() => {
-    setRates(properties.map(p => ({
-      ...p,
-      rates: {
-        airbnb: Math.round((p.base_price_night ?? 100) * 1.07),
-        booking: Math.round((p.base_price_night ?? 100) * 0.98),
-        abritel: Math.round((p.base_price_night ?? 100) * 1.02),
-      },
-    })));
+    setRates(properties.map(p => {
+      let parsed: Record<string, number> = {};
+      try { parsed = JSON.parse((p as any).platform_rates || "{}"); } catch { /* valeur par défaut si JSON invalide */ }
+      return { ...p, rates: parsed };
+    }));
   }, [properties]);
 
   const [saving, setSaving] = useState<string | null>(null);
   const [saved, setSaved] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   const handleSave = async (propId: string) => {
+    const prop = rates.find(p => p.id === propId);
+    if (!prop) return;
     setSaving(propId);
-    await new Promise(r => setTimeout(r, 800));
-    setSaving(null); setSaved(propId);
-    setTimeout(() => setSaved(null), 2000);
+    setError(null);
+    try {
+      const res = await fetch(`/api/v1/properties/${propId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ base_price_night: prop.base_price_night, platform_rates: prop.rates }),
+      });
+      if (!res.ok) throw new Error("Échec de l'enregistrement");
+      setSaved(propId);
+      setTimeout(() => setSaved(null), 2000);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Erreur");
+    } finally {
+      setSaving(null);
+    }
   };
 
   if (properties.length === 0) return (
-    <div className="bg-white border border-[#DDDDDD] rounded-2xl p-10 text-center">
-      <p className="text-[#717171]">Ajoutez un bien pour gérer ses tarifs.</p>
+    <div className="bg-white border border-[#F2DDDF] rounded-2xl p-10 text-center">
+      <p className="text-[#8A6B76]">Ajoutez un bien pour gérer ses tarifs.</p>
     </div>
   );
 
   return (
     <div className="space-y-4">
+      <div className="bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 text-xs text-amber-800">
+        Ces valeurs sont des <strong>tarifs de référence</strong> enregistrés dans HostPro pour votre propre suivi.
+        HostPro n'a pas d'accès API pour pousser automatiquement un prix vers Airbnb, Booking.com ou Abritel —
+        reportez ces montants manuellement dans chaque extranet.
+      </div>
+      {error && <div className="bg-red-50 border border-red-200 rounded-xl px-4 py-2 text-xs text-red-700">{error}</div>}
       {rates.map(prop => (
-        <div key={prop.id} className="bg-white border border-[#DDDDDD] rounded-2xl overflow-hidden">
-          <div className="flex items-center justify-between px-5 py-3 border-b border-[#DDDDDD] bg-[#FAFAFA]">
+        <div key={prop.id} className="bg-white border border-[#F2DDDF] rounded-2xl overflow-hidden">
+          <div className="flex items-center justify-between px-5 py-3 border-b border-[#F2DDDF] bg-[#FAFAFA]">
             <div>
-              <span className="font-bold text-sm text-[#222222]">{prop.name}</span>
-              <span className="text-xs text-[#717171] ml-2">{prop.city}</span>
+              <span className="font-bold text-sm text-[#2A0E1B]">{prop.name}</span>
+              <span className="text-xs text-[#8A6B76] ml-2">{prop.city}</span>
             </div>
             <button onClick={() => handleSave(prop.id)} disabled={!!saving}
-              className="flex items-center gap-1.5 bg-[#FF5A5F] hover:bg-[#E00B41] text-white text-xs font-bold px-3 py-1.5 rounded-lg transition-colors">
-              {saving === prop.id ? <><span className="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin" /> Envoi...</>
+              className="flex items-center gap-1.5 bg-[#C51950] hover:bg-[#96123B] text-white text-xs font-bold px-3 py-1.5 rounded-lg transition-colors">
+              {saving === prop.id ? <><span className="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin" /> Enregistrement...</>
                 : saved === prop.id ? <><CheckCircle size={12} /> Enregistré</>
-                : <><ArrowRight size={12} /> Pousser vers les plateformes</>}
+                : <><ArrowRight size={12} /> Enregistrer</>}
             </button>
           </div>
           <div className="p-5">
             <div className="grid grid-cols-4 gap-4">
               <div>
-                <label className="text-xs font-bold text-[#222222] mb-1.5 block">Tarif de base / nuit</label>
+                <label className="text-xs font-bold text-[#2A0E1B] mb-1.5 block">Tarif de base / nuit</label>
                 <div className="relative">
                   <input type="number" value={prop.base_price_night ?? 0}
                     onChange={e => setRates(r => r.map(p => p.id === prop.id ? { ...p, base_price_night: Number(e.target.value) } : p))}
-                    className="w-full border-2 border-[#222222] rounded-xl px-3 py-2 text-sm font-bold outline-none focus:border-[#FF5A5F] pr-8" />
-                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[#717171] text-sm">€</span>
+                    className="w-full border-2 border-[#2A0E1B] rounded-xl px-3 py-2 text-sm font-bold outline-none focus:border-[#C51950] pr-8" />
+                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8A6B76] text-sm">€</span>
                 </div>
               </div>
               {["airbnb","booking","abritel"].map(pl => (
@@ -485,8 +503,8 @@ function RateManager({ properties }: { properties: Property[] }) {
                   <div className="relative">
                     <input type="number" value={prop.rates[pl] ?? prop.base_price_night ?? 0}
                       onChange={e => setRates(r => r.map(p => p.id === prop.id ? { ...p, rates: { ...p.rates, [pl]: Number(e.target.value) } } : p))}
-                      className="w-full border border-[#DDDDDD] rounded-xl px-3 py-2 text-sm outline-none focus:border-[#FF5A5F] pr-8" />
-                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[#717171] text-sm">€</span>
+                      className="w-full border border-[#F2DDDF] rounded-xl px-3 py-2 text-sm outline-none focus:border-[#C51950] pr-8" />
+                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8A6B76] text-sm">€</span>
                   </div>
                 </div>
               ))}
@@ -506,15 +524,28 @@ function CsvImport({ properties }: { properties: Property[] }) {
   const [dragging, setDragging] = useState(false);
   const [file, setFile] = useState<File | null>(null);
   const [importing, setImporting] = useState(false);
-  const [result, setResult] = useState<{ imported: number; skipped: number } | null>(null);
+  const [result, setResult] = useState<{ imported: number; skipped: number; errors?: string[] } | null>(null);
+  const [error, setError] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const handleImport = async () => {
     if (!file || !propertyId) return;
     setImporting(true);
-    await new Promise(r => setTimeout(r, 1800));
-    setImporting(false);
-    setResult({ imported: Math.floor(Math.random() * 15) + 5, skipped: Math.floor(Math.random() * 3) });
+    setError(null);
+    try {
+      const form = new FormData();
+      form.append("file", file);
+      form.append("property_id", propertyId);
+      form.append("platform", platform);
+      const res = await fetch("/api/v1/reservations/import", { method: "POST", body: form });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.error || "Échec de l'import");
+      setResult({ imported: data.imported, skipped: data.skipped, errors: data.errors });
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Échec de l'import");
+    } finally {
+      setImporting(false);
+    }
   };
 
   return (
@@ -524,17 +555,20 @@ function CsvImport({ properties }: { properties: Property[] }) {
           const m = PLATFORM_META[id];
           return (
             <button key={id} onClick={() => { setPlatform(id); setFile(null); setResult(null); }}
-              className={`flex items-center gap-3 px-5 py-3 rounded-2xl border-2 transition-all ${platform === id ? "border-[#FF5A5F] bg-[#FF5A5F]/5" : "border-[#DDDDDD] bg-white hover:border-[#222222]"}`}>
+              className={`flex items-center gap-3 px-5 py-3 rounded-2xl border-2 transition-all ${platform === id ? "border-[#C51950] bg-[#C51950]/5" : "border-[#F2DDDF] bg-white hover:border-[#2A0E1B]"}`}>
               <div className={`w-8 h-8 ${m.bg} rounded-xl flex items-center justify-center font-black text-sm ${m.color}`}>{m.logo}</div>
-              <span className={`font-semibold text-sm ${platform === id ? "text-[#FF5A5F]" : "text-[#222222]"}`}>{m.name}</span>
+              <span className={`font-semibold text-sm ${platform === id ? "text-[#C51950]" : "text-[#2A0E1B]"}`}>{m.name}</span>
             </button>
           );
         })}
       </div>
+      <div className="bg-blue-50 border border-blue-200 rounded-xl px-4 py-3 text-xs text-blue-700">
+        Format attendu (en-têtes) : <code className="bg-white px-1 rounded">guest_name, check_in, check_out, total_amount</code> — dates au format <code className="bg-white px-1 rounded">YYYY-MM-DD</code>. Les lignes invalides sont ignorées et listées après l'import.
+      </div>
       <div>
-        <label className="block text-xs font-semibold text-[#717171] mb-1.5">Propriété concernée *</label>
+        <label className="block text-xs font-semibold text-[#8A6B76] mb-1.5">Propriété concernée *</label>
         <select value={propertyId} onChange={e => setPropertyId(e.target.value)}
-          className="w-full border border-[#DDDDDD] rounded-xl px-3 py-2.5 text-sm outline-none focus:border-[#FF5A5F] max-w-xs">
+          className="w-full border border-[#F2DDDF] rounded-xl px-3 py-2.5 text-sm outline-none focus:border-[#C51950] max-w-xs">
           <option value="">Choisir un bien...</option>
           {properties.map(p => <option key={p.id} value={p.id}>{p.name} — {p.city}</option>)}
         </select>
@@ -544,34 +578,44 @@ function CsvImport({ properties }: { properties: Property[] }) {
         onDragLeave={() => setDragging(false)}
         onDrop={e => { e.preventDefault(); setDragging(false); const f = e.dataTransfer.files[0]; if (f) { setFile(f); setResult(null); } }}
         onClick={() => inputRef.current?.click()}
-        className={`border-2 border-dashed rounded-2xl p-10 flex flex-col items-center gap-3 cursor-pointer transition-all ${dragging ? "border-[#FF5A5F] bg-[#FF5A5F]/5" : file ? "border-green-400 bg-green-50" : "border-[#DDDDDD] hover:border-[#FF5A5F]/40"}`}
+        className={`border-2 border-dashed rounded-2xl p-10 flex flex-col items-center gap-3 cursor-pointer transition-all ${dragging ? "border-[#C51950] bg-[#C51950]/5" : file ? "border-green-400 bg-green-50" : "border-[#F2DDDF] hover:border-[#C51950]/40"}`}
       >
         <input ref={inputRef} type="file" accept=".csv" className="hidden" onChange={e => e.target.files?.[0] && setFile(e.target.files[0])} />
         {file ? (
           <><CheckCircle size={32} className="text-green-500" />
-            <p className="font-semibold text-sm text-[#222222]">{file.name}</p>
+            <p className="font-semibold text-sm text-[#2A0E1B]">{file.name}</p>
             <button onClick={e => { e.stopPropagation(); setFile(null); }} className="text-xs text-red-400 hover:text-red-600">Supprimer</button>
           </>
         ) : (
-          <><Upload size={32} className="text-[#DDDDDD]" />
-            <p className="font-semibold text-sm text-[#717171]">Glissez votre fichier CSV ici</p>
-            <p className="text-xs text-[#BBBBBB]">ou cliquez pour parcourir</p>
+          <><Upload size={32} className="text-[#F2DDDF]" />
+            <p className="font-semibold text-sm text-[#8A6B76]">Glissez votre fichier CSV ici</p>
+            <p className="text-xs text-[#B79AA4]">ou cliquez pour parcourir</p>
           </>
         )}
       </div>
       {file && !result && (
         <button onClick={handleImport} disabled={importing || !propertyId}
-          className="w-full bg-[#FF5A5F] hover:bg-[#E00B41] text-white font-bold py-3 rounded-xl text-sm transition-colors flex items-center justify-center gap-2 disabled:opacity-50">
+          className="w-full bg-[#C51950] hover:bg-[#96123B] text-white font-bold py-3 rounded-xl text-sm transition-colors flex items-center justify-center gap-2 disabled:opacity-50">
           {importing ? <><span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" /> Import...</> : <><FileText size={15} /> Importer les réservations</>}
         </button>
       )}
+      {error && (
+        <div className="bg-red-50 border border-red-200 rounded-xl p-4 text-sm text-red-700">{error}</div>
+      )}
       {result && (
-        <div className="bg-green-50 border border-green-200 rounded-xl p-4 flex items-center gap-3">
-          <CheckCircle size={20} className="text-green-600 flex-shrink-0" />
-          <div>
-            <p className="font-bold text-green-800 text-sm">{result.imported} réservations importées</p>
-            <p className="text-xs text-green-700">{result.skipped} ignorées (doublons)</p>
+        <div className="bg-green-50 border border-green-200 rounded-xl p-4">
+          <div className="flex items-center gap-3">
+            <CheckCircle size={20} className="text-green-600 flex-shrink-0" />
+            <div>
+              <p className="font-bold text-green-800 text-sm">{result.imported} réservations importées</p>
+              <p className="text-xs text-green-700">{result.skipped} ligne{result.skipped === 1 ? "" : "s"} ignorée{result.skipped === 1 ? "" : "s"} (invalide{result.skipped === 1 ? "" : "s"})</p>
+            </div>
           </div>
+          {result.errors && result.errors.length > 0 && (
+            <ul className="mt-2 ml-9 text-xs text-green-800/70 list-disc space-y-0.5">
+              {result.errors.map((e, i) => <li key={i}>{e}</li>)}
+            </ul>
+          )}
         </div>
       )}
     </div>
@@ -635,21 +679,21 @@ export default function ChannelManagerPage() {
 
   if (loading) return (
     <div className="flex items-center justify-center h-64">
-      <div className="w-8 h-8 border-2 border-[#FF5A5F] border-t-transparent rounded-full animate-spin" />
+      <div className="w-8 h-8 border-2 border-[#C51950] border-t-transparent rounded-full animate-spin" />
     </div>
   );
 
-  const INK = "#1A0E12";
-  const INK_SOFT = "#6B5A60";
-  const ROSE = "#E02060";
-  const PAPER = "#F4F2F0";
+  const INK = "#2A0E1B";
+  const INK_SOFT = "#8A6B76";
+  const ROSE = "#C51950";
+  const PAPER = "#F5EAEC";
 
   return (
     <div className="space-y-5">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 style={{ fontSize: 22, fontWeight: 800, color: INK, fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>Channel Manager</h1>
+          <h1 style={{ fontSize: 22, fontWeight: 800, color: INK, fontFamily: "var(--font-body)" }}>Channel Manager</h1>
           <p style={{ fontSize: 13, color: INK_SOFT, marginTop: 2 }}>Matrice dispo · Tarifs multi-plateformes · Import CSV · Sync iCal</p>
         </div>
         <div className="flex items-center gap-3">
@@ -680,7 +724,7 @@ export default function ChannelManagerPage() {
           { label: "Flux iCal actifs",       value: `${feeds.length}`,       color: "#7c3aed", bg: "rgba(124,58,237,0.08)" },
         ].map((s, i) => (
           <div key={i} style={{ background: s.bg, borderRadius: 18, padding: 16 }}>
-            <div style={{ fontSize: 22, fontWeight: 800, color: s.color, fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>{s.value}</div>
+            <div style={{ fontSize: 22, fontWeight: 800, color: s.color, fontFamily: "var(--font-body)" }}>{s.value}</div>
             <div style={{ fontSize: 11, color: INK_SOFT, marginTop: 2 }}>{s.label}</div>
           </div>
         ))}

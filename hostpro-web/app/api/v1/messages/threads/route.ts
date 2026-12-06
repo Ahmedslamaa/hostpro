@@ -5,21 +5,19 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-import { PrismaClient } from '@prisma/client';
-
-const db = new PrismaClient();
+import { db } from '@/lib/db';
+import { getAuthFromRequest, getTenantId } from '@/lib/auth-server';
 
 export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
 
-    const tenantId = req.headers.get('x-tenant-id');
-    if (!tenantId) {
-      return NextResponse.json(
-        { error: 'Missing x-tenant-id header' },
-        { status: 400 }
-      );
-    }
+    // SÉCURITÉ : tenant_id doit venir du JWT vérifié, jamais d'un header client —
+    // un header x-tenant-id arbitraire permettait de lire les conversations de
+    // n'importe quel tenant sans authentification.
+    const auth = getAuthFromRequest(req);
+    if (!auth) return NextResponse.json({ error: 'Non authentifié' }, { status: 401 });
+    const tenantId = getTenantId(req, auth);
 
     const propertyId = searchParams.get('property_id');
     const status = searchParams.get('status') || 'open';
@@ -93,7 +91,5 @@ export async function GET(req: NextRequest) {
       { error: 'Internal server error' },
       { status: 500 }
     );
-  } finally {
-    await db.$disconnect();
   }
 }

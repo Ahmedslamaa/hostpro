@@ -60,19 +60,19 @@ export default function NewReservationPage() {
 
   return (
     <div className="p-8 max-w-2xl">
-      <button onClick={() => router.back()} className="flex items-center gap-1.5 text-slate-500 hover:text-slate-900 text-sm mb-6">
+      <button onClick={() => router.back()} className="flex items-center gap-1.5 text-[#8A6B76] hover:text-[#2A0E1B] text-sm mb-6">
         <ChevronLeft size={16} /> Retour
       </button>
-      <h1 className="text-2xl font-bold text-slate-900 mb-8">Nouvelle réservation</h1>
+      <h1 className="text-2xl font-bold text-[#2A0E1B] mb-8">Nouvelle réservation</h1>
 
       {error && <div className="bg-red-50 border border-red-200 text-red-700 rounded-lg px-4 py-3 mb-6 text-sm">{error}</div>}
 
       <form onSubmit={handleSubmit} className="space-y-6">
-        <section className="bg-white rounded-xl border border-slate-200 p-6 space-y-4">
-          <h2 className="font-semibold text-slate-900">Séjour</h2>
+        <section className="bg-white rounded-xl border border-[#F2DDDF] p-6 space-y-4">
+          <h2 className="font-semibold text-[#2A0E1B]">Séjour</h2>
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1.5">Bien *</label>
-            <select required className="w-full border border-slate-200 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
+            <label className="block text-sm font-medium text-[#43222F] mb-1.5">Bien *</label>
+            <select required className="w-full border border-[#F2DDDF] rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#C51950]"
               value={form.property_id} onChange={(e) => setForm({ ...form, property_id: e.target.value })}>
               <option value="">Sélectionner un bien</option>
               {properties.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
@@ -80,20 +80,20 @@ export default function NewReservationPage() {
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1.5">Arrivée *</label>
-              <input type="date" required className="w-full border border-slate-200 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
+              <label className="block text-sm font-medium text-[#43222F] mb-1.5">Arrivée *</label>
+              <input type="date" required className="w-full border border-[#F2DDDF] rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#C51950]"
                 value={form.check_in} onChange={(e) => setForm({ ...form, check_in: e.target.value })} />
             </div>
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1.5">Départ *</label>
-              <input type="date" required className="w-full border border-slate-200 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
+              <label className="block text-sm font-medium text-[#43222F] mb-1.5">Départ *</label>
+              <input type="date" required className="w-full border border-[#F2DDDF] rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#C51950]"
                 value={form.check_out} onChange={(e) => setForm({ ...form, check_out: e.target.value })} />
             </div>
           </div>
           <div className="grid grid-cols-3 gap-4">
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1.5">Source</label>
-              <select className="w-full border border-slate-200 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
+              <label className="block text-sm font-medium text-[#43222F] mb-1.5">Source</label>
+              <select className="w-full border border-[#F2DDDF] rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#C51950]"
                 value={form.source} onChange={(e) => setForm({ ...form, source: e.target.value })}>
                 <option value="manual">Manuel / Direct</option>
                 <option value="airbnb">Airbnb</option>
@@ -102,50 +102,50 @@ export default function NewReservationPage() {
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1.5">Adultes</label>
-              <input type="number" min={1} className="w-full border border-slate-200 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
+              <label className="block text-sm font-medium text-[#43222F] mb-1.5">Adultes</label>
+              <input type="number" min={1} className="w-full border border-[#F2DDDF] rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#C51950]"
                 value={form.adults} onChange={(e) => setForm({ ...form, adults: Number(e.target.value) })} />
             </div>
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1.5">Enfants</label>
-              <input type="number" min={0} className="w-full border border-slate-200 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
+              <label className="block text-sm font-medium text-[#43222F] mb-1.5">Enfants</label>
+              <input type="number" min={0} className="w-full border border-[#F2DDDF] rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#C51950]"
                 value={form.children} onChange={(e) => setForm({ ...form, children: Number(e.target.value) })} />
             </div>
           </div>
         </section>
 
-        <section className="bg-white rounded-xl border border-slate-200 p-6 space-y-4">
-          <h2 className="font-semibold text-slate-900">Voyageur</h2>
+        <section className="bg-white rounded-xl border border-[#F2DDDF] p-6 space-y-4">
+          <h2 className="font-semibold text-[#2A0E1B]">Voyageur</h2>
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1.5">Nom complet</label>
-              <input className="w-full border border-slate-200 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
+              <label className="block text-sm font-medium text-[#43222F] mb-1.5">Nom complet</label>
+              <input className="w-full border border-[#F2DDDF] rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#C51950]"
                 placeholder="Marie Dupont" value={form.guest.full_name}
                 onChange={(e) => setForm({ ...form, guest: { ...form.guest, full_name: e.target.value } })} />
             </div>
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1.5">Email</label>
-              <input type="email" className="w-full border border-slate-200 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
+              <label className="block text-sm font-medium text-[#43222F] mb-1.5">Email</label>
+              <input type="email" className="w-full border border-[#F2DDDF] rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#C51950]"
                 placeholder="marie@exemple.fr" value={form.guest.email}
                 onChange={(e) => setForm({ ...form, guest: { ...form.guest, email: e.target.value } })} />
             </div>
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1.5">Téléphone</label>
-              <input className="w-full border border-slate-200 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
+              <label className="block text-sm font-medium text-[#43222F] mb-1.5">Téléphone</label>
+              <input className="w-full border border-[#F2DDDF] rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#C51950]"
                 placeholder="+33 6 12 34 56 78" value={form.guest.phone}
                 onChange={(e) => setForm({ ...form, guest: { ...form.guest, phone: e.target.value } })} />
             </div>
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1.5">Nationalité</label>
-              <input className="w-full border border-slate-200 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
+              <label className="block text-sm font-medium text-[#43222F] mb-1.5">Nationalité</label>
+              <input className="w-full border border-[#F2DDDF] rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#C51950]"
                 placeholder="FR" maxLength={2} value={form.guest.nationality}
                 onChange={(e) => setForm({ ...form, guest: { ...form.guest, nationality: e.target.value.toUpperCase() } })} />
             </div>
           </div>
         </section>
 
-        <section className="bg-white rounded-xl border border-slate-200 p-6 space-y-4">
-          <h2 className="font-semibold text-slate-900">Finances</h2>
+        <section className="bg-white rounded-xl border border-[#F2DDDF] p-6 space-y-4">
+          <h2 className="font-semibold text-[#2A0E1B]">Finances</h2>
           <div className="grid grid-cols-3 gap-4">
             {[
               { key: "total_amount", label: "Montant total (€)" },
@@ -153,23 +153,23 @@ export default function NewReservationPage() {
               { key: "net_revenue", label: "Revenu net (€)" },
             ].map(({ key, label }) => (
               <div key={key}>
-                <label className="block text-sm font-medium text-slate-700 mb-1.5">{label}</label>
-                <input type="number" min={0} className="w-full border border-slate-200 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
+                <label className="block text-sm font-medium text-[#43222F] mb-1.5">{label}</label>
+                <input type="number" min={0} className="w-full border border-[#F2DDDF] rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#C51950]"
                   placeholder="0" value={(form as any)[key]} onChange={(e) => setForm({ ...form, [key]: e.target.value })} />
               </div>
             ))}
           </div>
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1.5">Notes internes</label>
-            <textarea rows={2} className="w-full border border-slate-200 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900 resize-none"
+            <label className="block text-sm font-medium text-[#43222F] mb-1.5">Notes internes</label>
+            <textarea rows={2} className="w-full border border-[#F2DDDF] rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#C51950] resize-none"
               placeholder="Notes visibles uniquement en interne..."
               value={form.notes_internal} onChange={(e) => setForm({ ...form, notes_internal: e.target.value })} />
           </div>
         </section>
 
         <div className="flex gap-3">
-          <button type="button" onClick={() => router.back()} className="flex-1 border border-slate-200 text-slate-700 rounded-lg px-4 py-2.5 text-sm font-medium hover:bg-slate-50">Annuler</button>
-          <button type="submit" disabled={loading} className="flex-1 bg-slate-900 text-white rounded-lg px-4 py-2.5 text-sm font-medium hover:bg-slate-800 disabled:opacity-50">
+          <button type="button" onClick={() => router.back()} className="flex-1 border border-[#F2DDDF] text-[#43222F] rounded-lg px-4 py-2.5 text-sm font-medium hover:bg-[#FBEEE2]">Annuler</button>
+          <button type="submit" disabled={loading} className="flex-1 bg-[#C51950] text-white rounded-lg px-4 py-2.5 text-sm font-medium hover:bg-[#96123B] disabled:opacity-50">
             {loading ? "Création..." : "Créer la réservation"}
           </button>
         </div>

@@ -6,13 +6,23 @@ interface SendResult {
   ok: boolean;
   id?: string;
   error?: string;
+  /** true = jamais réellement envoyé (RESEND_API_KEY absente) — ne pas
+   *  confondre avec un envoi réel réussi, même si `ok` vaut true. */
+  simulated?: boolean;
 }
 
 async function sendEmail(to: string, subject: string, html: string): Promise<SendResult> {
   if (!RESEND_API_KEY) {
-    // Dev mode: log to console instead of sending
-    console.log(`[EMAIL - dev mode] To: ${to} | Subject: ${subject}`);
-    return { ok: true, id: "dev-" + Date.now() };
+    if (process.env.NODE_ENV === "production") {
+      // En production, l'absence de clé n'est jamais un cas normal : l'email
+      // n'atteint jamais l'utilisateur (vérification de compte, reset mot de
+      // passe...). On logge en ERROR pour que ce soit visible dans les logs
+      // Vercel, pas juste un console.log silencieux.
+      console.error(`[EMAIL NON ENVOYÉ — RESEND_API_KEY absente en production] To: ${to} | Subject: ${subject}`);
+    } else {
+      console.log(`[EMAIL - dev mode] To: ${to} | Subject: ${subject}`);
+    }
+    return { ok: true, simulated: true, id: "simulated-" + Date.now() };
   }
 
   try {
@@ -67,6 +77,29 @@ export function sendWelcomeEmail(to: string, name: string): Promise<SendResult> 
       </div>
     </div>`;
   return sendEmail(to, "Bienvenue sur HostPro ", html);
+}
+
+export function sendEmailVerificationEmail(
+  to: string,
+  token: string
+): Promise<SendResult> {
+  const link = `${APP_URL}/verify-email?token=${token}`;
+  const html = `
+    <div style="${baseStyle}">
+      <div style="background:#1A0E12;padding:32px;text-align:center;">
+        <h1 style="color:#fff;margin:0;font-size:24px;">Confirmez votre adresse email</h1>
+      </div>
+      <div style="padding:32px;">
+        <p>Bienvenue sur HostPro ! Il ne reste qu'une étape.</p>
+        <p>Cliquez sur le bouton ci-dessous pour vérifier votre adresse email. Ce lien est valable <strong>24 heures</strong>.</p>
+        <p style="text-align:center;margin:32px 0;">
+          <a href="${link}" style="${btnStyle}">Vérifier mon adresse email</a>
+        </p>
+        <p style="color:#6b7280;font-size:13px;">Si vous n'êtes pas à l'origine de cette inscription, ignorez cet email.</p>
+        <p style="color:#6b7280;font-size:12px;word-break:break-all;">Lien : ${link}</p>
+      </div>
+    </div>`;
+  return sendEmail(to, "Vérifiez votre adresse email — HostPro", html);
 }
 
 export function sendPasswordResetEmail(

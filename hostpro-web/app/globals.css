@@ -1,73 +1,122 @@
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* ── Host Pro Professional Palette ── */
+/* ── Charte de couleurs Host Pro — source de vérité unique ──────────────────
+   Mêmes valeurs que lib/design-system.ts (ne pas les faire diverger).
+   ──────────────────────────────────────────────────────────────────────── */
 @layer base {
   :root {
-    /* HostPro Colors */
-    --hp-rose: #E02060;
-    --hp-rose-dark: #C02040;
-    --hp-rose-deep: #C00040;
-    --hp-rose-mid: #E04060;
-    --hp-gold: #E0C080;
-    --hp-gold-deep: #C0A060;
-    --hp-gold-light: #E0E0A0;
-    --hp-ink: #1A0E12;
-    --hp-ink-soft: #6B5A60;
-    --hp-paper: #F4F2F0;
-    --hp-bg: #E0E0E0;
+    /* Rouge Host Pro (couleur principale) */
+    --hp-primary:      #C51950; /* boutons secondaires, liens, accents, chiffres clés */
+    --hp-primary-600:  #96123B; /* survol des éléments rouges */
+    --hp-primary-800:  #5C0A22; /* fonds sombres, texte posé sur l'or */
+    --hp-primary-900:  #4E0A1E; /* barre latérale (sidebar) */
+    --hp-primary-950:  #3A0713; /* barre du haut, zones très sombres */
 
-    /* Typography */
-    --font-display: 'Plus Jakarta Sans', system-ui, sans-serif;
-    --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+    /* Or (couleur secondaire / premium) */
+    --hp-gold-light:    #FAEDB6;
+    --hp-gold:          #F0CA6C; /* élément actif du menu, badges, bordures */
+    --hp-gold-dark:     #BE8A2F;
+    --hp-gold-gradient: linear-gradient(180deg, #FAEDB6 0%, #F0CA6C 45%, #BE8A2F 100%);
+
+    /* Fonds clairs */
+    --hp-bg-app:  #F7EEF0; /* fond général du tableau de bord */
+    --hp-surface: #FFFFFF; /* cartes */
+    --hp-cream:   #FFF6EC; /* cartes mises en avant, bandeaux d'action */
+    --hp-cream-2: #FBEEE2;
+
+    /* Texte */
+    --hp-text:        #2A0E1B; /* titres et texte principal */
+    --hp-text-2:      #43222F;
+    --hp-text-muted:  #7A4C5E;
+    --hp-text-subtle: #8A6B76; /* libellés, légendes */
+    --hp-text-faint:  #B79AA4; /* axes de graphiques, placeholders */
+
+    /* Statuts / canaux */
+    --hp-success: #1F8A5B;
+    --hp-warning: #E8A013;
+    --hp-danger:  #E8265E;
+    --hp-info:    #2F6FEB; /* réservations Booking */
+    --hp-airbnb:  #FF5A5F; /* réservations Airbnb */
+
+    /* Rétro-compatibilité (anciens noms encore référencés) */
+    --hp-ink: var(--hp-text);
+    --hp-ink-soft: var(--hp-text-subtle);
+    --hp-paper: var(--hp-bg-app);
+    --hp-rose: var(--hp-primary);
+    --hp-rose-dark: var(--hp-primary-600);
+    --hp-gold-deep: var(--hp-gold-dark);
+
+    /* Typographie — Figtree sur toute la plateforme */
+    --font-display: 'Figtree', system-ui, sans-serif;
+    --font-body: 'Figtree', system-ui, sans-serif;
+
+    /* Surfaces claires (refonte 2026) */
+    --hp-rose-tint: #FBEEF2;
+    --hp-warm:      #FFF8F3;
+    --hp-line:      #EFE3E6;
+    --hp-ease:      cubic-bezier(.22,.61,.36,1);
     --font-serif: 'Instrument Serif', Georgia, serif;
     --font-mono: 'JetBrains Mono', ui-monospace, monospace;
   }
 }
 
-/* ── Design tokens (shadcn/radix HSL) — updated for Host Pro palette ── */
+/* ── Design tokens (shadcn/radix HSL) — alignés sur la charte Host Pro réelle
+   (remplace les anciennes valeurs #E02060/#1A0E12/#6B5A60/#F4F2F0 qui ne
+   correspondaient plus à la palette utilisée dans le reste de l'app). ── */
 :root {
-  /* Host Pro primary = rose #E02060  → hsl(340 100% 50%) */
-  --primary: #E02060;
-  --primary-hover: #C00040;
-  --text-dark: #1A0E12;
-  --text-secondary: #6B5A60;
-  --bg-light: #F4F2F0;
+  --primary: var(--hp-primary);
+  --primary-hover: var(--hp-primary-600);
+  --text-dark: var(--hp-text);
+  --text-secondary: var(--hp-text-subtle);
+  --bg-light: var(--hp-bg-app);
 
-  /* shadcn/radix compatibility — HSL tuples */
+  /* shadcn/radix compatibility — HSL tuples dérivés des vraies couleurs HP */
   --background: 0 0% 100%;
-  --foreground: 340 30% 9%;          /* #1A0E12 */
+  --foreground: 332 50% 11%;         /* #2A0E1B — hp-text */
   --card: 0 0% 100%;
-  --card-foreground: 340 30% 9%;
-  --border: 30 10% 88%;
-  --input: 30 10% 88%;
-  --ring: 340 100% 40%;              /* rose focus ring */
+  --card-foreground: 332 50% 11%;
+  --border: 350 30% 92%;             /* ~#F2DDDF — hp-border-light */
+  --input: 350 30% 92%;
+  --ring: 341 77% 44%;               /* #C51950 — hp-primary */
   --primary-foreground: 0 0% 100%;
-  --secondary: 40 20% 96%;           /* warm paper */
-  --secondary-foreground: 340 30% 9%;
-  --muted: 40 20% 96%;
-  --muted-foreground: 340 10% 42%;   /* ink-soft */
-  --accent: 40 60% 75%;              /* gold */
-  --accent-foreground: 340 30% 9%;
-  --destructive: 340 100% 40%;
+  --secondary: 346 36% 95%;          /* #F7EEF0 — hp-bg-app */
+  --secondary-foreground: 332 50% 11%;
+  --muted: 346 36% 95%;
+  --muted-foreground: 339 13% 48%;   /* #8A6B76 — hp-text-subtle */
+  --accent: 42 76% 73%;              /* #F0CA6C — hp-gold */
+  --accent-foreground: 332 50% 11%;
+  --destructive: 346 73% 54%;        /* #E8265E — hp-danger */
   --destructive-foreground: 0 0% 100%;
   --radius: 0.75rem;
 }
 
 body {
-  color: #1A0E12;
-  background: #FFFFFF;
-  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  color: var(--hp-text);
+  background: var(--hp-bg-app);
+  font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 /* Host Pro typography helpers */
-.hp-font-display { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-weight: 700; letter-spacing: -0.02em; }
-.hp-font-body    { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-weight: 400; }
+.hp-font-display { font-family: var(--font-display); font-weight: 600; letter-spacing: -0.02em; }
+.hp-font-body    { font-family: var(--font-body); font-weight: 400; }
+
+/* Mots mis en avant dans les grands titres — dégradé or */
+.hp-gold-text {
+  background: var(--hp-gold-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Grands titres — graisse 600, interlettrage serré, rendu plus léger et lisible */
+h1, h2, .hp-heading {
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
 .hp-font-serif   { font-family: 'Instrument Serif', Georgia, serif; font-style: italic; }
 .hp-font-mono    { font-family: 'JetBrains Mono', ui-monospace, monospace; }
 
@@ -240,6 +289,95 @@ main {
   }
 }
 
+/* ════════════════════════════════════════
+   SYSTÈME DE DESIGN PARTAGÉ — "fluide/glass"
+   Mêmes couleurs de marque (bordeaux #4E0A1E / #2A0E1B,
+   rose #C51950, or #F0CA6C) — nouvelle texture visuelle à
+   réutiliser sur toutes les pages (cartes vitrées, fond
+   "aurora" animé, ombres douces cohérentes).
+   ════════════════════════════════════════ */
+
+@keyframes hpAuroraDrift {
+  0%   { transform: translate(0, 0) scale(1); }
+  50%  { transform: translate(-3%, 2%) scale(1.06); }
+  100% { transform: translate(0, 0) scale(1); }
+}
+
+/* Fond texturé "aurora" — à poser sur un conteneur avec position:relative et
+   overflow:hidden. Remplace les textures/vidéos par du pur CSS (perf + pas
+   d'asset à charger), dans les tons bordeaux/or existants. */
+.hp-aurora-bg {
+  position: relative;
+  overflow: hidden;
+}
+.hp-aurora-bg::before,
+.hp-aurora-bg::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(70px);
+  opacity: 0.55;
+  pointer-events: none;
+  animation: hpAuroraDrift 14s ease-in-out infinite;
+}
+.hp-aurora-bg::before {
+  width: 60%;
+  height: 60%;
+  top: -15%;
+  left: -10%;
+  background: radial-gradient(circle, #C51950 0%, transparent 70%);
+}
+.hp-aurora-bg::after {
+  width: 55%;
+  height: 55%;
+  bottom: -18%;
+  right: -12%;
+  background: radial-gradient(circle, #F0CA6C 0%, transparent 72%);
+  animation-delay: -7s;
+}
+.hp-aurora-bg > * { position: relative; z-index: 1; }
+
+/* Carte vitrée (glassmorphism) — pour surfaces posées sur l'aurora/bordeaux */
+.hp-glass {
+  background: rgba(255,255,255,0.08);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255,255,255,0.16);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+}
+
+/* Carte "stat" standard (fond blanc, ombre douce, coins arrondis fluides) —
+   à réutiliser à la place des styles inline dupliqués sur chaque page. */
+.hp-stat-card {
+  background: #fff;
+  border: 1px solid rgba(0,0,0,0.05);
+  border-radius: 18px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  transition: box-shadow 0.25s cubic-bezier(0.16,1,0.3,1), transform 0.25s cubic-bezier(0.16,1,0.3,1);
+}
+.hp-stat-card:hover {
+  box-shadow: 0 10px 28px rgba(0,0,0,0.08);
+  transform: translateY(-2px);
+}
+
+/* Applique le même hover-lift fluide aux cartes construites en classes Tailwind
+   (bg-white + rounded-2xl) sans devoir éditer chaque page une à une. */
+.bg-white.rounded-2xl {
+  transition: box-shadow 0.25s cubic-bezier(0.16,1,0.3,1), transform 0.25s cubic-bezier(0.16,1,0.3,1);
+}
+.bg-white.rounded-2xl:hover {
+  box-shadow: 0 10px 28px rgba(0,0,0,0.08);
+}
+
+/* Focus/transition fluides pour les champs de formulaire */
+.hp-input {
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.hp-input:focus-within {
+  border-color: #C51950 !important;
+  box-shadow: 0 0 0 4px rgba(197,25,80,0.1);
+}
+
 /* ── Smooth scrollbar ── */
 ::-webkit-scrollbar {
   width: 8px;
@@ -267,3 +405,183 @@ html.dark ::-webkit-scrollbar-thumb {
 html.dark ::-webkit-scrollbar-thumb:hover {
   background: #64748b;
 }
+
+
+/* ════════════════════════════════════════
+   REFONTE 2026 — BOUTONS PILULES, SECTIONS, ANIMATIONS
+   Couleurs Host Pro (bordeaux / or / encre / crème), police Figtree.
+   ════════════════════════════════════════ */
+
+.hp-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  border-radius: 999px; padding: 12px 26px;
+  font-family: var(--font-body); font-size: 16px; font-weight: 600; line-height: 1.2;
+  text-decoration: none; white-space: nowrap; cursor: pointer;
+  border: 1.5px solid transparent;
+  transition: background-color .26s var(--hp-ease), color .26s var(--hp-ease),
+              border-color .26s var(--hp-ease), transform .26s var(--hp-ease),
+              box-shadow .26s var(--hp-ease);
+}
+.hp-btn:hover { transform: translateY(-1px); }
+.hp-btn:active { transform: translateY(0) scale(.98); }
+.hp-btn:focus-visible { outline: none; box-shadow: 0 0 0 4px rgba(197,25,80,.18); }
+.hp-btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+
+.hp-btn-primary { background: var(--hp-primary); color: #fff; }
+.hp-btn-primary:hover { background: var(--hp-primary-600); box-shadow: 0 10px 24px -10px rgba(150,18,59,.55); }
+
+.hp-btn-secondary { background: #fff; color: var(--hp-text); border-color: var(--hp-text); }
+.hp-btn-secondary:hover { background: var(--hp-text); color: #fff; }
+
+.hp-btn-soft { background: var(--hp-rose-tint); color: var(--hp-primary-600); }
+.hp-btn-soft:hover { background: #F6DCE4; }
+
+.hp-btn-gold { background: var(--hp-gold); color: var(--hp-primary-800); }
+.hp-btn-gold:hover { background: #F5D88A; }
+
+.hp-btn-ghost { background: transparent; color: var(--hp-text); }
+.hp-btn-ghost:hover { background: rgba(42,14,27,.06); }
+
+.hp-btn-sm { padding: 8px 18px; font-size: 14px; }
+.hp-btn-lg { padding: 15px 32px; font-size: 17px; }
+
+/* Lien fléché discret */
+.hp-link-arrow {
+  display: inline-flex; align-items: center; gap: 6px;
+  color: var(--hp-primary); font-weight: 600; text-decoration: none;
+}
+.hp-link-arrow span { transition: transform .26s var(--hp-ease); }
+.hp-link-arrow:hover span { transform: translateX(4px); }
+
+/* Fonds de section */
+.hp-section-white { background: #fff; }
+.hp-section-warm  { background: var(--hp-warm); }
+.hp-section-rose  { background: var(--hp-rose-tint); }
+.hp-section-ink   { background: var(--hp-text); color: #fff; }
+
+/* Petite étiquette au-dessus des titres */
+.hp-eyebrow {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--hp-primary);
+}
+.hp-eyebrow::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--hp-gold); }
+
+/* Carte claire */
+.hp-tile {
+  background: #fff; border: 1px solid var(--hp-line); border-radius: 20px;
+  transition: transform .3s var(--hp-ease), box-shadow .3s var(--hp-ease), border-color .3s var(--hp-ease);
+}
+.hp-tile:hover { transform: translateY(-4px); box-shadow: 0 18px 40px -20px rgba(92,10,34,.25); border-color: #E6CBD3; }
+
+/* En-tête qui se masque au défilement */
+.hp-header {
+  transition: background-color .26s var(--hp-ease), box-shadow .26s var(--hp-ease), transform .3s var(--hp-ease);
+}
+.hp-header.is-scrolled { background: rgba(255,255,255,.92); box-shadow: 0 1px 0 var(--hp-line); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.hp-header.is-hidden { transform: translateY(-100%); }
+
+@media (prefers-reduced-motion: reduce) {
+  .hp-btn, .hp-tile, .hp-header, .hp-link-arrow span { transition: none; }
+  .hp-reveal, .hp-reveal-scale { opacity: 1; animation: none !important; }
+}
+
+/* Harmonisation globale : les boutons bordeaux écrits en styles inline sur les
+   pages internes prennent la forme pilule et la même transition, sans réécrire
+   chaque page. Limité aux <button>/<a> qui ont un padding (exclut cases à cocher,
+   pastilles et indicateurs). */
+button[style*="#c51950" i][style*="padding"],
+a[style*="#c51950" i][style*="padding"],
+button[style*="rgb(197, 25, 80)"][style*="padding"],
+a[style*="rgb(197, 25, 80)"][style*="padding"] {
+  border-radius: 999px !important;
+  transition: background-color .26s var(--hp-ease), color .26s var(--hp-ease),
+              border-color .26s var(--hp-ease), transform .26s var(--hp-ease),
+              box-shadow .26s var(--hp-ease);
+}
+
+/* Boutons à bordure (secondaires) des pages internes : même forme pilule. */
+main button[style*="solid"][style*="padding"]:not([style*="width: 20px"]):not([style*="width:20px"]),
+main a[style*="solid"][style*="padding"][href] {
+  border-radius: 999px !important;
+}
+
+/* Titres codés en dur en graisse 800 : alignés sur la nouvelle typographie. */
+h1[style*="font-weight: 800"], h1[style*="font-weight:800"],
+h2[style*="font-weight: 800"], h2[style*="font-weight:800"],
+h3[style*="font-weight: 800"], h3[style*="font-weight:800"] {
+  font-weight: 600 !important;
+  letter-spacing: -0.02em;
+}
+
+/* ════════════════════════════════════════
+   COUCHE DE DESIGN DES PAGES INTERNES (.hp-app)
+   Appliquée au contenu du tableau de bord et à l'onboarding.
+   Les pages mélangent Tailwind et styles inline : ces règles
+   alignent tout sur la refonte (Figtree, pilules, cartes claires)
+   sans réécrire chaque page. Les styles inline sont visés sous
+   leurs deux écritures (rendu serveur "a:b" et client "a: b").
+   ════════════════════════════════════════ */
+
+/* Titres plus légers */
+.hp-app h1 { font-weight: 600 !important; letter-spacing: -0.025em; }
+.hp-app h2, .hp-app h3 { font-weight: 600 !important; letter-spacing: -0.015em; }
+.hp-app [style*="font-weight:800"], .hp-app [style*="font-weight: 800"],
+.hp-app .font-extrabold, .hp-app .font-black { font-weight: 700 !important; }
+
+/* Cartes : coins 20px, contour fin, ombre très douce */
+.hp-app .bg-white.rounded-2xl, .hp-app .bg-white.rounded-xl, .hp-app .hp-stat-card,
+.hp-app div[style*="border-radius:18px"], .hp-app div[style*="border-radius: 18px"],
+.hp-app div[style*="border-radius:16px"], .hp-app div[style*="border-radius: 16px"] {
+  border-radius: 20px !important;
+}
+.hp-app .bg-white.rounded-2xl, .hp-app .bg-white.rounded-xl, .hp-app .hp-stat-card,
+.hp-app div[style*="border-radius:18px"][style*="background:#fff" i], .hp-app div[style*="border-radius: 18px"][style*="background: rgb(255, 255, 255)"],
+.hp-app div[style*="border-radius:18px"][style*="background:white"], .hp-app div[style*="border-radius: 18px"][style*="background: white"] {
+  box-shadow: 0 0 0 1px var(--hp-line), 0 1px 2px rgba(42,14,27,.04) !important;
+  transition: box-shadow .26s var(--hp-ease), transform .26s var(--hp-ease);
+}
+
+/* Boutons Tailwind (px-*) et boutons inline compacts : forme pilule */
+.hp-app button[class*="px-"],
+.hp-app a[class*="px-"][class*="inline-flex"][class*="bg-"],
+.hp-app button[style*="padding"]:not([style*="width:100%"]):not([style*="width: 100%"]):not([style*="text-align:left"]):not([style*="text-align: left"]) {
+  border-radius: 999px !important;
+  transition: background-color .26s var(--hp-ease), color .26s var(--hp-ease),
+              border-color .26s var(--hp-ease), transform .26s var(--hp-ease),
+              box-shadow .26s var(--hp-ease);
+}
+.hp-app button[class*="px-"]:not(:disabled):active,
+.hp-app button[style*="padding"]:not(:disabled):active { transform: scale(.98); }
+
+/* Champs de formulaire */
+.hp-app input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+.hp-app select, .hp-app textarea {
+  border-radius: 12px !important;
+  font-family: var(--font-body);
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+.hp-app input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus,
+.hp-app select:focus, .hp-app textarea:focus {
+  outline: none;
+  border-color: var(--hp-primary) !important;
+  box-shadow: 0 0 0 4px rgba(197,25,80,.12) !important;
+}
+
+/* Tableaux : en-têtes discrets */
+.hp-app th { font-weight: 600; color: var(--hp-text-subtle); }
+
+/* ── Logotype texte « Host Pro » : Host encre, Pro or champagne ── */
+.hp-wordmark {
+  display: inline-flex; align-items: baseline; gap: .26em;
+  font-weight: 700; letter-spacing: -0.025em; line-height: 1; color: #2A0E1B;
+  white-space: nowrap;
+}
+.hp-wordmark-pro {
+  background: linear-gradient(120deg, #E9C46A 0%, #D4A23C 40%, #B8862B 70%, #D9AE4E 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text; background-clip: text;
+  color: transparent; -webkit-text-fill-color: transparent;
+  transition: background-position .6s ease;
+}
+a:hover .hp-wordmark-pro, .hp-wordmark:hover .hp-wordmark-pro { background-position: 100% 0; }

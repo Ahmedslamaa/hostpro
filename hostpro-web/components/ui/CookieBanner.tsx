@@ -46,26 +46,26 @@ export function CookieBanner() {
       role="dialog"
       aria-label="Gestion des cookies"
     >
-      <div className="max-w-4xl mx-auto bg-white border border-[#DDDDDD] rounded-2xl shadow-2xl overflow-hidden">
+      <div className="max-w-4xl mx-auto bg-white border border-[#F2DDDF] rounded-2xl shadow-2xl overflow-hidden">
         {/* Header */}
-        <div className="flex items-start gap-3 p-5 border-b border-[#F7F7F7]">
-          <div className="w-9 h-9 bg-[#FF5A5F]/10 rounded-xl flex items-center justify-center shrink-0 mt-0.5">
-            <Shield size={18} className="text-[#FF5A5F]" />
+        <div className="flex items-start gap-3 p-5 border-b border-[#F5EAEC]">
+          <div className="w-9 h-9 bg-[#C51950]/10 rounded-xl flex items-center justify-center shrink-0 mt-0.5">
+            <Shield size={18} className="text-[#C51950]" />
           </div>
           <div className="flex-1">
-            <h3 className="font-bold text-[#222222] text-sm">Vos données, votre contrôle</h3>
-            <p className="text-xs text-[#717171] mt-1 leading-relaxed">
+            <h3 className="font-bold text-[#2A0E1B] text-sm">Vos données, votre contrôle</h3>
+            <p className="text-xs text-[#8A6B76] mt-1 leading-relaxed">
               HOST PRO utilise des cookies pour garantir le fonctionnement de la plateforme et améliorer votre expérience.
               Conformément au{" "}
-              <strong className="text-[#222222]">RGPD</strong> et à la directive ePrivacy, vous pouvez personnaliser vos préférences.{" "}
-              <Link href="/privacy" className="text-[#FF5A5F] hover:underline font-medium">
+              <strong className="text-[#2A0E1B]">RGPD</strong> et à la directive ePrivacy, vous pouvez personnaliser vos préférences.{" "}
+              <Link href="/privacy" className="text-[#C51950] hover:underline font-medium">
                 Politique de confidentialité
               </Link>
             </p>
           </div>
           <button
             onClick={acceptNecessary}
-            className="text-[#AAAAAA] hover:text-[#717171] shrink-0 transition-colors"
+            className="text-[#B79AA4] hover:text-[#8A6B76] shrink-0 transition-colors"
             aria-label="Fermer"
           >
             <X size={16} />
@@ -74,7 +74,7 @@ export function CookieBanner() {
 
         {/* Paramètres avancés */}
         {expanded && (
-          <div className="px-5 py-4 space-y-3 border-b border-[#F7F7F7]">
+          <div className="px-5 py-4 space-y-3 border-b border-[#F5EAEC]">
             {[
               {
                 key: "necessary" as const,
@@ -97,11 +97,11 @@ export function CookieBanner() {
             ].map(({ key, label, desc, locked }) => (
               <div key={key} className="flex items-start justify-between gap-4">
                 <div className="flex-1">
-                  <p className="text-sm font-semibold text-[#222222]">{label}</p>
-                  <p className="text-xs text-[#717171] mt-0.5 leading-snug">{desc}</p>
+                  <p className="text-sm font-semibold text-[#2A0E1B]">{label}</p>
+                  <p className="text-xs text-[#8A6B76] mt-0.5 leading-snug">{desc}</p>
                 </div>
                 <div className={`relative w-10 h-5 rounded-full flex items-center shrink-0 mt-0.5 transition-colors ${
-                  consent[key] ? "bg-[#FF5A5F]" : "bg-[#DDDDDD]"
+                  consent[key] ? "bg-[#C51950]" : "bg-[#F2DDDF]"
                 } ${locked ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
                   onClick={() => {
                     if (locked) return;
@@ -121,7 +121,7 @@ export function CookieBanner() {
         <div className="flex items-center justify-between gap-3 px-5 py-4 flex-wrap">
           <button
             onClick={() => setExpanded((v) => !v)}
-            className="flex items-center gap-1.5 text-xs text-[#717171] hover:text-[#222222] transition-colors font-medium"
+            className="flex items-center gap-1.5 text-xs text-[#8A6B76] hover:text-[#2A0E1B] transition-colors font-medium"
           >
             {expanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
             {expanded ? "Réduire" : "Personnaliser"}
@@ -131,21 +131,21 @@ export function CookieBanner() {
             {expanded ? (
               <button
                 onClick={saveCustom}
-                className="text-xs border border-[#DDDDDD] text-[#222222] font-semibold px-4 py-2 rounded-xl hover:bg-[#F7F7F7] transition-all"
+                className="text-xs border border-[#F2DDDF] text-[#2A0E1B] font-semibold px-4 py-2 rounded-xl hover:bg-[#F5EAEC] transition-all"
               >
                 Enregistrer mes choix
               </button>
             ) : (
               <button
                 onClick={acceptNecessary}
-                className="text-xs border border-[#DDDDDD] text-[#222222] font-semibold px-4 py-2 rounded-xl hover:bg-[#F7F7F7] transition-all"
+                className="text-xs border border-[#F2DDDF] text-[#2A0E1B] font-semibold px-4 py-2 rounded-xl hover:bg-[#F5EAEC] transition-all"
               >
                 Nécessaires uniquement
               </button>
             )}
             <button
               onClick={acceptAll}
-              className="text-xs bg-[#FF5A5F] hover:bg-[#E00B41] text-white font-semibold px-4 py-2 rounded-xl transition-all"
+              className="text-xs bg-[#C51950] hover:bg-[#96123B] text-white font-semibold px-4 py-2 rounded-xl transition-all"
             >
               Accepter tout
             </button>

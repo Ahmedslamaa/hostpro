@@ -1,6 +1,6 @@
 "use client";
 import { create } from "zustand";
-import { hasFeature, getLimit, PlanFeatures } from "@/lib/plans";
+import { hasFeature, getLimit, getPlan, PlanFeatures } from "@/lib/plans";
 
 export interface SubscriptionState {
   plan: string;
@@ -14,6 +14,8 @@ export interface SubscriptionState {
 
   // Actions
   setSubscription: (data: Partial<SubscriptionState>) => void;
+  /** Dérive tout l'état depuis un plan connu (`lib/plans.ts` = source de vérité). */
+  setFromPlan: (plan: string, status?: string) => void;
   reset: () => void;
 
   // Helpers réactifs
@@ -23,36 +25,38 @@ export interface SubscriptionState {
   isActive: () => boolean;
 }
 
-const DEFAULT: Omit<SubscriptionState, "setSubscription" | "reset" | "can" | "limit" | "isTrialing" | "isActive"> = {
-  plan: "enterprise",
-  status: "active",
+// Défaut restrictif par principe de moindre privilège : tant que le vrai plan
+// n'a pas été chargé (ou en cas d'échec), l'UI ne doit jamais montrer PLUS
+// d'accès que le plan le plus bas. Un défaut "enterprise débloqué" était ici
+// avant correction — chaque utilisateur voyait une interface Enterprise
+// complète par défaut, indépendamment de son vrai plan.
+const DEFAULT: Omit<SubscriptionState, "setSubscription" | "setFromPlan" | "reset" | "can" | "limit" | "isTrialing" | "isActive"> = {
+  plan: "trial",
+  status: null,
   trial_end: null,
-  current_period_end: "2027-12-31",
-  features: {
-    properties_limit:    -1,
-    team_members_limit:  -1,
-    ical_feeds_limit:    -1,
-    reservations_export: true,
-    channel_manager:     true,
-    ai_pricing:          true,
-    ai_assistant:        true,
-    advanced_analytics:  true,
-    accounting:          true,
-    automation:          true,
-    api_access:          true,
-    white_label:         true,
-    priority_support:    true,
-    multi_currency:      true,
-  },
-  properties_limit: -1,
-  team_members_limit: -1,
-  ical_feeds_limit: -1,
+  current_period_end: null,
+  features: getPlan("trial").features,
+  properties_limit: getPlan("trial").features.properties_limit,
+  team_members_limit: getPlan("trial").features.team_members_limit,
+  ical_feeds_limit: getPlan("trial").features.ical_feeds_limit,
 };
 
 export const useSubscriptionStore = create<SubscriptionState>((set, get) => ({
   ...DEFAULT,
 
   setSubscription: (data) => set((s) => ({ ...s, ...data })),
+
+  setFromPlan: (plan, status = "trialing") => {
+    const def = getPlan(plan);
+    set({
+      plan,
+      status,
+      features: def.features,
+      properties_limit: def.features.properties_limit,
+      team_members_limit: def.features.team_members_limit,
+      ical_feeds_limit: def.features.ical_feeds_limit,
+    });
+  },
 
   reset: () => set(DEFAULT),
 

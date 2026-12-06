@@ -30,6 +30,7 @@ const CSRF_EXEMPT_PATHS = [
   "/api/v1/auth/refresh",      // Token-based, not session
   "/api/v1/auth/forgot-password",
   "/api/v1/auth/reset-password",
+  "/api/v1/auth/verify-email", // Vérification via token depuis un lien email
   "/api/webhooks/stripe",      // Stripe signs its own webhooks
   "/api/health",
 ];

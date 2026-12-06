@@ -9,28 +9,28 @@ const CONFIG: Record<ToastType, { icon: any; bg: string; border: string; icon_co
     bg: "bg-white",
     border: "border-green-200",
     icon_color: "text-green-500",
-    title_color: "text-[#222222]",
+    title_color: "text-[#2A0E1B]",
   },
   error: {
     icon: XCircle,
     bg: "bg-white",
     border: "border-red-200",
     icon_color: "text-red-500",
-    title_color: "text-[#222222]",
+    title_color: "text-[#2A0E1B]",
   },
   info: {
     icon: Info,
     bg: "bg-white",
     border: "border-blue-200",
     icon_color: "text-blue-500",
-    title_color: "text-[#222222]",
+    title_color: "text-[#2A0E1B]",
   },
   warning: {
     icon: AlertTriangle,
     bg: "bg-white",
     border: "border-amber-200",
     icon_color: "text-amber-500",
-    title_color: "text-[#222222]",
+    title_color: "text-[#2A0E1B]",
   },
 };
 
@@ -47,12 +47,12 @@ function ToastItem({ toast }: { toast: Toast }) {
       <div className="flex-1 min-w-0">
         <p className={`text-sm font-semibold ${cfg.title_color} leading-tight`}>{toast.title}</p>
         {toast.message && (
-          <p className="text-xs text-[#717171] mt-0.5 leading-snug">{toast.message}</p>
+          <p className="text-xs text-[#8A6B76] mt-0.5 leading-snug">{toast.message}</p>
         )}
       </div>
       <button
         onClick={() => remove(toast.id)}
-        className="text-[#AAAAAA] hover:text-[#717171] transition-colors shrink-0 mt-0.5"
+        className="text-[#B79AA4] hover:text-[#8A6B76] transition-colors shrink-0 mt-0.5"
       >
         <X size={14} />
       </button>

@@ -1,176 +1,150 @@
 /**
- * Design System for HOST PRO
- * Centralized tokens for colors, typography, spacing, shadows, and animations
- * Inspired by Airbnb and Apple design principles
+ * Design System — HOST PRO
+ * Tokens exacts extraits du design de référence (bordeaux profond + or).
+ * Source de vérité visuelle : "Host Pro Frontend" (écrans Accueil/Dashboard/Connexion/Inscription).
+ *
+ * `colors` expose deux formes :
+ *  - une forme sémantique nommée (burgundy/gold/surface/ink/border/status) pour les
+ *    pages réhabillées qui importent directement ces tokens ;
+ *  - une forme legacy (primary/secondary/neutral/status) consommée par
+ *    tailwind.config.js et les composants UI historiques (Button, Card, Badge, Input) —
+ *    les MÊMES classes Tailwind (bg-primary-500, text-neutral-800…) restent valides,
+ *    seules les valeurs hex changent vers la nouvelle palette.
  */
 
-/**
- * Color Palette
- * Semantic color naming for consistency and scalability
- */
 export const colors = {
-  // Primary actions and accents
+  // ── Forme sémantique (nouvelles pages) ──────────────────────────────────
+  burgundy: {
+    darkest: '#3A0713',   // footer, topbar dashboard preview
+    darker: '#4E0A1E',    // sidebar app
+    dark: '#5C0A22',      // fond de base radial / CTA
+    mid: '#96123B',       // point médian dégradé radial
+    bright: '#C51950',    // rose vif — liens, boutons pleins, accents
+    lighter: '#E8265E',   // rose clair — barres de graphique
+  },
+  gold: {
+    light: '#FAEDB6',
+    main: '#F0CA6C',
+    dark: '#BE8A2F',
+    gradient: 'linear-gradient(180deg,#FAEDB6 0%,#F0CA6C 45%,#BE8A2F 100%)',
+  },
+  surface: {
+    app: '#F5EAEC',
+    card: '#FDF6F0',
+    tint: '#FBEEF2',
+    white: '#FFFFFF',
+  },
+  ink: {
+    primary: '#2A0E1B',
+    secondary: '#43222F',
+    muted: '#8A6B76',
+    faint: '#B79AA4',
+  },
+  border: {
+    light: '#F2DDDF',
+    medium: '#E7D3D7',
+    subtle: '#EEDDE0',
+  },
+  overlay: 'rgba(58,7,19,0.45)',
+
+  // ── Forme legacy (tailwind.config.js + composants UI) ───────────────────
   primary: {
-    main: '#FF5A5F',        // Coral/Red - CTAs, active states
-    hover: '#E00B41',       // Darker red - hover state
-    light: '#FFF0F0',       // Light background
-    dark: '#8B2F35',        // Dark text for contrast
+    main: '#C51950',
+    hover: '#96123B',
+    light: '#FBEEF2',
+    dark: '#5C0A22',
   },
-  // Secondary actions
   secondary: {
-    main: '#1A73E8',        // Blue - secondary actions
-    light: '#E8F1FF',       // Light bg
-    dark: '#0D47A1',        // Dark text
+    main: '#F0CA6C',
+    light: '#FAEDB6',
+    dark: '#BE8A2F',
   },
-  // Neutral colors
   neutral: {
-    white: '#FFFFFF',       // Pure white
-    light: '#F7F7F7',       // Very light gray (backgrounds)
-    lighter: '#F5F5F5',     // Lighter gray
-    medium: '#E8E8E8',      // Medium gray (borders)
-    dark: '#717171',        // Dark gray (secondary text)
-    darker: '#222222',      // Very dark gray/black (primary text)
+    white: '#FFFFFF',
+    light: '#F5EAEC',
+    lighter: '#FDF6F0',
+    medium: '#F2DDDF',
+    dark: '#8A6B76',
+    darker: '#2A0E1B',
   },
-  // Status colors
   status: {
-    success: '#34A853',     // Green
-    warning: '#FBBC04',     // Amber/Yellow
-    danger: '#EA4335',      // Red
-    info: '#4285F4',        // Blue
+    success: '#1F8A5B',
+    warning: '#E8A013',
+    danger: '#E8265E',
+    info: '#2F6FEB',
   },
-  // Additional
-  overlay: 'rgba(0, 0, 0, 0.5)',  // Modal overlay
-};
+} as const;
+
+/** Dégradé radial de fond (hero, CTA, panneaux auth) */
+export const gradients = {
+  radialHero: 'radial-gradient(1400px 900px at 50% 20%, #C51950 0%, #96123B 58%, #5C0A22 100%)',
+  radialAuth: 'radial-gradient(900px 900px at 30% 30%, #C51950 0%, #96123B 58%, #5C0A22 100%)',
+  radialCta: 'radial-gradient(1200px 600px at 50% 0%, #C51950 0%, #96123B 55%, #5C0A22 100%)',
+  gold: colors.gold.gradient,
+  avatarGold: 'linear-gradient(135deg,#F0CA6C,#BE8A2F)',
+  cardIcon: 'linear-gradient(135deg,#C51950,#96123B)',
+  barPink: 'linear-gradient(180deg,#E8265E,#96123B)',
+  barGold: 'linear-gradient(180deg,#F0CA6C,#BE8A2F)',
+} as const;
 
 /**
- * Typography Scale
- * Predefined font sizes, weights, and line heights
- * Follow Apple-like clarity and hierarchy
+ * Typographie — Figtree, unique famille de la plateforme (refonte 2026).
+ * Titres en 600 avec interlettrage serré ; boutons en pilule (radius 999px).
  */
 export const typography = {
-  display: {
-    size: '3.5rem',
-    weight: 800,
-    lineHeight: 1.1,
-    letterSpacing: '-0.02em',
-  },
-  h1: {
-    size: '2.5rem',
-    weight: 700,
-    lineHeight: 1.2,
-    letterSpacing: '-0.01em',
-  },
-  h2: {
-    size: '2rem',
-    weight: 600,
-    lineHeight: 1.3,
-  },
-  h3: {
-    size: '1.5rem',
-    weight: 600,
-    lineHeight: 1.3,
-  },
-  h4: {
-    size: '1.25rem',
-    weight: 600,
-    lineHeight: 1.4,
-  },
-  body: {
-    size: '1rem',
-    weight: 400,
-    lineHeight: 1.5,
-  },
-  bodySmall: {
-    size: '0.875rem',
-    weight: 400,
-    lineHeight: 1.5,
-  },
-  bodySmallBold: {
-    size: '0.875rem',
-    weight: 600,
-    lineHeight: 1.5,
-  },
-  label: {
-    size: '0.875rem',
-    weight: 500,
-    lineHeight: 1.4,
-  },
-  labelSmall: {
-    size: '0.75rem',
-    weight: 600,
-    lineHeight: 1.3,
-    textTransform: 'uppercase',
-    letterSpacing: '0.05em',
-  },
+  fontFamily: "var(--font-body)",
+  display: { size: '72px', weight: 600, lineHeight: 1.05 },
+  h1: { size: '48px', weight: 600, lineHeight: 1.12 },
+  h2: { size: '36px', weight: 600, lineHeight: 1.18 },
+  h3: { size: '22px', weight: 600, lineHeight: 1.3 },
+  h4: { size: '18px', weight: 700, lineHeight: 1.35 },
+  body: { size: '16px', weight: 400, lineHeight: 1.5 },
+  bodySmall: { size: '14px', weight: 400, lineHeight: 1.5 },
+  label: { size: '15px', weight: 600, lineHeight: 1.4, letterSpacing: '1.5px', textTransform: 'uppercase' },
+  labelSmall: { size: '13px', weight: 600, lineHeight: 1.3, letterSpacing: '0.5px', textTransform: 'uppercase' },
 };
 
-/**
- * Spacing Scale
- * 8px base unit (consistent with Tailwind)
- * Used for padding, margin, gaps
- */
-export const spacing = {
-  xs: '0.5rem',    // 8px
-  sm: '1rem',      // 16px
-  md: '1.5rem',    // 24px
-  lg: '2rem',      // 32px
-  xl: '3rem',      // 48px
-  xxl: '4rem',     // 64px
-};
-
-/**
- * Shadow/Elevation System
- * Following Material Design principles
- */
-export const shadows = {
-  sm: '0 1px 2px rgba(0, 0, 0, 0.05)',
-  md: '0 4px 6px rgba(0, 0, 0, 0.07)',
-  lg: '0 10px 15px rgba(0, 0, 0, 0.1)',
-  xl: '0 20px 25px rgba(0, 0, 0, 0.12)',
-  xxl: '0 25px 50px rgba(0, 0, 0, 0.15)',
-};
-
-/**
- * Animation/Transition Timing
- * Cubic-bezier easing for natural motion
- */
-export const animation = {
-  fast: '150ms cubic-bezier(0.4, 0, 0.2, 1)',
-  normal: '250ms cubic-bezier(0.4, 0, 0.2, 1)',
-  slow: '350ms cubic-bezier(0.4, 0, 0.2, 1)',
-  slower: '500ms cubic-bezier(0.4, 0, 0.2, 1)',
-  slowest: '700ms cubic-bezier(0.4, 0, 0.2, 1)',
-};
-
-/**
- * Border Radius
- * Consistent radius for cards, buttons, etc.
- */
 export const radius = {
-  sm: '0.375rem',   // 6px
-  md: '0.5rem',     // 8px
-  lg: '0.75rem',    // 12px
-  xl: '1rem',       // 16px
-  full: '9999px',   // Pill shape
+  sm: '8px',
+  md: '12px',
+  lg: '14px',
+  xl: '18px',
+  xxl: '24px',
+  full: '999px',
 };
 
-/**
- * Breakpoints
- * Tailwind-compatible breakpoints
- */
+export const shadows = {
+  sm: '0 1px 2px rgba(92,10,34,.05)',
+  md: '0 4px 18px rgba(92,10,34,.06)',
+  lg: '0 6px 24px rgba(92,10,34,.08)',
+  xl: '0 26px 70px rgba(92,10,34,.20)',
+  xxl: '0 40px 120px rgba(92,10,34,.30)',
+  card: '0 6px 24px rgba(92,10,34,.06)',
+  cardSmall: '0 4px 18px rgba(92,10,34,.06)',
+  elevated: '0 26px 70px rgba(92,10,34,.35)',
+  cta: '0 14px 40px rgba(0,0,0,.3)',
+  ctaGold: '0 12px 34px rgba(240,202,108,.4)',
+  panel: '0 40px 120px rgba(0,0,0,.5)',
+};
+
+export const spacing = {
+  xs: '0.5rem',
+  sm: '1rem',
+  md: '1.5rem',
+  lg: '2rem',
+  xl: '3rem',
+  xxl: '4rem',
+};
+
 export const breakpoints = {
-  xs: '0px',        // Mobile
-  sm: '640px',      // Small devices
-  md: '768px',      // Tablet
-  lg: '1024px',     // Large screens
-  xl: '1280px',     // Extra large
-  '2xl': '1536px',  // Ultra-wide
+  xs: '0px',
+  sm: '640px',
+  md: '768px',
+  lg: '1024px',
+  xl: '1280px',
+  '2xl': '1536px',
 };
 
-/**
- * Z-Index Scale
- * Consistent layering
- */
 export const zIndex = {
   hide: -1,
   base: 0,
@@ -183,59 +157,15 @@ export const zIndex = {
   tooltip: 1070,
 };
 
-/**
- * Button Sizes
- * Used by Button component
- */
-export const buttonSizes = {
-  sm: {
-    padding: '0.5rem 1rem',
-    fontSize: '0.875rem',
-    height: '2rem',
-  },
-  md: {
-    padding: '0.75rem 1.5rem',
-    fontSize: '1rem',
-    height: '2.5rem',
-  },
-  lg: {
-    padding: '1rem 2rem',
-    fontSize: '1rem',
-    height: '3rem',
-  },
-};
-
-/**
- * Grid System
- * Container and column configuration
- */
 export const grid = {
-  container: '1400px',
+  container: '1312px',
   gutter: '2rem',
   columns: 12,
 };
 
-/**
- * Blur Values
- * For backdrop filters
- */
 export const blur = {
   sm: '4px',
-  md: '8px',
+  md: '10px',
   lg: '12px',
   xl: '20px',
-};
-
-/**
- * Helper function to get responsive breakpoint
- */
-export const getBreakpoint = (breakpoint: keyof typeof breakpoints): string => {
-  return breakpoints[breakpoint];
-};
-
-/**
- * Helper function to create rgba color
- */
-export const rgba = (color: string, alpha: number): string => {
-  return color.replace(')', `, ${alpha})`);
 };

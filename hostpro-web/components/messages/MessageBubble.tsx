@@ -5,18 +5,18 @@ import { formatDistanceToNow, format } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { Copy, Check } from 'lucide-react';
 
-const INK   = "#1A0E12";
-const SOFT  = "#6B5A60";
-const ROSE  = "#E02060";
-const PAPER = "#F4F2F0";
-const MONO  = "'JetBrains Mono', ui-monospace, monospace";
-const SANS  = "'Plus Jakarta Sans', system-ui, sans-serif";
+const INK   = "#2A0E1B";
+const SOFT  = "#8A6B76";
+const ROSE  = "#C51950";
+const PAPER = "#F5EAEC";
+const MONO  = "var(--font-body)";
+const SANS  = "var(--font-body)";
 
 const PLATFORM_COLORS: Record<string, string> = {
-  airbnb:  '#FF5A5F',
+  airbnb:  '#C51950',
   booking: '#003580',
   abritel: '#FF6B35',
-  direct:  '#6B5A60',
+  direct:  '#8A6B76',
 };
 
 interface MessageBubbleProps {

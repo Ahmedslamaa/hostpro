@@ -30,6 +30,8 @@ model Tenant {
   reservations Reservation[]
   tasks        Task[]
   messages     MessageThread[]
+  workflows    Workflow[]
+  expenses     Expense[]
 
   @@map("tenants")
 }
@@ -38,6 +40,7 @@ model User {
   id            String   @id @default(cuid())
   email         String   @unique
   password_hash String
+  google_id     String?  @unique
   full_name     String?
   avatar_url    String?
   is_superadmin Boolean  @default(false)
@@ -117,12 +120,18 @@ model Property {
   check_out_time   String @default("11:00")
   amenities        String @default("[]")
   cover_photo_url  String?
+  /// JSON { [platform]: number } — tarifs de référence saisis manuellement par
+  /// plateforme. Aucune intégration ne pousse ces valeurs vers Airbnb/Booking/
+  /// Abritel : HostPro n'a pas d'accès API à ces plateformes pour écrire des prix.
+  platform_rates   String @default("{}")
 
   reservations Reservation[]
   tasks        Task[]
   compliance   ComplianceRecord?
   ical_feeds   IcalFeed[]
   photos       PropertyPhoto[]
+  pricing_rule PricingRule?
+  expenses     Expense[]
 
   created_at DateTime @default(now())
   updated_at DateTime @updatedAt
@@ -130,6 +139,23 @@ model Property {
   @@index([tenant_id])
   @@index([status])
   @@map("properties")
+}
+
+/// Règles de tarification dynamique par propriété — moteur à règles explicites
+/// (jour de semaine + saisons configurées manuellement), PAS un modèle prédictif.
+model PricingRule {
+  id                  String   @id @default(cuid())
+  property_id         String   @unique
+  property            Property @relation(fields: [property_id], references: [id], onDelete: Cascade)
+  min_price           Float?
+  max_price           Float?
+  /// JSON array de 7 multiplicateurs [Lundi..Dimanche], ex: [1,1,1,1,1.15,1.3,1.2]
+  weekday_multipliers String   @default("[1,1,1,1,1.15,1.3,1.2]")
+  /// JSON array de { start:"MM-DD", end:"MM-DD", multiplier, label } — saisons manuelles
+  seasons             String   @default("[]")
+  updated_at          DateTime @updatedAt
+
+  @@map("pricing_rules")
 }
 
 model PropertyPhoto {
@@ -169,13 +195,17 @@ model Reservation {
   external_id     String?
   notes_internal  String?
   reference       String?
+  /// expected = réservation enregistrée, invoiced = facturée, collected = encaissée (déclaré manuellement, pas de suivi bancaire automatique)
+  payment_status  String    @default("expected")
 
   created_at DateTime @default(now())
   updated_at DateTime @updatedAt
 
   @@index([tenant_id])
+  @@index([tenant_id, check_in])
   @@index([property_id])
   @@index([status])
+  @@unique([property_id, external_id])
   @@map("reservations")
 }
 
@@ -341,6 +371,16 @@ model PasswordResetToken {
   @@map("password_reset_tokens")
 }
 
+// Déduplication des webhooks Stripe — Stripe peut renvoyer le même événement
+// plusieurs fois (retries réseau, délai de réponse) ; on traite chaque id une seule fois.
+model StripeEvent {
+  id           String   @id // Stripe event id (evt_...)
+  type         String
+  processed_at DateTime @default(now())
+
+  @@map("stripe_events")
+}
+
 model AuditLog {
   id          String   @id @default(cuid())
   tenant_id   String?
@@ -383,6 +423,67 @@ model EmailVerification {
 
   @@index([token_hash])
   @@map("email_verifications")
+}
+
+/// Automatisation SI/ALORS réelle — un trigger déclenche une action concrète
+/// (ex: création de tâche), exécutée au moment où l'événement survient côté API.
+model Workflow {
+  id          String   @id @default(cuid())
+  tenant_id   String
+  tenant      Tenant   @relation(fields: [tenant_id], references: [id])
+  name        String
+  /// Seul trigger réellement câblé pour l'instant : "reservation_checkout"
+  trigger     String
+  /// Seule action réellement câblée pour l'instant : "create_cleaning_task"
+  action      String
+  enabled     Boolean  @default(true)
+  property_id String?  // null = toutes les propriétés du tenant
+  runs        WorkflowRun[]
+
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+
+  @@index([tenant_id])
+  @@map("workflows")
+}
+
+/// Journal d'exécution — une ligne par déclenchement réel, succès ou échec.
+/// La contrainte unique (workflow_id, reservation_id) protège contre les doublons
+/// si le même événement est re-livré (ex: retry côté appelant).
+model WorkflowRun {
+  id             String   @id @default(cuid())
+  workflow_id    String
+  workflow       Workflow @relation(fields: [workflow_id], references: [id], onDelete: Cascade)
+  reservation_id String?
+  status         String   // "success" | "error" | "skipped_duplicate"
+  detail         String?
+  created_at     DateTime @default(now())
+
+  @@unique([workflow_id, reservation_id])
+  @@index([workflow_id])
+  @@map("workflow_runs")
+}
+
+/// Dépense de gestion saisie manuellement — aucune source de dépenses automatique
+/// n'existe à ce jour (pas d'intégration comptable/bancaire).
+model Expense {
+  id           String    @id @default(cuid())
+  tenant_id    String
+  tenant       Tenant    @relation(fields: [tenant_id], references: [id])
+  property_id  String?
+  property     Property? @relation(fields: [property_id], references: [id])
+  label        String
+  category     String    @default("other")
+  amount       Float
+  expense_date String    // ISO date (YYYY-MM-DD)
+  notes        String?
+
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  @@index([tenant_id])
+  @@index([property_id])
+  @@map("expenses")
 }
 
 model PushSubscription {

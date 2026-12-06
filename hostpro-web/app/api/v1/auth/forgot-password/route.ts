@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import { hashToken } from "@/lib/auth-server";
 import { sendPasswordResetEmail } from "@/lib/email";
 import { resetRateLimit } from "@/lib/ip-rate-limit";
+import { verifyCaptcha } from "@/lib/captcha";
 
 export async function POST(req: NextRequest) {
   const ip =
@@ -27,6 +28,12 @@ export async function POST(req: NextRequest) {
     const email = typeof body?.email === "string" ? body.email.toLowerCase().trim() : null;
     if (!email || typeof email !== "string") {
       return NextResponse.json({ error: "Email requis" }, { status: 400 });
+    }
+
+    // CAPTCHA (no-op si Turnstile non configuré)
+    const captcha = await verifyCaptcha(body?.captcha_token, ip);
+    if (!captcha.ok) {
+      return NextResponse.json({ error: captcha.error ?? "Vérification anti-robot échouée" }, { status: 400 });
     }
 
     // Always return 200 to avoid email enumeration

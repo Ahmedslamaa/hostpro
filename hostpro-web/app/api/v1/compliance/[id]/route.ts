@@ -2,14 +2,16 @@ export const dynamic = "force-dynamic";
 
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { getAuthFromRequest } from "@/lib/auth-server";
+import { getAuthFromRequest, getTenantId } from "@/lib/auth-server";
 
 export async function GET(req: NextRequest, { params }: { params: { id: string } }) {
   const auth = getAuthFromRequest(req);
   if (!auth) return NextResponse.json({ error: "Non authentifié" }, { status: 401 });
+  const tenantId = getTenantId(req, auth);
 
-  const record = await db.complianceRecord.findUnique({
-    where: { property_id: params.id },
+  // Anti-IDOR : le bien doit appartenir au tenant du JWT avant d'exposer sa conformité.
+  const record = await db.complianceRecord.findFirst({
+    where: { property_id: params.id, property: { tenant_id: tenantId } },
     include: { property: { select: { id: true, name: true } } },
   });
   if (!record) return NextResponse.json({ error: "Introuvable" }, { status: 404 });
@@ -20,6 +22,11 @@ export async function GET(req: NextRequest, { params }: { params: { id: string }
 export async function PATCH(req: NextRequest, { params }: { params: { id: string } }) {
   const auth = getAuthFromRequest(req);
   if (!auth) return NextResponse.json({ error: "Non authentifié" }, { status: 401 });
+  const tenantId = getTenantId(req, auth);
+
+  // Anti-IDOR : vérifier l'appartenance AVANT toute modification.
+  const existing = await db.complianceRecord.findFirst({ where: { property_id: params.id, property: { tenant_id: tenantId } } });
+  if (!existing) return NextResponse.json({ error: "Introuvable" }, { status: 404 });
 
   const data = await req.json();
 

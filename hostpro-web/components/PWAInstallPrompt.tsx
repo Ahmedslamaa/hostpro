@@ -4,13 +4,13 @@ import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { X, Download, Share } from 'lucide-react';
 
-const INK   = "#1A0E12";
-const SOFT  = "#6B5A60";
-const ROSE  = "#E02060";
-const GOLD  = "#C0A060";
-const PAPER = "#F4F2F0";
-const SANS  = "'Plus Jakarta Sans', system-ui, sans-serif";
-const MONO  = "'JetBrains Mono', ui-monospace, monospace";
+const INK   = "#2A0E1B";
+const SOFT  = "#8A6B76";
+const ROSE  = "#C51950";
+const GOLD  = "#BE8A2F";
+const PAPER = "#F5EAEC";
+const SANS  = "var(--font-body)";
+const MONO  = "var(--font-body)";
 
 type Platform = 'desktop' | 'ios' | 'android' | null;
 
@@ -203,12 +203,12 @@ export function PWAInstallPrompt() {
       </button>
 
       {/* Inline animation keyframes */}
-      <style>{`
+      <style dangerouslySetInnerHTML={{ __html: `
         @keyframes slideUp {
           from { opacity: 0; transform: translateX(-50%) translateY(20px); }
           to   { opacity: 1; transform: translateX(-50%) translateY(0); }
         }
-      `}</style>
+      ` }} />
     </div>
   );
 }

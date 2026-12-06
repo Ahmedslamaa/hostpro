@@ -1,24 +1,59 @@
 <svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
-  <!-- Background: deep violet -->
-  <rect width="512" height="512" rx="96" fill="#1E0835"/>
-
-  <!-- Inner subtle gradient overlay -->
-  <rect width="512" height="512" rx="96" fill="url(#grad)" opacity="0.4"/>
   <defs>
-    <linearGradient id="grad" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#6B21A8" stop-opacity="0.6"/>
-      <stop offset="100%" stop-color="#1E0835" stop-opacity="0"/>
+    <!-- Rose gradient background -->
+    <linearGradient id="rose" x1="0" y1="0" x2="0.85" y2="1">
+      <stop offset="0%" stop-color="#E83A72"/>
+      <stop offset="100%" stop-color="#BC0046"/>
     </linearGradient>
+    <!-- Metallic gold frame (diagonal light -> dark) -->
+    <linearGradient id="goldFrame" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%"   stop-color="#F8E58C"/>
+      <stop offset="38%"  stop-color="#E6C25E"/>
+      <stop offset="62%"  stop-color="#C79A34"/>
+      <stop offset="100%" stop-color="#A67816"/>
+    </linearGradient>
+    <!-- Gold for the PRO text -->
+    <linearGradient id="goldText" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%"   stop-color="#F6DE84"/>
+      <stop offset="55%"  stop-color="#E0B84A"/>
+      <stop offset="100%" stop-color="#C0912A"/>
+    </linearGradient>
+    <!-- Top gloss on the rose face -->
+    <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%"   stop-color="#FFFFFF" stop-opacity="0.28"/>
+      <stop offset="34%"  stop-color="#FFFFFF" stop-opacity="0.06"/>
+      <stop offset="60%"  stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#3A0016" stop-opacity="0.18"/>
+    </linearGradient>
+    <!-- Soft drop shadow for text (librsvg-safe filter chain) -->
+    <filter id="tshadow" x="-20%" y="-20%" width="140%" height="150%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="4"/>
+      <feOffset dx="0" dy="5" result="off"/>
+      <feFlood flood-color="#4E001C" flood-opacity="0.45"/>
+      <feComposite in2="off" operator="in"/>
+      <feMerge>
+        <feMergeNode/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
   </defs>
 
-  <!-- H letter — white, bold, centered -->
-  <!-- Left vertical bar -->
-  <rect x="118" y="118" width="80" height="276" rx="12" fill="white"/>
-  <!-- Right vertical bar -->
-  <rect x="314" y="118" width="80" height="276" rx="12" fill="white"/>
-  <!-- Crossbar -->
-  <rect x="118" y="216" width="276" height="80" rx="12" fill="white"/>
+  <!-- Gold metallic frame (full rounded square) -->
+  <rect width="512" height="512" rx="122" fill="url(#goldFrame)"/>
+  <!-- Thin dark seam for bevel depth between gold and rose -->
+  <rect x="24" y="24" width="464" height="464" rx="100" fill="#7A0030"/>
+  <!-- Rose face -->
+  <rect x="28" y="28" width="456" height="456" rx="96" fill="url(#rose)"/>
+  <!-- Gloss highlight over the rose -->
+  <rect x="28" y="28" width="456" height="456" rx="96" fill="url(#gloss)"/>
 
-  <!-- Coral accent pill — bottom left corner, small -->
-  <rect x="118" y="358" width="100" height="36" rx="10" fill="#E02060"/>
+  <!-- "Host" — white with soft shadow -->
+  <text x="256" y="266" text-anchor="middle" filter="url(#tshadow)"
+        font-family="Arial, 'Segoe UI', sans-serif" font-weight="800"
+        font-size="176" fill="#FFFFFF" letter-spacing="-7">Host</text>
+
+  <!-- "PRO" — gold gradient with soft shadow -->
+  <text x="256" y="392" text-anchor="middle" filter="url(#tshadow)"
+        font-family="Arial, 'Segoe UI', sans-serif" font-weight="800"
+        font-size="108" fill="url(#goldText)" letter-spacing="3">PRO</text>
 </svg>

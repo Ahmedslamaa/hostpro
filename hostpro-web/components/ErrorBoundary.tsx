@@ -29,16 +29,16 @@ export class ErrorBoundary extends Component<Props, State> {
     if (this.state.hasError) {
       if (this.props.fallback) return this.props.fallback;
       return (
-        <div className="min-h-screen bg-[#F7F7F7] flex flex-col items-center justify-center px-4">
+        <div className="min-h-screen bg-[#F5EAEC] flex flex-col items-center justify-center px-4">
           <LogoMark variant="light" size="md" className="justify-center mb-8" />
-          <div className="text-8xl font-black text-[#DDDDDD] mb-4 tracking-tighter">500</div>
-          <h1 className="text-2xl font-bold text-[#222222] mb-2">Une erreur est survenue</h1>
-          <p className="text-[#717171] mb-8 text-center max-w-sm">
+          <div className="text-8xl font-black text-[#F2DDDF] mb-4 tracking-tighter">500</div>
+          <h1 className="text-2xl font-bold text-[#2A0E1B] mb-2">Une erreur est survenue</h1>
+          <p className="text-[#8A6B76] mb-8 text-center max-w-sm">
             Un problème inattendu s'est produit. Notre équipe a été notifiée.
           </p>
           <button
             onClick={() => { this.setState({ hasError: false }); window.location.href = "/dashboard"; }}
-            className="bg-[#FF5A5F] hover:bg-[#E00B41] text-white font-semibold px-6 py-3 rounded-xl transition-all"
+            className="bg-[#C51950] hover:bg-[#96123B] text-white font-semibold px-6 py-3 rounded-xl transition-all"
           >
             Retour au tableau de bord
           </button>

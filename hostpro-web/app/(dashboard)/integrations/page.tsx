@@ -13,11 +13,10 @@ interface IcalFeed {
   id: string;
   property_id: string;
   platform: string | null;
-  feed_url: string;
+  url: string;
   direction: string;
-  sync_status: "pending" | "success" | "error";
-  last_synced_at: string | null;
-  error_message: string | null;
+  is_active: boolean;
+  last_sync: string | null;
 }
 
 interface Property {
@@ -215,7 +214,7 @@ function ConnectModal({
           <button
             onClick={handleSave}
             disabled={!valid || saving}
-            className="flex-1 bg-primary-500 hover:bg-[#E00B41] disabled:opacity-40 text-white font-bold py-3 rounded-xl text-sm transition-colors flex items-center justify-center gap-2"
+            className="flex-1 bg-primary-500 hover:bg-[#96123B] disabled:opacity-40 text-white font-bold py-3 rounded-xl text-sm transition-colors flex items-center justify-center gap-2"
           >
             {saving
               ? <><span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" /> Connexion...</>
@@ -243,13 +242,20 @@ function FeedRow({
 }) {
   const [syncing, setSyncing] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [syncError, setSyncError] = useState<string | null>(null);
   const platform = PLATFORMS.find(p => p.id === feed.platform) ?? PLATFORMS[PLATFORMS.length - 1];
   const property = properties.find(p => p.id === feed.property_id);
 
   const handleSync = async () => {
     setSyncing(true);
-    await onSync(feed.id);
-    setSyncing(false);
+    setSyncError(null);
+    try {
+      await onSync(feed.id);
+    } catch (e: any) {
+      setSyncError(e?.response?.data?.error || "Échec de la synchronisation");
+    } finally {
+      setSyncing(false);
+    }
   };
 
   const copyExport = async () => {
@@ -259,14 +265,16 @@ function FeedRow({
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const statusConfig = {
-    success: { label: "Synchronisé", color: "text-green-700 bg-green-100", dot: "bg-green-500" },
-    pending: { label: "En attente", color: "text-amber-700 bg-amber-100", dot: "bg-amber-400 animate-pulse" },
-    error:   { label: "Erreur",     color: "text-red-700 bg-red-100",     dot: "bg-red-500" },
-  }[feed.sync_status] ?? { label: "Inconnu", color: "text-gray-600 bg-gray-100", dot: "bg-gray-400" };
+  // Pas de statut de sync persisté en base — "Synchronisé" si un sync a déjà
+  // réussi au moins une fois (last_sync présent), sinon "Jamais synchronisé".
+  // Une erreur de sync n'est affichée que pour la tentative en cours (syncError),
+  // pas de mémorisation d'erreur côté serveur à ce jour (limite connue).
+  const statusConfig = feed.last_sync
+    ? { label: "Synchronisé", color: "text-green-700 bg-green-100", dot: "bg-green-500" }
+    : { label: "Jamais synchronisé", color: "text-amber-700 bg-amber-100", dot: "bg-amber-400" };
 
-  const lastSync = feed.last_synced_at
-    ? new Date(feed.last_synced_at).toLocaleString("fr-FR", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })
+  const lastSync = feed.last_sync
+    ? new Date(feed.last_sync).toLocaleString("fr-FR", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })
     : "Jamais";
 
   return (
@@ -281,7 +289,7 @@ function FeedRow({
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-0.5">
             <span className="font-semibold text-sm text-neutral-900">{platform.name}</span>
-            <span className="text-[#DDDDDD]">·</span>
+            <span className="text-[#F2DDDF]">·</span>
             <span className="text-sm text-neutral-500 truncate">{property?.name ?? "Propriété inconnue"}</span>
           </div>
           <div className="flex items-center gap-3 text-xs text-neutral-500">
@@ -291,8 +299,8 @@ function FeedRow({
             </span>
             <span className="flex items-center gap-1"><Clock size={10} /> {lastSync}</span>
           </div>
-          {feed.error_message && (
-            <p className="text-xs text-red-500 mt-1 truncate">{feed.error_message}</p>
+          {syncError && (
+            <p className="text-xs text-red-500 mt-1 truncate">{syncError}</p>
           )}
         </div>
 
@@ -361,9 +369,8 @@ export default function IntegrationsPage() {
   const handleSync = async (feedId: string) => {
     try {
       await syncApi.syncFeed(feedId);
-      await loadData();
-    } catch (e: any) {
-      console.error("Sync error", e);
+    } finally {
+      // Recharge toujours — même en échec, pour refléter last_sync inchangé.
       await loadData();
     }
   };
@@ -391,18 +398,18 @@ export default function IntegrationsPage() {
   // Which platforms already have at least one feed
   const connectedIds = new Set(feeds.map(f => f.platform));
 
-  const INK = "#1A0E12";
-  const INK_SOFT = "#6B5A60";
-  const ROSE = "#E02060";
+  const INK = "#2A0E1B";
+  const INK_SOFT = "#8A6B76";
+  const ROSE = "#C51950";
 
   return (
     <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 style={{ fontSize: 22, fontWeight: 800, color: INK, fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>Intégrations & Connecteurs</h1>
+          <h1 style={{ fontSize: 22, fontWeight: 800, color: INK, fontFamily: "var(--font-body)" }}>Intégrations & Connecteurs</h1>
           <p style={{ fontSize: 13, color: INK_SOFT, marginTop: 2 }}>
-            iCal bidirectionnel · Airbnb · Booking · Abritel · Sync toutes les 15 min
+            iCal bidirectionnel · Airbnb · Booking · Abritel · Synchronisation manuelle (bouton "Tout synchroniser")
           </p>
         </div>
         <div className="flex items-center gap-3">
@@ -423,7 +430,7 @@ export default function IntegrationsPage() {
           <div className="flex items-center gap-2" style={{ background: "rgba(27,122,74,0.08)", border: "1px solid rgba(27,122,74,0.2)", borderRadius: 12, padding: "8px 14px" }}>
             <Wifi size={14} style={{ color: "#1B7A4A" }} />
             <span style={{ fontSize: 13, fontWeight: 700, color: "#1B7A4A" }}>
-              {feeds.filter(f => f.sync_status === "success").length} flux actif{feeds.filter(f => f.sync_status === "success").length !== 1 ? "s" : ""}
+              {feeds.filter(f => f.is_active).length} flux actif{feeds.filter(f => f.is_active).length !== 1 ? "s" : ""}
             </span>
           </div>
         </div>
@@ -491,7 +498,7 @@ export default function IntegrationsPage() {
                   className={`w-full flex items-center justify-center gap-1.5 text-xs font-bold py-2.5 rounded-xl transition-colors
                     ${isConnected
                       ? "border border-neutral-200 text-neutral-900 hover:bg-neutral-100"
-                      : "bg-primary-500 hover:bg-[#E00B41] text-white"
+                      : "bg-primary-500 hover:bg-[#96123B] text-white"
                     } disabled:opacity-40 disabled:cursor-not-allowed`}
                 >
                   <Plus size={13} />
@@ -504,11 +511,11 @@ export default function IntegrationsPage() {
           {/* Empty slot — request integration */}
           <div className="border-2 border-dashed border-neutral-200 rounded-2xl p-5 flex flex-col items-center justify-center gap-3 hover:border-primary-500/40 transition-colors cursor-pointer group min-h-[200px]">
             <div className="w-11 h-11 bg-neutral-100 group-hover:bg-primary-500/10 rounded-2xl flex items-center justify-center transition-colors">
-              <Plug size={20} className="text-[#DDDDDD] group-hover:text-primary-500 transition-colors" />
+              <Plug size={20} className="text-[#F2DDDF] group-hover:text-primary-500 transition-colors" />
             </div>
             <div className="text-center">
               <div className="font-semibold text-sm text-neutral-500 group-hover:text-neutral-900">Demander une intégration</div>
-              <div className="text-xs text-[#BBBBBB] mt-0.5">Autre plateforme ?</div>
+              <div className="text-xs text-[#B79AA4] mt-0.5">Autre plateforme ?</div>
             </div>
           </div>
         </div>
@@ -534,8 +541,9 @@ export default function IntegrationsPage() {
           <div className="font-semibold text-sm text-neutral-900 mb-1">Synchronisation bidirectionnelle iCal</div>
           <p className="text-xs text-neutral-500 leading-relaxed">
             HOSTPRO <strong>importe</strong> vos réservations depuis chaque plateforme (via leur URL iCal)
-            et <strong>exporte</strong> un calendrier iCal que vous pouvez coller dans Airbnb, Booking.com
-            et Abritel pour bloquer les dates automatiquement. Sync auto toutes les <strong>15 minutes</strong>.
+            et <strong>exporte</strong> un calendrier iCal (bouton "Export URL") que vous pouvez coller dans Airbnb,
+            Booking.com et Abritel pour bloquer les dates. La synchronisation est déclenchée manuellement
+            (bouton "Sync" ou "Tout synchroniser") — aucune tâche planifiée automatique n'est active pour l'instant.
           </p>
           <div className="flex flex-wrap gap-3 mt-3">
             <span className="flex items-center gap-1.5 text-xs bg-white border border-neutral-200 rounded-full px-3 py-1">

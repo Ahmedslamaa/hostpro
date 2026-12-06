@@ -1,10 +1,17 @@
 export const dynamic = "force-dynamic";
 import { NextRequest, NextResponse } from "next/server";
 import Anthropic from "@anthropic-ai/sdk";
-import { getAuthFromRequest, getTenantId } from "@/lib/auth-server";
 import { db } from "@/lib/db";
+import { requireFeature } from "@/lib/api-guard";
+import { checkRateLimit } from "@/lib/ip-rate-limit";
 
-const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
+const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY ?? "" });
+
+const MAX_MESSAGES = 30;
+const MAX_MESSAGE_LENGTH = 4000;
+// Limite d'usage par tenant — coûte des tokens réels par appel, pas de quota
+// illimité même pour un plan qui a accès à la fonctionnalité.
+const DAILY_LIMIT_PER_TENANT = 50;
 
 const SYSTEM_PROMPT = `Tu es l'Assistant IA de HOST PRO, une plateforme professionnelle de gestion locative saisonnière.
 Tu aides les hôtes avec :
@@ -19,14 +26,40 @@ Réponds en français, de façon concise et professionnelle.
 Si tu as des données contextuelles sur les propriétés ou réservations de l'utilisateur, utilise-les pour personnaliser ta réponse.`;
 
 export async function POST(req: NextRequest) {
-  const auth = getAuthFromRequest(req);
-  if (!auth) return NextResponse.json({ error: "Non authentifié" }, { status: 401 });
-  const tenantId = getTenantId(req, auth);
+  if (!process.env.ANTHROPIC_API_KEY) {
+    return NextResponse.json(
+      { error: "Assistant IA non configuré. Contactez l'administrateur." },
+      { status: 503 }
+    );
+  }
+
+  const guard = await requireFeature(req, "ai_assistant");
+  if (guard instanceof NextResponse) return guard;
+  const { tenantId } = guard;
+
+  const rl = await checkRateLimit(`ai:chat:${tenantId}`, DAILY_LIMIT_PER_TENANT, 24 * 60 * 60_000);
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: `Limite quotidienne de l'Assistant IA atteinte (${DAILY_LIMIT_PER_TENANT} messages/jour). Réessayez plus tard.` },
+      { status: 429, headers: { "Retry-After": String(rl.retryAfterSeconds) } }
+    );
+  }
 
   const { messages, context } = await req.json();
 
-  if (!messages || !Array.isArray(messages)) {
+  if (!messages || !Array.isArray(messages) || messages.length === 0) {
     return NextResponse.json({ error: "Messages requis" }, { status: 400 });
+  }
+  if (messages.length > MAX_MESSAGES) {
+    return NextResponse.json({ error: `Conversation trop longue (max ${MAX_MESSAGES} messages).` }, { status: 400 });
+  }
+  for (const m of messages) {
+    if (typeof m?.content !== "string" || m.content.length === 0) {
+      return NextResponse.json({ error: "Message invalide" }, { status: 400 });
+    }
+    if (m.content.length > MAX_MESSAGE_LENGTH) {
+      return NextResponse.json({ error: `Message trop long (max ${MAX_MESSAGE_LENGTH} caractères).` }, { status: 400 });
+    }
   }
 
   // Récupérer le contexte des propriétés pour enrichir l'IA
@@ -57,16 +90,22 @@ Prochaines réservations : ${reservations.slice(0, 3).map((r) => `${r.property.n
   }
 
   // Appel Claude avec streaming
-  const stream = await anthropic.messages.create({
-    model: "claude-sonnet-4-6",
-    max_tokens: 1024,
-    system: SYSTEM_PROMPT + contextualInfo,
-    messages: messages.map((m: { role: string; content: string }) => ({
-      role: m.role as "user" | "assistant",
-      content: m.content,
-    })),
-    stream: true,
-  });
+  let stream;
+  try {
+    stream = await anthropic.messages.create({
+      model: "claude-sonnet-4-6",
+      max_tokens: 1024,
+      system: SYSTEM_PROMPT + contextualInfo,
+      messages: messages.map((m: { role: string; content: string }) => ({
+        role: m.role as "user" | "assistant",
+        content: m.content,
+      })),
+      stream: true,
+    });
+  } catch (e) {
+    console.error("[ai/chat] Anthropic API error:", e instanceof Error ? e.message : e);
+    return NextResponse.json({ error: "Service IA temporairement indisponible." }, { status: 502 });
+  }
 
   // Stream SSE vers le client
   const encoder = new TextEncoder();

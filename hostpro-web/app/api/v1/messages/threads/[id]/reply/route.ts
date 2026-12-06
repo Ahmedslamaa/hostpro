@@ -5,25 +5,22 @@ export const dynamic = "force-dynamic";
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-import { PrismaClient } from '@prisma/client';
+import { db } from '@/lib/db';
+import { getAuthFromRequest, getTenantId } from '@/lib/auth-server';
 import { MessagingOrchestratorService } from '../../../services/messaging-orchestrator.service';
 import { AirbnbMessagingService } from '../../../services/airbnb.service';
 import { BookingMessagingService } from '../../../services/booking.service';
 import { AbritelMessagingService } from '../../../services/abritel.service';
 
-const db = new PrismaClient();
-
 export async function POST(req: NextRequest, { params }: { params: { id: string } }) {
   try {
-    const tenantId = req.headers.get('x-tenant-id');
-    const userId = req.headers.get('x-user-id');
-
-    if (!tenantId || !userId) {
-      return NextResponse.json(
-        { error: 'Missing required headers (x-tenant-id, x-user-id)' },
-        { status: 400 }
-      );
-    }
+    // SÉCURITÉ : tenant_id ET user_id doivent venir du JWT vérifié — les headers
+    // x-tenant-id/x-user-id permettaient à quiconque d'envoyer un message en se
+    // faisant passer pour n'importe quel hôte sur la conversation d'un autre tenant.
+    const auth = getAuthFromRequest(req);
+    if (!auth) return NextResponse.json({ error: 'Non authentifié' }, { status: 401 });
+    const tenantId = getTenantId(req, auth);
+    const userId = auth.sub;
 
     const { message } = await req.json();
 
@@ -102,8 +99,6 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
       },
       { status: 500 }
     );
-  } finally {
-    await db.$disconnect();
   }
 }
 
@@ -113,14 +108,9 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
  */
 export async function PUT(req: NextRequest, { params }: { params: { id: string } }) {
   try {
-    const tenantId = req.headers.get('x-tenant-id');
-
-    if (!tenantId) {
-      return NextResponse.json(
-        { error: 'Missing x-tenant-id header' },
-        { status: 400 }
-      );
-    }
+    const auth = getAuthFromRequest(req);
+    if (!auth) return NextResponse.json({ error: 'Non authentifié' }, { status: 401 });
+    const tenantId = getTenantId(req, auth);
 
     // Récupérer le thread
     const thread = await db.messageThread.findUnique({
@@ -158,7 +148,5 @@ export async function PUT(req: NextRequest, { params }: { params: { id: string }
       { error: 'Internal server error' },
       { status: 500 }
     );
-  } finally {
-    await db.$disconnect();
   }
 }

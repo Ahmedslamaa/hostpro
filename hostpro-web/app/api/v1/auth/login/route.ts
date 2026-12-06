@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { verifyPassword, createTokenPair } from "@/lib/auth-server";
 import { loginRateLimit } from "@/lib/ip-rate-limit";
+import { verifyCaptcha } from "@/lib/captcha";
 import { logSecurityEvent } from "@/lib/security-logger";
 
 function getIp(req: NextRequest): string {
@@ -46,6 +47,12 @@ export async function POST(req: NextRequest) {
 
     if (!email || !password) {
       return NextResponse.json({ error: "Email et mot de passe requis" }, { status: 400 });
+    }
+
+    // ── CAPTCHA (no-op si Turnstile non configuré) ────────────────────────────
+    const captcha = await verifyCaptcha(body?.captcha_token, ip);
+    if (!captcha.ok) {
+      return NextResponse.json({ error: captcha.error ?? "Vérification anti-robot échouée" }, { status: 400 });
     }
 
     // ── 2. Lookup user ────────────────────────────────────────────────────────
@@ -129,11 +136,12 @@ export async function POST(req: NextRequest) {
     const isProd = process.env.NODE_ENV === "production";
     const cookieOpts = { httpOnly: true, secure: isProd, sameSite: "lax" as const, path: "/" };
 
+    // SECURITY: les tokens ne sont JAMAIS renvoyés dans le corps JSON.
+    // Ils vivent uniquement dans des cookies httpOnly — inaccessibles au JS,
+    // donc non volables par une XSS. Le frontend n'a plus besoin de les stocker.
     const response = NextResponse.json({
       user: { id: user.id, email: user.email, full_name: user.full_name },
       tenant_id: userTenant.tenant_id,
-      access_token: accessToken,
-      refresh_token: refreshToken,
     });
     response.cookies.set("access_token",  accessToken,          { ...cookieOpts, maxAge: 60 * 15 });
     response.cookies.set("refresh_token", refreshToken,         { ...cookieOpts, maxAge: 60 * 60 * 24 * 7 });

@@ -8,8 +8,6 @@ import { cn } from "@/lib/utils";
 import type { PlanFeatures } from "@/lib/plans";
 import { getPlan } from "@/lib/plans";
 import { UpgradeModal } from "@/components/ui/UpgradeModal";
-import { LogoMark } from "@/components/ui/LogoMark";
-import { colors, spacing } from "@/lib/design-system";
 import {
   LayoutDashboard, Home, CalendarDays, Calendar,
   MessageSquare, Shield, Users, Settings, LogOut,
@@ -73,19 +71,11 @@ const nav: { group: string; items: NavItem[] }[] = [
   },
 ];
 
-// Badge color by plan
-const PLAN_COLORS: Record<string, string> = {
-  trial:      "bg-neutral-600 text-white",
-  starter:    "bg-secondary-500 text-white",
-  pro:        "bg-primary-500 text-white",
-  enterprise: "bg-neutral-900 text-white",
-};
-
-export function Sidebar() {
+export function Sidebar({ mobile = false }: { mobile?: boolean } = {}) {
   const pathname  = usePathname();
   const router    = useRouter();
   const { user, logout } = useAuthStore();
-  const { can, plan, isTrialing, limit } = useSubscriptionStore();
+  const { can, plan, isTrialing } = useSubscriptionStore();
 
   const [upgradeModal, setUpgradeModal] = useState<{ open: boolean; feature?: keyof PlanFeatures }>({ open: false });
   const [collapsed, setCollapsed] = useState(false);
@@ -104,13 +94,24 @@ export function Sidebar() {
 
   return (
     <>
-      {/* ── Sidebar — Host Pro design system ── */}
+      {/* ── Barre latérale claire — refonte 2026 (blanc, accents bordeaux et or) ── */}
+      <style dangerouslySetInnerHTML={{ __html: `
+        .sb-link { display: flex; align-items: center; border-radius: 999px; text-decoration: none; font-size: 14.5px; color: #43222F; font-weight: 500; transition: background-color .26s ease, color .26s ease; }
+        .sb-link:hover { background: #F7EEF0; color: #2A0E1B; }
+        .sb-link.is-active { background: #FBEEF2; color: #96123B; font-weight: 600; }
+        .sb-link .sb-icon { color: #8A6B76; transition: color .26s ease; }
+        .sb-link:hover .sb-icon { color: #2A0E1B; }
+        .sb-link.is-active .sb-icon { color: #C51950; }
+        .sb-locked { color: #B79AA4 !important; }
+        .sb-locked:hover { background: #FBF6F7 !important; }
+      ` }} />
       <aside
-        className="bg-white flex flex-col"
+        className={mobile ? "flex flex-col" : "hidden lg:flex flex-col"}
         style={{
-          borderRight: "1px solid rgba(0,0,0,0.06)",
-          width: collapsed ? 72 : 240,
-          minWidth: collapsed ? 72 : 240,
+          background: "#FFFFFF", color: "#2A0E1B",
+          borderRight: "1px solid #EFE3E6",
+          width: mobile ? "100%" : collapsed ? 76 : 256,
+          minWidth: mobile ? 0 : collapsed ? 76 : 256,
           transition: "width 0.2s cubic-bezier(0.16,1,0.3,1), min-width 0.2s cubic-bezier(0.16,1,0.3,1)",
           overflow: "hidden",
           position: "sticky",
@@ -118,63 +119,54 @@ export function Sidebar() {
           height: "100vh",
           flexShrink: 0,
           zIndex: 30,
+          fontFamily: "var(--font-body)",
         }}>
 
-        {/* Logo + collapse toggle */}
+        {/* Logo + bouton réduire */}
         <div style={{
-          display: "flex", alignItems: "center", justifyContent: "space-between",
-          padding: collapsed ? "18px 10px" : "18px 14px",
-          borderBottom: "1px solid rgba(0,0,0,0.06)",
-          minHeight: 70,
+          display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8,
+          padding: collapsed ? "20px 14px 16px" : "20px 16px 16px 20px",
         }}>
           {!collapsed && (
-            <div>
-              <LogoMark as="link" href="/dashboard" variant="light" size="md" />
-              <div className="hp-font-mono" style={{ fontSize: 9, color: "#6B5A60", letterSpacing: "0.12em", marginTop: 2 }}>
-                Gestion locative IA
-              </div>
-            </div>
+            <Link href="/dashboard" style={{ display: "inline-flex", alignItems: "center", gap: 10, textDecoration: "none" }}>
+              <span className="hp-wordmark" style={{ fontSize: 21, padding: "6px 0" }}>Host <span className="hp-wordmark-pro">Pro</span></span>
+            </Link>
           )}
-          <button
+          {!mobile && <button
             onClick={() => setCollapsed((c) => !c)}
             style={{
-              width: 28, height: 28, borderRadius: 8,
-              background: "rgba(0,0,0,0.04)", border: "none",
+              width: 30, height: 30, borderRadius: 999,
+              background: "#fff", border: "1px solid #EFE3E6",
               cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center",
-              color: "#6B5A60", fontSize: 13, flexShrink: 0,
-              marginLeft: collapsed ? "auto" : 0,
+              color: "#8A6B76", fontSize: 13, flexShrink: 0,
+              marginLeft: collapsed ? "auto" : 0, marginRight: collapsed ? "auto" : 0,
             }}
             title={collapsed ? "Développer" : "Réduire"}
           >
             {collapsed ? "→" : "←"}
-          </button>
+          </button>}
         </div>
 
-        {/* Plan badge */}
+        {/* Carte abonnement */}
         {!collapsed && (
-          <div className="px-3 pt-3 pb-1">
-            <div className={cn(
-              "flex items-center justify-between px-3 py-2 rounded-xl text-xs",
-              isTrialing() ? "border" : ""
-            )}
-              style={isTrialing()
-                ? { background: "rgba(224,192,128,0.15)", borderColor: "rgba(192,160,96,0.3)" }
-                : { background: "rgba(26,14,18,0.04)" }
-              }
-            >
-              <div className="flex items-center gap-2">
-                <span className="font-bold px-2 py-0.5 rounded-lg text-xs text-white"
-                  style={{ background: "#E02060" }}>
+          <div style={{ padding: "0 16px 14px" }}>
+            <div style={{
+              display: "flex", alignItems: "center", justifyContent: "space-between",
+              padding: "10px 12px", borderRadius: 16, fontSize: 12,
+              background: "#FFF8F3", border: "1px solid #F3E4D2",
+            }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                <span style={{
+                  fontWeight: 700, padding: "3px 10px", borderRadius: 999, fontSize: 11,
+                  color: "#5C0A22", background: "#F0CA6C",
+                }}>
                   {planDef.name.toUpperCase()}
                 </span>
-                {isTrialing() && (
-                  <span className="font-medium text-xs" style={{ color: "#C0A060" }}>Essai</span>
-                )}
+                {isTrialing() && <span style={{ fontWeight: 600, fontSize: 12, color: "#BE8A2F" }}>Essai</span>}
               </div>
               <button
                 onClick={() => router.push("/settings/billing")}
-                className="font-semibold text-xs transition-opacity hover:opacity-70"
-                style={{ color: "#E02060" }}
+                style={{ fontWeight: 600, fontSize: 12, color: "#C51950", background: "none", border: "none", cursor: "pointer" }}
               >
                 Gérer
               </button>
@@ -183,20 +175,25 @@ export function Sidebar() {
         )}
 
         {/* Navigation */}
-        <nav className="flex-1 py-3 overflow-y-auto scrollbar-thin scrollbar-thumb-neutral-200 scrollbar-track-transparent"
-          style={{ padding: collapsed ? "12px 10px" : "12px 12px" }}>
+        <nav className="flex-1 overflow-y-auto" style={{ padding: collapsed ? "4px 12px" : "4px 12px" }}>
           {nav.map(({ group, items }) => (
-            <div key={group} className="mb-5">
+            <div key={group} style={{ marginBottom: 18 }}>
               {!collapsed && (
-                <div className="px-3 mb-1.5 hp-font-mono"
-                  style={{ color: "#6B5A60", letterSpacing: "0.1em", fontSize: 10, fontWeight: 700, textTransform: "uppercase" }}>
+                <div style={{
+                  padding: "0 14px", marginBottom: 6, fontSize: 11, fontWeight: 600,
+                  letterSpacing: "0.08em", textTransform: "uppercase", color: "#B79AA4",
+                }}>
                   {group}
                 </div>
               )}
-              <div className="space-y-0.5">
+              <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
                 {items.map(({ href, label, icon: Icon, exact, badge, feature }) => {
                   const isActive = exact ? pathname === href : (pathname === href || pathname.startsWith(href + "/"));
                   const isLocked = !!feature && !can(feature);
+                  const itemStyle: React.CSSProperties = {
+                    gap: collapsed ? 0 : 12, padding: collapsed ? 11 : "10px 14px",
+                    justifyContent: collapsed ? "center" : "flex-start",
+                  };
 
                   if (isLocked) {
                     return (
@@ -204,17 +201,12 @@ export function Sidebar() {
                         key={href}
                         onClick={() => setUpgradeModal({ open: true, feature })}
                         title={collapsed ? label : undefined}
-                        className="w-full flex items-center rounded-xl text-sm font-medium transition-all duration-150"
-                        style={{
-                          color: "#6B5A60",
-                          gap: collapsed ? 0 : 10,
-                          padding: collapsed ? 10 : "9px 12px",
-                          justifyContent: collapsed ? "center" : "flex-start",
-                        }}
+                        className="sb-link sb-locked w-full"
+                        style={{ ...itemStyle, background: "transparent", border: "none", cursor: "pointer", fontFamily: "inherit" }}
                       >
-                        <Icon size={15} className="flex-shrink-0 opacity-50" />
-                        {!collapsed && <span className="flex-1 truncate text-left">{label}</span>}
-                        {!collapsed && <Lock size={11} className="flex-shrink-0 opacity-30" />}
+                        <Icon size={18} className="sb-icon" style={{ flexShrink: 0, opacity: 0.7 }} />
+                        {!collapsed && <span style={{ flex: 1, textAlign: "left", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{label}</span>}
+                        {!collapsed && <Lock size={13} style={{ flexShrink: 0, opacity: 0.6 }} />}
                       </button>
                     );
                   }
@@ -224,24 +216,16 @@ export function Sidebar() {
                       key={href}
                       href={href}
                       title={collapsed ? label : undefined}
-                      className={cn("flex items-center rounded-xl text-sm font-medium transition-all duration-150")}
-                      style={{
-                        gap: collapsed ? 0 : 10,
-                        padding: collapsed ? 10 : "9px 12px",
-                        justifyContent: collapsed ? "center" : "flex-start",
-                        ...(isActive
-                          ? { background: "rgba(224,32,96,0.08)", color: "#C00040", fontWeight: 600 }
-                          : { color: "#1A0E12" }),
-                      }}
-                      onMouseEnter={e => { if (!isActive) (e.currentTarget as HTMLElement).style.background = "rgba(26,14,18,0.04)"; }}
-                      onMouseLeave={e => { if (!isActive) (e.currentTarget as HTMLElement).style.background = isActive ? "rgba(224,32,96,0.08)" : "transparent"; }}
+                      className={`sb-link${isActive ? " is-active" : ""}`}
+                      style={itemStyle}
                     >
-                      <Icon size={15} className="flex-shrink-0"
-                        style={{ color: isActive ? "#E02060" : "#6B5A60" }} />
-                      {!collapsed && <span className="flex-1 truncate">{label}</span>}
+                      <Icon size={18} className="sb-icon" style={{ flexShrink: 0 }} />
+                      {!collapsed && <span style={{ flex: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{label}</span>}
                       {!collapsed && badge && (
-                        <span className="text-xs font-bold px-2 py-0.5 rounded-full text-white"
-                          style={{ background: "#E02060", fontSize: 10 }}>
+                        <span style={{
+                          fontSize: 10, fontWeight: 700, padding: "2px 8px", borderRadius: 999,
+                          color: "#5C0A22", background: "#F0CA6C",
+                        }}>
                           {badge}
                         </span>
                       )}
@@ -253,39 +237,44 @@ export function Sidebar() {
           ))}
         </nav>
 
-        {/* User section */}
-        <div style={{ padding: collapsed ? "10px" : "12px", borderTop: "1px solid rgba(0,0,0,0.06)", display: "flex", flexDirection: "column", gap: 6 }}>
-          <button
-            onClick={handleLogout}
-            title={collapsed ? "Déconnexion" : undefined}
-            style={{
-              display: "flex", alignItems: "center",
-              gap: collapsed ? 0 : 10,
-              padding: collapsed ? 9 : "9px 10px",
-              border: "1px solid rgba(0,0,0,0.06)",
-              borderRadius: 10, background: "transparent", cursor: "pointer",
-              fontFamily: "inherit", fontSize: 12, fontWeight: 500,
-              color: "#1A0E12",
-              justifyContent: collapsed ? "center" : "flex-start",
-            }}
-          >
+        {/* Utilisateur */}
+        <div style={{ padding: collapsed ? "12px" : "12px 16px 16px", borderTop: "1px solid #EFE3E6" }}>
+          <div style={{
+            display: "flex", alignItems: "center", gap: 12,
+            padding: collapsed ? 6 : "8px 6px",
+            justifyContent: collapsed ? "center" : "flex-start",
+          }}>
             <div style={{
-              width: 28, height: 28, borderRadius: 99,
-              background: "linear-gradient(140deg, #E04060, #C00040)",
-              color: "white", display: "flex", alignItems: "center", justifyContent: "center",
-              fontWeight: 700, fontSize: 11, flexShrink: 0,
+              width: 38, height: 38, borderRadius: "50%", flexShrink: 0,
+              background: "#2A0E1B", color: "#F0CA6C",
+              display: "flex", alignItems: "center", justifyContent: "center",
+              fontWeight: 700, fontSize: 14,
             }}>
               {initials(user?.full_name, user?.email)}
             </div>
             {!collapsed && (
-              <div style={{ textAlign: "left", flex: 1, minWidth: 0 }}>
-                <div style={{ fontSize: 12, fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", color: "#1A0E12" }}>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ fontSize: 14, fontWeight: 600, color: "#2A0E1B", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                   {user?.full_name || "Utilisateur"}
                 </div>
-                <div className="hp-font-mono" style={{ fontSize: 9, color: "#6B5A60" }}>Se déconnecter ↗</div>
+                <div style={{ fontSize: 12, color: "#8A6B76", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                  {user?.email || "Gestionnaire"}
+                </div>
               </div>
             )}
-          </button>
+            {!collapsed && (
+              <button
+                onClick={handleLogout}
+                title="Déconnexion"
+                style={{
+                  width: 32, height: 32, borderRadius: 999, background: "none", border: "1px solid #EFE3E6", cursor: "pointer",
+                  color: "#8A6B76", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center",
+                }}
+              >
+                <LogOut size={15} />
+              </button>
+            )}
+          </div>
         </div>
       </aside>
 

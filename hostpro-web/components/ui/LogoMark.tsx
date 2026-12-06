@@ -4,9 +4,11 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 
 /**
- * HostPro Wordmark — "Host" (ink) + "Pro" (gold)
- * Design system: Plus Jakarta Sans, Rose/Gold palette
- * No circular mark — wordmark only per new design spec.
+ * HostPro — logo principal.
+ * Rend l'icône de marque officielle SEULE, sans texte accolé. Utilise le PNG
+ * pré-rasterisé (icon-128.png, identique au SVG source) pour un rendu net aux
+ * petites tailles — le SVG avec filtres (drop-shadow) s'aplatit en <img> à <80px.
+ * Ne pas ajouter de wordmark à côté — c'est le design validé.
  */
 interface LogoMarkProps {
   variant?: "color" | "mono-dark" | "mono-light" | "wordmark" | "light" | "dark";
@@ -17,93 +19,64 @@ interface LogoMarkProps {
   onClick?: () => void;
 }
 
-const FONT_SIZES: Record<string, number> = {
-  sm: 18,
-  md: 24,
-  lg: 32,
-  xl: 42,
-};
+const SIZES: Record<string, number> = { sm: 34, md: 46, lg: 60, xl: 76 };
 
 export const LogoMark = React.forwardRef<
   HTMLDivElement | HTMLAnchorElement,
   LogoMarkProps
->(
-  (
-    {
-      variant = "color",
-      size = "md",
-      className,
-      as = "div",
-      href = "/",
-      onClick,
-    },
-    ref
-  ) => {
-    const fs = FONT_SIZES[size] ?? 24;
+>(({ size = "md", className, as = "div", href = "/", onClick }, ref) => {
+  const s = SIZES[size] ?? 46;
 
-    // Colour mapping — "light" maps to color, "dark" to mono-light (white text)
-    const isDark =
-      variant === "mono-light" || variant === "dark";
+  const img = (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src="/icon-128.png"
+      alt="HostPro"
+      width={s}
+      height={s}
+      draggable={false}
+      className={cn("select-none block", className)}
+      style={{ width: s, height: s }}
+    />
+  );
 
-    const inkColor   = isDark ? "#F4F2F0" : "#1A0E12";
-    const goldColor  = isDark ? "#E0C080" : "#C0A060";
-
-    const wordmark = (
-      <span
-        className={cn("select-none inline-flex items-baseline", className)}
-        style={{
-          fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
-          fontSize: fs,
-          lineHeight: 1,
-          letterSpacing: "-0.035em",
-          fontWeight: 800,
-          gap: "0.08em",
-        }}
-      >
-        <span style={{ color: inkColor }}>Host</span>
-        <span style={{ color: goldColor }}>Pro</span>
-      </span>
-    );
-
-    if (as === "link") {
-      return (
-        <Link
-          href={href}
-          className="inline-flex hover:opacity-80 transition-opacity duration-200"
-          ref={ref as React.ForwardedRef<HTMLAnchorElement>}
-        >
-          {wordmark}
-        </Link>
-      );
-    }
-
-    if (as === "a") {
-      return (
-        <a
-          href={href}
-          onClick={onClick}
-          className="inline-flex cursor-pointer hover:opacity-80 transition-opacity duration-200"
-          ref={ref as React.ForwardedRef<HTMLAnchorElement>}
-        >
-          {wordmark}
-        </a>
-      );
-    }
-
+  if (as === "link") {
     return (
-      <div
-        ref={ref as React.ForwardedRef<HTMLDivElement>}
-        onClick={onClick}
-        className={cn(
-          "inline-flex",
-          onClick &&
-            "cursor-pointer hover:opacity-80 transition-opacity duration-200"
-        )}
+      <Link
+        href={href}
+        className="inline-flex hover:opacity-80 transition-opacity duration-200"
+        ref={ref as React.ForwardedRef<HTMLAnchorElement>}
       >
-        {wordmark}
-      </div>
+        {img}
+      </Link>
     );
   }
-);
+
+  if (as === "a") {
+    return (
+      <a
+        href={href}
+        onClick={onClick}
+        className="inline-flex cursor-pointer hover:opacity-80 transition-opacity duration-200"
+        ref={ref as React.ForwardedRef<HTMLAnchorElement>}
+      >
+        {img}
+      </a>
+    );
+  }
+
+  return (
+    <div
+      ref={ref as React.ForwardedRef<HTMLDivElement>}
+      onClick={onClick}
+      className={cn(
+        "inline-flex",
+        onClick && "cursor-pointer hover:opacity-80 transition-opacity duration-200"
+      )}
+    >
+      {img}
+    </div>
+  );
+});
 
 LogoMark.displayName = "LogoMark";

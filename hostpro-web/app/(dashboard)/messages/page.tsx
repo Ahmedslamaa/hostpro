@@ -13,10 +13,10 @@ import { useMessagePolling } from '@/hooks/useMessagePolling';
 import { useWebPushSubscription } from '@/hooks/useWebPushSubscription';
 import { RefreshCw, AlertCircle } from 'lucide-react';
 
-const INK = "#1A0E12";
-const INK_SOFT = "#6B5A60";
-const ROSE = "#E02060";
-const PAPER = "#F4F2F0";
+const INK = "#2A0E1B";
+const INK_SOFT = "#8A6B76";
+const ROSE = "#C51950";
+const PAPER = "#F5EAEC";
 
 export default function MessagesPage() {
   const {
@@ -90,7 +90,7 @@ export default function MessagesPage() {
             }}>
               <div style={{ flex: 1 }}>
                 <div className="flex items-center gap-3 mb-1">
-                  <h1 style={{ fontSize: 17, fontWeight: 800, color: INK, fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
+                  <h1 style={{ fontSize: 17, fontWeight: 800, color: INK, fontFamily: "var(--font-body)" }}>
                     {currentThread.thread.guestName}
                   </h1>
                   <PlatformBadge platform={currentThread.thread.platform} />
@@ -151,7 +151,7 @@ export default function MessagesPage() {
         {error && (
           <div style={{
             position: "fixed", bottom: 16, right: 16,
-            background: "#C00040", color: "white", padding: "12px 16px",
+            background: "#96123B", color: "white", padding: "12px 16px",
             borderRadius: 12, boxShadow: "0 4px 16px rgba(0,0,0,0.2)",
             display: "flex", gap: 12, alignItems: "center",
           }} className="animate-in fade-in slide-in-from-bottom-2">

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getAuthFromRequest, JwtPayload } from "./auth-server";
 import { db } from "./db";
 import { z, ZodSchema } from "zod";
+import { hasFeature, getLimit, type PlanFeatures } from "./plans";
 
 export type Role = "admin" | "manager" | "viewer";
 const ROLE_RANK: Record<Role, number> = { admin: 3, manager: 2, viewer: 1 };
@@ -102,6 +103,86 @@ export async function guardAndParse<T>(
   if (body instanceof NextResponse) return body;
 
   return { ctx: guard, body };
+}
+
+/**
+ * Guard a route behind a plan feature flag (e.g. "ai_assistant", "accounting").
+ * Reads the tenant's CURRENT plan from the DB — never trusts the JWT, since a
+ * downgrade/cancellation must take effect immediately, not only at next login.
+ *
+ * Usage:
+ *   const guard = await requireFeature(req, "ai_assistant");
+ *   if (guard instanceof NextResponse) return guard;
+ */
+export async function requireFeature(
+  req: NextRequest,
+  feature: keyof PlanFeatures,
+  opts: GuardOptions = {}
+): Promise<(GuardContext & { plan: string }) | NextResponse> {
+  const guard = await requireAuth(req, opts);
+  if (guard instanceof NextResponse) return guard;
+
+  const tenant = await db.tenant.findUnique({
+    where: { id: guard.tenantId },
+    select: { plan: true },
+  });
+  const plan = tenant?.plan ?? "trial";
+
+  if (!hasFeature(plan, feature)) {
+    return NextResponse.json(
+      {
+        error: "Cette fonctionnalité n'est pas disponible sur votre abonnement actuel.",
+        upgrade_required: true,
+        feature,
+      },
+      { status: 403 }
+    );
+  }
+
+  return { ...guard, plan };
+}
+
+/**
+ * Guard a creation route behind a plan's numeric limit (e.g. properties_limit).
+ * `countCurrent` must count the tenant's existing rows for that resource.
+ * A limit of -1 means unlimited (Enterprise).
+ *
+ * Usage:
+ *   const guard = await requireWithinLimit(req, "properties_limit",
+ *     (tenantId) => db.property.count({ where: { tenant_id: tenantId } }));
+ *   if (guard instanceof NextResponse) return guard;
+ */
+export async function requireWithinLimit(
+  req: NextRequest,
+  limitKey: "properties_limit" | "team_members_limit" | "ical_feeds_limit",
+  countCurrent: (tenantId: string) => Promise<number>,
+  opts: GuardOptions = {}
+): Promise<GuardContext | NextResponse> {
+  const guard = await requireAuth(req, opts);
+  if (guard instanceof NextResponse) return guard;
+
+  const tenant = await db.tenant.findUnique({
+    where: { id: guard.tenantId },
+    select: { plan: true },
+  });
+  const plan = tenant?.plan ?? "trial";
+  const limit = getLimit(plan, limitKey);
+
+  if (limit !== -1) {
+    const count = await countCurrent(guard.tenantId);
+    if (count >= limit) {
+      return NextResponse.json(
+        {
+          error: `Limite de votre abonnement atteinte (${limit}). Passez à un plan supérieur pour continuer.`,
+          upgrade_required: true,
+          limit,
+        },
+        { status: 403 }
+      );
+    }
+  }
+
+  return guard;
 }
 
 // ── Common Zod helpers ───────────────────────────────────────────────────────

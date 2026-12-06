@@ -5,12 +5,12 @@ import { Task, Property } from "@/types";
 import { formatDate } from "@/lib/utils";
 import { Plus, Calendar, X, CheckCircle2 } from "lucide-react";
 
-const INK = "#1A0E12";
-const INK_SOFT = "#6B5A60";
-const ROSE = "#E02060";
-const GOLD = "#E0C080";
-const GOLD_DEEP = "#C0A060";
-const PAPER = "#F4F2F0";
+const INK = "#2A0E1B";
+const INK_SOFT = "#8A6B76";
+const ROSE = "#C51950";
+const GOLD = "#F0CA6C";
+const GOLD_DEEP = "#BE8A2F";
+const PAPER = "#F5EAEC";
 
 const TASK_TYPE_LABELS: Record<string, string> = {
   cleaning: "Ménage",
@@ -21,9 +21,9 @@ const TASK_TYPE_LABELS: Record<string, string> = {
 };
 
 const PRIORITY_CONFIG: Record<string, { label: string; style: React.CSSProperties }> = {
-  urgent: { label: "Urgent", style: { background: "rgba(192,0,64,0.1)", color: "#C00040" } },
-  high:   { label: "Haute",  style: { background: "rgba(192,0,64,0.1)", color: "#C00040" } },
-  normal: { label: "Normal", style: { background: "rgba(192,160,96,0.15)", color: "#C0A060" } },
+  urgent: { label: "Urgent", style: { background: "rgba(192,0,64,0.1)", color: "#96123B" } },
+  high:   { label: "Haute",  style: { background: "rgba(192,0,64,0.1)", color: "#96123B" } },
+  normal: { label: "Normal", style: { background: "rgba(192,160,96,0.15)", color: "#BE8A2F" } },
   low:    { label: "Basse",  style: { background: "rgba(27,122,74,0.1)", color: "#1B7A4A" } },
 };
 
@@ -106,7 +106,7 @@ export default function TasksPage() {
           onClick={() => setShowNew(true)}
           style={{
             display: "flex", alignItems: "center", gap: 8,
-            background: INK, color: "#F4F2F0",
+            background: INK, color: "#F5EAEC",
             borderRadius: 12, padding: "10px 18px",
             fontWeight: 700, fontSize: 13, border: "none", cursor: "pointer",
           }}
@@ -118,12 +118,12 @@ export default function TasksPage() {
 
       {/* New task form */}
       {showNew && (
-        <div style={{
+        <div className="hp-stat-card" style={{
           background: "white", borderRadius: 18, border: "1px solid rgba(0,0,0,0.05)",
           padding: 22, marginBottom: 24, boxShadow: "0 2px 8px rgba(0,0,0,0.04)",
         }}>
           <div className="flex items-center justify-between mb-4">
-            <h3 style={{ fontWeight: 700, color: INK, fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
+            <h3 style={{ fontWeight: 700, color: INK, fontFamily: "var(--font-body)" }}>
               Nouvelle tâche
             </h3>
             <button onClick={() => setShowNew(false)} style={{ color: INK_SOFT, background: "none", border: "none", cursor: "pointer" }}>

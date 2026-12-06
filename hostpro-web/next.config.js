@@ -73,6 +73,7 @@ const nextConfig = {
       { protocol: "https", hostname: "*.blob.core.windows.net" },
       { protocol: "https", hostname: "*.azurewebsites.net" },
       { protocol: "https", hostname: "*.amazonaws.com" },
+      { protocol: "https", hostname: "*.r2.dev" }, // domaine public par défaut des buckets Cloudflare R2
       { protocol: "https", hostname: "images.unsplash.com" },
       { protocol: "https", hostname: "*.vercel.app" },
       ...(isDev ? [{ protocol: "http", hostname: "localhost" }] : []),

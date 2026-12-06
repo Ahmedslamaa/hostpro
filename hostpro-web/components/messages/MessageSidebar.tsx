@@ -7,13 +7,13 @@ import { formatDistanceToNow } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { Search, RefreshCw, MessageSquare } from 'lucide-react';
 
-const INK    = "#1A0E12";
-const SOFT   = "#6B5A60";
-const ROSE   = "#E02060";
-const PAPER  = "#F4F2F0";
+const INK    = "#2A0E1B";
+const SOFT   = "#8A6B76";
+const ROSE   = "#C51950";
+const PAPER  = "#F5EAEC";
 const BORDER = "rgba(0,0,0,0.07)";
-const SANS   = "'Plus Jakarta Sans', system-ui, sans-serif";
-const MONO   = "'JetBrains Mono', ui-monospace, monospace";
+const SANS   = "var(--font-body)";
+const MONO   = "var(--font-body)";
 
 interface MessageSidebarProps {
   onSync?: () => void | Promise<void>;
@@ -191,7 +191,7 @@ function ThreadRow({ thread, isSelected, onClick }: {
       {/* Top row */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
         <span style={{
-          fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
+          fontFamily: "var(--font-body)",
           fontWeight: thread.unreadCount > 0 ? 800 : 600,
           fontSize: 13, color: INK,
           overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
@@ -204,7 +204,7 @@ function ThreadRow({ thread, isSelected, onClick }: {
 
       {/* Preview */}
       <p style={{
-        fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
+        fontFamily: "var(--font-body)",
         fontSize: 12, color: thread.unreadCount > 0 ? INK : SOFT,
         fontWeight: thread.unreadCount > 0 ? 500 : 400,
         overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
@@ -215,14 +215,14 @@ function ThreadRow({ thread, isSelected, onClick }: {
 
       {/* Bottom row */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <span style={{ fontFamily: "'JetBrains Mono', ui-monospace, monospace", fontSize: 9, color: SOFT, letterSpacing: '0.06em' }}>
+        <span style={{ fontFamily: "var(--font-body)", fontSize: 9, color: SOFT, letterSpacing: '0.06em' }}>
           {relative}
         </span>
         {thread.unreadCount > 0 && (
           <span style={{
             background: ROSE, color: 'white',
             fontSize: 10, fontWeight: 700,
-            fontFamily: "'JetBrains Mono', ui-monospace, monospace",
+            fontFamily: "var(--font-body)",
             padding: '1px 6px', borderRadius: 10, minWidth: 18, textAlign: 'center',
           }}>
             {thread.unreadCount}

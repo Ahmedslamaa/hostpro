@@ -4,15 +4,15 @@ import { teamApi } from "@/lib/api";
 import { useToastStore } from "@/stores/toastStore";
 import { Users, Plus, Mail, ShieldCheck, Eye, Crown, X, AlertCircle } from "lucide-react";
 
-const INK = "#1A0E12";
-const INK_SOFT = "#6B5A60";
-const ROSE = "#E02060";
-const PAPER = "#F4F2F0";
+const INK = "#2A0E1B";
+const INK_SOFT = "#8A6B76";
+const ROSE = "#C51950";
+const PAPER = "#F5EAEC";
 
 const ROLE_CONFIG: Record<string, { label: string; style: React.CSSProperties; icon: any }> = {
-  admin:   { label: "Administrateur", style: { background: "rgba(224,32,96,0.08)", color: "#C00040" },        icon: Crown },
+  admin:   { label: "Administrateur", style: { background: "rgba(224,32,96,0.08)", color: "#96123B" },        icon: Crown },
   manager: { label: "Manager",        style: { background: "rgba(59,130,246,0.1)", color: "#1d4ed8" },        icon: ShieldCheck },
-  staff:   { label: "Staff",          style: { background: "rgba(192,160,96,0.15)", color: "#C0A060" },       icon: Users },
+  staff:   { label: "Staff",          style: { background: "rgba(192,160,96,0.15)", color: "#BE8A2F" },       icon: Users },
   viewer:  { label: "Lecteur",        style: { background: "rgba(26,14,18,0.06)", color: INK_SOFT },          icon: Eye },
 };
 
@@ -84,7 +84,7 @@ export default function TeamPage() {
           onClick={() => setShowInvite(true)}
           style={{
             display: "flex", alignItems: "center", gap: 8,
-            background: INK, color: "#F4F2F0",
+            background: INK, color: "#F5EAEC",
             borderRadius: 12, padding: "10px 18px",
             fontWeight: 700, fontSize: 13, border: "none", cursor: "pointer",
           }}
@@ -95,29 +95,29 @@ export default function TeamPage() {
 
       {/* Invite form */}
       {showInvite && (
-        <div style={{
+        <div className="hp-stat-card" style={{
           background: "white", borderRadius: 18, border: "1px solid rgba(0,0,0,0.05)",
           padding: 22, boxShadow: "0 2px 8px rgba(0,0,0,0.04)",
         }}>
           <div className="flex items-center justify-between mb-5">
-            <h2 style={{ fontWeight: 800, color: INK, fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>Inviter un nouveau membre</h2>
+            <h2 style={{ fontWeight: 800, color: INK, fontFamily: "var(--font-body)" }}>Inviter un nouveau membre</h2>
             <button onClick={() => setShowInvite(false)} style={{ color: INK_SOFT, background: "none", border: "none", cursor: "pointer" }}>
               <X size={18} />
             </button>
           </div>
           <form onSubmit={handleInvite} className="grid grid-cols-3 gap-4">
             <div>
-              <label style={{ display: "block", fontSize: 10, fontWeight: 700, color: INK_SOFT, marginBottom: 6, letterSpacing: "0.15em", textTransform: "uppercase", fontFamily: "'JetBrains Mono', monospace" }}>Email *</label>
+              <label style={{ display: "block", fontSize: 10, fontWeight: 700, color: INK_SOFT, marginBottom: 6, letterSpacing: "0.15em", textTransform: "uppercase", fontFamily: "var(--font-body)" }}>Email *</label>
               <input required type="email" style={inputStyle} placeholder="prenom@exemple.fr"
                 value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} />
             </div>
             <div>
-              <label style={{ display: "block", fontSize: 10, fontWeight: 700, color: INK_SOFT, marginBottom: 6, letterSpacing: "0.15em", textTransform: "uppercase", fontFamily: "'JetBrains Mono', monospace" }}>Nom complet</label>
+              <label style={{ display: "block", fontSize: 10, fontWeight: 700, color: INK_SOFT, marginBottom: 6, letterSpacing: "0.15em", textTransform: "uppercase", fontFamily: "var(--font-body)" }}>Nom complet</label>
               <input type="text" style={inputStyle} placeholder="Prénom Nom"
                 value={form.full_name} onChange={e => setForm({ ...form, full_name: e.target.value })} />
             </div>
             <div>
-              <label style={{ display: "block", fontSize: 10, fontWeight: 700, color: INK_SOFT, marginBottom: 6, letterSpacing: "0.15em", textTransform: "uppercase", fontFamily: "'JetBrains Mono', monospace" }}>Rôle</label>
+              <label style={{ display: "block", fontSize: 10, fontWeight: 700, color: INK_SOFT, marginBottom: 6, letterSpacing: "0.15em", textTransform: "uppercase", fontFamily: "var(--font-body)" }}>Rôle</label>
               <select style={inputStyle} value={form.role} onChange={e => setForm({ ...form, role: e.target.value })}>
                 <option value="admin">Administrateur</option>
                 <option value="manager">Manager</option>
@@ -154,7 +154,7 @@ export default function TeamPage() {
           ))}
         </div>
       ) : members.length === 0 ? (
-        <div style={{
+        <div className="hp-stat-card" style={{
           background: "white", borderRadius: 18, border: "1px solid rgba(0,0,0,0.05)",
           display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
           padding: "80px 24px", boxShadow: "0 2px 8px rgba(0,0,0,0.04)",
@@ -169,7 +169,7 @@ export default function TeamPage() {
             const roleCfg = ROLE_CONFIG[m.role] ?? ROLE_CONFIG.viewer;
             const RoleIcon = roleCfg.icon;
             return (
-              <div key={m.id} style={{
+              <div key={m.id} className="hp-stat-card" style={{
                 background: "white", borderRadius: 18, border: "1px solid rgba(0,0,0,0.05)",
                 padding: 20, boxShadow: "0 2px 8px rgba(0,0,0,0.04)",
                 display: "flex", alignItems: "center", gap: 16,
@@ -177,7 +177,7 @@ export default function TeamPage() {
                 {/* Avatar gradient rose */}
                 <div style={{
                   width: 48, height: 48,
-                  background: "linear-gradient(135deg, rgba(224,32,96,0.15), rgba(224,32,96,0.05))",
+                  background: "linear-gradient(135deg, rgba(197,25,80,0.15), rgba(224,32,96,0.05))",
                   borderRadius: 14, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0,
                 }}>
                   <span style={{ color: ROSE, fontWeight: 800, fontSize: 14 }}>

@@ -5,23 +5,19 @@ export const dynamic = "force-dynamic";
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-import { PrismaClient } from '@prisma/client';
+import { db } from '@/lib/db';
+import { getAuthFromRequest, getTenantId } from '@/lib/auth-server';
 import { MessagingOrchestratorService } from '../services/messaging-orchestrator.service';
 import { AirbnbMessagingService } from '../services/airbnb.service';
 import { BookingMessagingService } from '../services/booking.service';
 import { AbritelMessagingService } from '../services/abritel.service';
 
-const db = new PrismaClient();
-
 export async function POST(req: NextRequest) {
   try {
-    const tenantId = req.headers.get('x-tenant-id');
-    if (!tenantId) {
-      return NextResponse.json(
-        { error: 'Missing x-tenant-id header' },
-        { status: 400 }
-      );
-    }
+    // SÉCURITÉ : tenant_id vient du JWT vérifié, jamais d'un header client.
+    const auth = getAuthFromRequest(req);
+    if (!auth) return NextResponse.json({ error: 'Non authentifié' }, { status: 401 });
+    const tenantId = getTenantId(req, auth);
 
     // propertyId is optional — sync all if omitted
     let propertyId: string | undefined;
@@ -30,6 +26,12 @@ export async function POST(req: NextRequest) {
       propertyId = body?.propertyId;
     } catch {
       propertyId = undefined;
+    }
+
+    // Anti-IDOR : la propriété ciblée doit appartenir au tenant du JWT.
+    if (propertyId) {
+      const property = await db.property.findFirst({ where: { id: propertyId, tenant_id: tenantId } });
+      if (!property) return NextResponse.json({ error: 'Propriété introuvable' }, { status: 404 });
     }
 
     // Create services
@@ -57,7 +59,5 @@ export async function POST(req: NextRequest) {
       { error: error instanceof Error ? error.message : 'Sync failed' },
       { status: 500 }
     );
-  } finally {
-    await db.$disconnect();
   }
 }

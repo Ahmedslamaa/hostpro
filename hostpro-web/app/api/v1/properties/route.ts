@@ -2,7 +2,7 @@ export const dynamic = "force-dynamic";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getTenantId } from "@/lib/auth-server";
-import { requireAuth, parseBody } from "@/lib/api-guard";
+import { requireAuth, requireWithinLimit, parseBody } from "@/lib/api-guard";
 import { z } from "zod";
 
 const PropertySchema = z.object({
@@ -59,7 +59,9 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  const guard = await requireAuth(req);
+  const guard = await requireWithinLimit(req, "properties_limit", (tenantId) =>
+    db.property.count({ where: { tenant_id: tenantId } })
+  );
   if (guard instanceof NextResponse) return guard;
   const { auth } = guard;
   const tenantId = getTenantId(req, auth);

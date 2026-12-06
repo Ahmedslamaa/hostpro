@@ -5,19 +5,15 @@ export const dynamic = "force-dynamic";
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-import { PrismaClient } from '@prisma/client';
-
-const db = new PrismaClient();
+import { db } from '@/lib/db';
+import { getAuthFromRequest, getTenantId } from '@/lib/auth-server';
 
 export async function GET(req: NextRequest, { params }: { params: { id: string } }) {
   try {
-    const tenantId = req.headers.get('x-tenant-id');
-    if (!tenantId) {
-      return NextResponse.json(
-        { error: 'Missing x-tenant-id header' },
-        { status: 400 }
-      );
-    }
+    // SÉCURITÉ : tenant_id vient du JWT vérifié, jamais d'un header client.
+    const auth = getAuthFromRequest(req);
+    if (!auth) return NextResponse.json({ error: 'Non authentifié' }, { status: 401 });
+    const tenantId = getTenantId(req, auth);
 
     // Recuperer le thread avec tous ses messages
     // @ts-ignore - Prisma types not fully generated
@@ -70,7 +66,5 @@ export async function GET(req: NextRequest, { params }: { params: { id: string }
       { error: 'Internal server error' },
       { status: 500 }
     );
-  } finally {
-    await db.$disconnect();
   }
 }

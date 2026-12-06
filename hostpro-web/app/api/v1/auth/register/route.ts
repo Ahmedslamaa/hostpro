@@ -5,15 +5,18 @@ import { db } from "@/lib/db";
 import { hashPassword, createTokenPair } from "@/lib/auth-server";
 import { registerRateLimit } from "@/lib/ip-rate-limit";
 import { logSecurityEvent } from "@/lib/security-logger";
+import { issueEmailVerification } from "@/lib/email-verification";
+import { verifyCaptcha } from "@/lib/captcha";
 import { z } from "zod";
 import { zEmail, zPassword } from "@/lib/api-guard";
 
 const RegisterSchema = z.object({
-  email:        zEmail,
-  password:     zPassword,
-  full_name:    z.string().min(1).max(100).optional(),
-  company_name: z.string().min(1).max(100).optional(),
-  tenant_name:  z.string().min(1).max(100).optional(),
+  email:         zEmail,
+  password:      zPassword,
+  full_name:     z.string().min(1).max(100).optional(),
+  company_name:  z.string().min(1).max(100).optional(),
+  tenant_name:   z.string().min(1).max(100).optional(),
+  captcha_token: z.string().optional(),
 });
 
 function getIp(req: NextRequest): string {
@@ -48,8 +51,14 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Validation échouée", details: errors }, { status: 400 });
     }
 
-    const { email, password, full_name, company_name, tenant_name } = parsed.data;
+    const { email, password, full_name, company_name, tenant_name, captcha_token } = parsed.data;
     const tenantDisplayName = company_name ?? tenant_name;
+
+    // ── CAPTCHA (no-op si Turnstile non configuré) ────────────────────────────
+    const captcha = await verifyCaptcha(captcha_token, ip);
+    if (!captcha.ok) {
+      return NextResponse.json({ error: captcha.error ?? "Vérification anti-robot échouée" }, { status: 400 });
+    }
 
     // ── 3. Check duplicate ───────────────────────────────────────────────────
     const existing = await db.user.findUnique({ where: { email } });
@@ -93,8 +102,10 @@ export async function POST(req: NextRequest) {
       return { user, tenant };
     });
 
-    // ── 5. TODO: send email verification (non-blocking) ──────────────────────
-    // sendEmailVerification(result.user.email, result.user.id).catch(console.error);
+    // ── 5. Envoi de l'email de vérification (non-bloquant) ───────────────────
+    issueEmailVerification(result.user.id, result.user.email).catch((err) =>
+      console.error("[register] email verification failed:", err)
+    );
 
     await logSecurityEvent("register_success", {
       userId:   result.user.id,
@@ -115,11 +126,11 @@ export async function POST(req: NextRequest) {
     const isProd = process.env.NODE_ENV === "production";
     const cookieOpts = { httpOnly: true, secure: isProd, sameSite: "lax" as const, path: "/" };
 
+    // SECURITY: pas de token dans le corps JSON — cookies httpOnly uniquement.
     const response = NextResponse.json(
       {
         user: { id: result.user.id, email: result.user.email, full_name: result.user.full_name },
         tenant_id: result.tenant.id,
-        access_token: accessToken,
       },
       { status: 201 }
     );

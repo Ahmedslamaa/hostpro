@@ -2,12 +2,12 @@
 
 import { MessageSquare, RefreshCw, Inbox } from 'lucide-react';
 
-const INK   = "#1A0E12";
-const SOFT  = "#6B5A60";
-const ROSE  = "#E02060";
-const GOLD  = "#C0A060";
-const SANS  = "'Plus Jakarta Sans', system-ui, sans-serif";
-const MONO  = "'JetBrains Mono', ui-monospace, monospace";
+const INK   = "#2A0E1B";
+const SOFT  = "#8A6B76";
+const ROSE  = "#C51950";
+const GOLD  = "#BE8A2F";
+const SANS  = "var(--font-body)";
+const MONO  = "var(--font-body)";
 
 interface MessageEmptyProps {
   type?: 'no-threads' | 'no-selection';
@@ -20,7 +20,7 @@ export function MessageEmpty({ type = 'no-selection', onSync }: MessageEmptyProp
       <div style={{
         flex: 1, display: 'flex', flexDirection: 'column',
         alignItems: 'center', justifyContent: 'center',
-        background: 'linear-gradient(160deg, #F4F2F0 0%, white 100%)',
+        background: 'linear-gradient(160deg, #F5EAEC 0%, white 100%)',
         padding: 48, textAlign: 'center',
       }}>
         {/* Icon container */}
@@ -63,7 +63,7 @@ export function MessageEmpty({ type = 'no-selection', onSync }: MessageEmptyProp
             style={{
               display: 'inline-flex', alignItems: 'center', gap: 8,
               padding: '12px 24px',
-              background: INK, color: '#F4F2F0',
+              background: INK, color: '#F5EAEC',
               border: 'none', borderRadius: 12,
               fontFamily: SANS, fontSize: 14, fontWeight: 700,
               cursor: 'pointer', letterSpacing: '-0.01em',
@@ -86,7 +86,7 @@ export function MessageEmpty({ type = 'no-selection', onSync }: MessageEmptyProp
     }}>
       <div style={{
         width: 64, height: 64, borderRadius: 18,
-        background: '#F4F2F0',
+        background: '#F5EAEC',
         display: 'flex', alignItems: 'center', justifyContent: 'center',
         marginBottom: 16,
       }}>

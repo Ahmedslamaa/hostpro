@@ -14,3 +14,16 @@ export const PRICE_IDS = {
 } as const;
 
 export type PlanTier = keyof typeof PRICE_IDS;
+
+/**
+ * Déduit le plan à partir du price_id réellement facturé par Stripe — source
+ * de vérité plus sûre que de se fier à un metadata potentiellement obsolète.
+ * Retourne null si le price_id ne correspond à aucun plan connu.
+ */
+export function planFromPriceId(priceId: string | undefined | null): PlanTier | null {
+  if (!priceId) return null;
+  const entry = (Object.entries(PRICE_IDS) as [PlanTier, string][]).find(
+    ([, id]) => id && id === priceId
+  );
+  return entry ? entry[0] : null;
+}

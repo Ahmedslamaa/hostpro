@@ -71,8 +71,12 @@ export function getAuthFromRequest(req: NextRequest): JwtPayload | null {
 }
 
 // ── Tenant guard ─────────────────────────────────────────────────────────────
-export function getTenantId(req: NextRequest, auth: JwtPayload): string {
-  return req.headers.get("x-tenant-id") ?? auth.tenant_id;
+// SECURITY: le tenant_id provient TOUJOURS du JWT vérifié, jamais d'un header
+// client. Accepter x-tenant-id permettrait à un utilisateur authentifié de lire
+// les données d'un autre tenant (IDOR) en changeant simplement l'en-tête.
+// Le paramètre `req` est conservé pour compatibilité de signature mais ignoré.
+export function getTenantId(_req: NextRequest, auth: JwtPayload): string {
+  return auth.tenant_id;
 }
 
 // ── Create token pair + store refresh ────────────────────────────────────────

@@ -1,19 +1,20 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { dashboardApi } from "@/lib/api";
 import { formatCurrency, formatDateShort, sourceLabel } from "@/lib/utils";
-import { Home, Calendar, Plus, Sparkles, Zap, BarChart2, ChevronRight, AlertTriangle } from "lucide-react";
+import { Home, Calendar, Plus, Sparkles, Zap, BarChart2, AlertTriangle } from "lucide-react";
 
-/* ── Design tokens ── */
-const INK = "#1A0E12";
-const INK_SOFT = "#6B5A60";
-const ROSE = "#E02060";
-const ROSE_DEEP = "#C00040";
-const GOLD = "#E0C080";
-const GOLD_DEEP = "#C0A060";
-const PAPER = "#F4F2F0";
-const BG = "#E0E0E0";
+/* ── Design tokens (Host Pro Frontend — écran Dashboard) ── */
+const INK = "#2A0E1B";
+const INK_SOFT = "#8A6B76";
+const INK_FAINT = "#B79AA4";
+const ROSE = "#C51950";
+const ROSE_LIGHT = "#E8265E";
+const GOLD = "#F0CA6C";
+const GOLD_DEEP = "#BE8A2F";
+const PAPER = "#F5EAEC";
+const CARD_BORDER = "#F0E2E5";
+const CARD_SHADOW = "0 6px 24px rgba(92,10,34,.06)";
 
 interface KPIs {
   occupancy_rate: number;
@@ -26,11 +27,11 @@ interface KPIs {
 }
 
 const SOURCE_BADGE: Record<string, { bg: string; color: string }> = {
-  airbnb:  { bg: "rgba(255,90,95,0.1)",  color: "#FF5A5F" },
-  booking: { bg: "rgba(0,100,200,0.1)",  color: "#0064C8" },
-  manual:  { bg: "rgba(224,32,96,0.1)",  color: ROSE_DEEP },
-  direct:  { bg: "rgba(224,32,96,0.1)",  color: ROSE_DEEP },
-  abritel: { bg: "rgba(0,180,170,0.1)",  color: "#00B4AA" },
+  airbnb:  { bg: "rgba(255,90,95,0.12)", color: "#E8265E" },
+  booking: { bg: "rgba(47,111,235,0.12)", color: "#2F6FEB" },
+  manual:  { bg: "rgba(197,25,80,0.1)",  color: ROSE },
+  direct:  { bg: "rgba(197,25,80,0.1)",  color: ROSE },
+  abritel: { bg: "rgba(232,160,19,0.12)", color: "#E8A013" },
 };
 
 const ONBOARDING_STEPS = [
@@ -44,29 +45,34 @@ function EmptyDashboard() {
   const router = useRouter();
   return (
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", minHeight: "60vh", padding: "0 24px", textAlign: "center" }}>
-      <div style={{ fontFamily: "'JetBrains Mono', ui-monospace, monospace", fontSize: 11, color: ROSE_DEEP, letterSpacing: "0.15em", marginBottom: 12 }}>BIENVENUE SUR HOST PRO</div>
-      <h2 style={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", fontWeight: 800, fontSize: 40, margin: "0 0 12px", letterSpacing: "-0.03em", lineHeight: 1 }}>
+      <style dangerouslySetInnerHTML={{ __html: `
+        @media (max-width: 560px) {
+          .onboarding-steps-grid { grid-template-columns: 1fr !important; }
+        }
+      ` }} />
+      <div style={{ fontSize: 13, fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase", color: ROSE, marginBottom: 12 }}>Bienvenue sur Host Pro</div>
+      <h2 style={{ fontWeight: 700, fontSize: "clamp(28px,7vw,40px)", margin: "0 0 12px", lineHeight: 1.1, color: INK }}>
         Commençons par votre premier logement.
       </h2>
-      <p style={{ color: INK_SOFT, maxWidth: 440, fontSize: 15, marginBottom: 36, lineHeight: 1.5 }}>
+      <p style={{ color: INK_SOFT, maxWidth: 440, fontSize: 16, marginBottom: 36, lineHeight: 1.5 }}>
         Votre tableau de bord sera prêt dès que vous aurez ajouté une propriété.
       </p>
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 14, width: "100%", maxWidth: 560, marginBottom: 28 }}>
+      <div className="onboarding-steps-grid" style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 14, width: "100%", maxWidth: 560, marginBottom: 28 }}>
         {ONBOARDING_STEPS.map((s, i) => (
           <button
             key={s.id}
             onClick={() => router.push(s.href)}
+            className="hp-stat-card"
             style={{
               display: "flex", alignItems: "flex-start", gap: 14,
-              background: "white", border: "1px solid rgba(0,0,0,0.06)",
+              background: "white", border: `1px solid ${CARD_BORDER}`,
               borderRadius: 16, padding: 18, cursor: "pointer",
               fontFamily: "inherit", textAlign: "left",
-              transition: "box-shadow 0.2s",
             }}
           >
-            <div style={{ width: 40, height: 40, background: "rgba(224,32,96,0.08)", borderRadius: 10, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-              <s.icon size={18} color={ROSE_DEEP} />
+            <div style={{ width: 40, height: 40, background: "rgba(197,25,80,0.08)", borderRadius: 10, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+              <s.icon size={18} color={ROSE} />
             </div>
             <div style={{ flex: 1 }}>
               <div style={{ fontSize: 10, fontWeight: 800, color: INK_SOFT, marginBottom: 2 }}>0{i + 1}</div>
@@ -79,60 +85,25 @@ function EmptyDashboard() {
 
       <button
         onClick={() => router.push("/properties")}
-        style={{
-          display: "inline-flex", alignItems: "center", gap: 8,
-          background: INK, color: "#F4F2F0",
-          border: "none", borderRadius: 12, padding: "14px 22px",
-          fontSize: 14, fontWeight: 700, cursor: "pointer", fontFamily: "inherit",
-        }}
+        className="hp-btn hp-btn-primary"
       >
-        <Plus size={16} /> Ajouter ma première propriété <span style={{ color: GOLD_DEEP }}>→</span>
+        <Plus size={16} /> Ajouter ma première propriété
       </button>
     </div>
   );
 }
 
-function DashKPI({ label, value, delta, deltaPos, gold, warning, children }: {
-  label: string; value: string | number; delta: string;
-  deltaPos?: boolean; gold?: boolean; warning?: boolean;
-  children?: React.ReactNode;
+function DashKPI({ label, value, sub, subColor }: {
+  label: string; value: string | number; sub: string; subColor: string;
 }) {
-  const deltaColor = gold ? GOLD_DEEP : (warning ? ROSE_DEEP : (deltaPos ? "#1B7A4A" : ROSE_DEEP));
   return (
-    <div style={{ background: "#FFFFFF", borderRadius: 16, padding: 16, border: "1px solid rgba(0,0,0,0.05)" }}>
-      <div style={{ fontFamily: "'JetBrains Mono', ui-monospace, monospace", fontSize: 10, color: INK_SOFT, letterSpacing: "0.1em", marginBottom: 8 }}>{label}</div>
-      <div style={{ display: "flex", alignItems: "baseline", gap: 8, marginBottom: 4 }}>
-        <span style={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", fontWeight: 800, fontSize: 30, letterSpacing: "-0.025em" }}>{value}</span>
-        <span style={{ fontSize: 11, fontWeight: 600, color: deltaColor }}>{warning ? "!" : "↑"} {delta}</span>
-      </div>
-      {children}
+    <div className="hp-stat-card" style={{ background: "#fff", borderRadius: 20, padding: "22px 24px", boxShadow: CARD_SHADOW, display: "flex", flexDirection: "column", gap: 10 }}>
+      <span style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 14, fontWeight: 500, color: INK_SOFT }}>
+        <span style={{ width: 8, height: 8, borderRadius: 999, background: GOLD }} />{label}
+      </span>
+      <span style={{ fontSize: 34, fontWeight: 600, color: INK, letterSpacing: "-0.03em", lineHeight: 1.05 }}>{value}</span>
+      <span style={{ alignSelf: "flex-start", fontSize: 12.5, fontWeight: 600, color: subColor, background: subColor === INK_SOFT ? "#F7EEF0" : "rgba(31,138,91,.08)", padding: "4px 10px", borderRadius: 999 }}>{sub}</span>
     </div>
-  );
-}
-
-function DashBars({ data }: { data: number[] }) {
-  return (
-    <div style={{ display: "flex", alignItems: "flex-end", gap: 3, height: 32, marginTop: 6 }}>
-      {data.map((v, i) => (
-        <div key={i} style={{
-          flex: 1, height: `${v}%`, background: ROSE,
-          opacity: i === data.length - 1 ? 1 : 0.3 + 0.05 * i,
-          borderRadius: 2,
-        }} />
-      ))}
-    </div>
-  );
-}
-
-function DashSpark() {
-  return (
-    <svg width="100%" height="36" viewBox="0 0 160 36" style={{ marginTop: 6 }}>
-      <polyline points="0,28 20,24 40,26 60,16 80,18 100,10 120,12 140,6 160,4"
-        fill="none" stroke={ROSE_DEEP} strokeWidth="2" strokeLinecap="round" />
-      <polyline points="0,28 20,24 40,26 60,16 80,18 100,10 120,12 140,6 160,4 160,36 0,36"
-        fill={ROSE_DEEP} opacity="0.1" />
-      <circle cx="160" cy="4" r="3" fill={ROSE_DEEP} />
-    </svg>
   );
 }
 
@@ -140,11 +111,11 @@ function DashCard({ title, sub, action, children }: {
   title: string; sub?: string; action?: React.ReactNode; children: React.ReactNode;
 }) {
   return (
-    <div style={{ background: "#FFFFFF", borderRadius: 18, padding: 18, border: "1px solid rgba(0,0,0,0.05)" }}>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
+    <div className="hp-stat-card" style={{ background: "#fff", borderRadius: 20, padding: 26, boxShadow: CARD_SHADOW }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 24 }}>
         <div>
-          <div style={{ fontSize: 15, fontWeight: 700, color: INK }}>{title}</div>
-          {sub && <div style={{ fontFamily: "'JetBrains Mono', ui-monospace, monospace", fontSize: 10, color: INK_SOFT }}>{sub}</div>}
+          <div style={{ fontSize: 18, fontWeight: 600, color: INK, letterSpacing: "-0.015em" }}>{title}</div>
+          {sub && <div style={{ fontSize: 13, color: INK_SOFT, marginTop: 2 }}>{sub}</div>}
         </div>
         {action}
       </div>
@@ -193,37 +164,42 @@ export function DashboardContent() {
   const occ = kpis?.occupancy_rate ?? 0;
   const rev = (kpis as any)?.total_revenue ?? (kpis as any)?.revenue ?? 0;
   const adr = (kpis as any)?.adr ?? (kpis as any)?.avg_price_per_night ?? 0;
-  const revpar = (kpis as any)?.revpar ?? (kpis as any)?.rev_par ?? 0;
   const totalRes = kpis?.total_reservations ?? 0;
   const activeProps = kpis?.active_properties ?? 0;
+  const maxRevenue = Math.max(1, ...revenue.map((r) => r.revenue ?? 0));
 
   return (
-    <div style={{ padding: "22px 26px", display: "flex", flexDirection: "column", gap: 18 }}>
+    <div className="dash-root" style={{ padding: "32px 36px", display: "flex", flexDirection: "column", gap: 26, fontFamily: "var(--font-body)" }}>
+      <style dangerouslySetInnerHTML={{ __html: `
+        @media (max-width: 860px) {
+          .dash-root { padding: 18px !important; }
+          .dash-kpi-grid { grid-template-columns: 1fr 1fr !important; }
+          .dash-two-col { grid-template-columns: 1fr !important; }
+        }
+        @media (max-width: 480px) {
+          .dash-kpi-grid { grid-template-columns: 1fr !important; }
+        }
+      ` }} />
       {/* ── Greeting + period ── */}
-      <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between" }}>
+      <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 16, flexWrap: "wrap" }}>
         <div>
-          <div style={{ fontFamily: "'JetBrains Mono', ui-monospace, monospace", fontSize: 10, color: INK_SOFT, letterSpacing: "0.15em" }}>
-            {new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }).toUpperCase()}
+          <div style={{ fontSize: 32, fontWeight: 600, color: INK, letterSpacing: "-0.03em", lineHeight: 1.1 }}>Bonjour</div>
+          <div style={{ fontSize: 15, color: INK_SOFT, marginTop: 6 }}>
+            {activeProps > 0
+              ? `${activeProps} logement${activeProps > 1 ? "s" : ""} actif${activeProps > 1 ? "s" : ""} · voici l'essentiel de votre activité`
+              : "Voici l'essentiel de votre activité"}
           </div>
-          <h1 style={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", fontWeight: 800, fontSize: 32, margin: "4px 0 0", letterSpacing: "-0.025em" }}>
-            Tableau de bord{" "}
-            <span style={{ color: GOLD_DEEP }}>
-              {activeProps > 0 ? `${activeProps} logement${activeProps > 1 ? "s" : ""}` : ""}
-            </span>
-          </h1>
         </div>
-        {/* Period selector */}
-        <div style={{ display: "flex", alignItems: "center", gap: 2, background: "white", border: "1px solid rgba(0,0,0,0.08)", borderRadius: 10, padding: 3 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 2, background: "#fff", borderRadius: 999, padding: 4, border: "1px solid #EFE3E6" }}>
           {(["month", "quarter", "year"] as const).map((p) => (
             <button
               key={p}
               onClick={() => setPeriod(p)}
               style={{
-                padding: "7px 14px", borderRadius: 8, fontSize: 12, fontWeight: 600,
+                padding: "8px 16px", borderRadius: 999, fontSize: 13, fontWeight: 600, transition: "background-color .26s ease, color .26s ease",
                 border: "none", cursor: "pointer", fontFamily: "inherit",
-                background: period === p ? INK : "transparent",
-                color: period === p ? "#F4F2F0" : INK_SOFT,
-                transition: "all 0.15s",
+                background: period === p ? ROSE : "transparent",
+                color: period === p ? "#fff" : INK_SOFT,
               }}
             >
               {PERIOD_LABELS[p]}
@@ -238,12 +214,12 @@ export function DashboardContent() {
           {alerts.map((a, i) => (
             <div key={i} style={{
               display: "flex", alignItems: "center", gap: 10,
-              padding: "10px 14px", borderRadius: 10, fontSize: 13,
-              background: a.severity === "critical" ? "rgba(192,0,64,0.06)" : "rgba(224,192,128,0.15)",
-              border: `1px solid ${a.severity === "critical" ? "rgba(192,0,64,0.2)" : "rgba(192,160,96,0.3)"}`,
-              color: a.severity === "critical" ? ROSE_DEEP : "#C0A060",
+              padding: "12px 16px", borderRadius: 12, fontSize: 14,
+              background: a.severity === "critical" ? "rgba(232,38,94,0.07)" : "rgba(240,202,108,0.15)",
+              border: `1px solid ${a.severity === "critical" ? "rgba(232,38,94,0.25)" : "rgba(240,202,108,0.4)"}`,
+              color: a.severity === "critical" ? ROSE_LIGHT : GOLD_DEEP,
             }}>
-              <AlertTriangle size={14} />
+              <AlertTriangle size={15} />
               <span><strong>{a.property_name}</strong> — {a.message}</span>
             </div>
           ))}
@@ -252,66 +228,48 @@ export function DashboardContent() {
 
       {/* ── KPI Row ── */}
       {loading ? (
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 14 }}>
+        <div className="dash-kpi-grid" style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 20 }}>
           {[...Array(4)].map((_, i) => (
-            <div key={i} style={{ background: "white", borderRadius: 16, height: 110, border: "1px solid rgba(0,0,0,0.05)", opacity: 0.5 }} />
+            <div key={i} style={{ background: "white", borderRadius: 18, height: 110, boxShadow: CARD_SHADOW, opacity: 0.5 }} />
           ))}
         </div>
       ) : (
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 14 }}>
-          <DashKPI label="OCCUPATION · 30J" value={`${occ}%`} delta="+4.2" deltaPos>
-            <DashBars data={[40,55,62,50,70,68,82,76,88,84,90,occ]} />
-          </DashKPI>
-          <DashKPI label="REVENU · MTD" value={formatCurrency(rev)} delta="+12.8" deltaPos>
-            <DashSpark />
-          </DashKPI>
-          <DashKPI label="PRIX MOYEN / NUIT" value={formatCurrency(adr)} delta="+5.8" deltaPos>
-            <div style={{ display: "flex", gap: 4, marginTop: 6 }}>
-              {[1,2,3,4,5].map((i) => (
-                <span key={i} style={{ color: i <= 4 ? GOLD_DEEP : "rgba(0,0,0,0.15)", fontSize: 14 }}>★</span>
-              ))}
-            </div>
-          </DashKPI>
-          <DashKPI label="RÉSERVATIONS" value={totalRes} delta={`${activeProps} actifs`} gold>
-            <div style={{ display: "flex", gap: 4, marginTop: 8 }}>
-              <div style={{ flex: 1, height: 22, borderRadius: 6, background: ROSE_DEEP, display: "flex", alignItems: "center", justifyContent: "center", color: "white", fontSize: 11, fontWeight: 700 }}>{totalRes}</div>
-            </div>
-          </DashKPI>
+        <div className="dash-kpi-grid" style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 20 }}>
+          <DashKPI label="Occupation" value={`${occ}%`} sub="30 derniers jours" subColor="#1F8A5B" />
+          <DashKPI label="Revenus" value={formatCurrency(rev)} sub={PERIOD_LABELS[period]} subColor="#1F8A5B" />
+          <DashKPI label="Prix moyen / nuit" value={formatCurrency(adr)} sub="ADR" subColor={INK_SOFT} />
+          <DashKPI label="Réservations" value={totalRes} sub={`${activeProps} bien${activeProps > 1 ? "s" : ""} actif${activeProps > 1 ? "s" : ""}`} subColor="#1F8A5B" />
         </div>
       )}
 
       {/* ── Main two-col ── */}
-      <div style={{ display: "grid", gridTemplateColumns: "1.4fr 1fr", gap: 14 }}>
+      <div className="dash-two-col" style={{ display: "grid", gridTemplateColumns: "1.6fr 1fr", gap: 20 }}>
         {/* Left */}
-        <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
           {/* Revenue chart */}
           <DashCard
-            title="Revenus sur 6 mois"
-            sub="Évolution mensuelle en euros"
+            title="Évolution des revenus"
             action={
-              <button onClick={() => router.push("/analytics")} style={{ background: "transparent", border: "none", cursor: "pointer", fontFamily: "inherit", fontSize: 11, fontWeight: 700, color: ROSE_DEEP, letterSpacing: "0.05em" }}>
-                Analytics →
-              </button>
+              <span style={{ fontSize: 14, fontWeight: 600, color: ROSE, background: "#FBEEF2", padding: "7px 14px", borderRadius: 999 }}>
+                6 derniers mois
+              </span>
             }
           >
             {loading ? (
-              <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                {[...Array(6)].map((_, i) => <div key={i} style={{ height: 20, background: PAPER, borderRadius: 99 }} />)}
-              </div>
+              <div style={{ height: 210, background: PAPER, borderRadius: 12 }} />
             ) : revenue.length > 0 ? (
-              <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+              <div style={{ display: "flex", alignItems: "flex-end", gap: 20, height: 210, paddingTop: 10 }}>
                 {revenue.map((r, i) => {
-                  const max = Math.max(...revenue.map((x) => x.revenue));
-                  const pct = max > 0 ? (r.revenue / max) * 100 : 0;
+                  const pct = Math.max(4, (r.revenue / maxRevenue) * 100);
+                  const isLast = i === revenue.length - 1;
                   return (
-                    <div key={i} style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                      <span style={{ fontFamily: "'JetBrains Mono', ui-monospace, monospace", fontSize: 10, color: INK_SOFT, width: 48, flexShrink: 0 }}>{r.month}</span>
-                      <div style={{ flex: 1, background: "rgba(0,0,0,0.06)", borderRadius: 99, height: 8 }}>
-                        <div style={{ width: `${pct}%`, height: "100%", background: ROSE, borderRadius: 99, transition: "width 0.5s" }} />
-                      </div>
-                      <span style={{ fontFamily: "'JetBrains Mono', ui-monospace, monospace", fontSize: 11, fontWeight: 700, color: INK, width: 72, textAlign: "right" }}>
-                        {formatCurrency(r.revenue)}
-                      </span>
+                    <div key={i} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 10, height: "100%", justifyContent: "flex-end" }}>
+                      <div style={{
+                        width: "100%", height: `${pct}%`, borderRadius: 10,
+                        background: isLast ? ROSE : "#F6DCE4",
+                        transition: "background-color .26s ease",
+                      }} />
+                      <span style={{ fontSize: 13, fontWeight: 600, color: INK_SOFT }}>{r.month}</span>
                     </div>
                   );
                 })}
@@ -328,7 +286,7 @@ export function DashboardContent() {
             title="Arrivées à venir"
             sub="14 prochains jours"
             action={
-              <button onClick={() => router.push("/reservations")} style={{ background: "transparent", border: "none", cursor: "pointer", fontFamily: "inherit", fontSize: 11, fontWeight: 700, color: ROSE_DEEP, letterSpacing: "0.05em" }}>
+              <button onClick={() => router.push("/reservations")} style={{ background: "transparent", border: "none", cursor: "pointer", fontFamily: "inherit", fontSize: 14, fontWeight: 600, color: ROSE }}>
                 Tout voir →
               </button>
             }
@@ -339,37 +297,42 @@ export function DashboardContent() {
               </div>
             ) : upcoming.length === 0 ? (
               <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", height: 100, color: INK_SOFT, gap: 8 }}>
-                <Calendar size={28} color="rgba(0,0,0,0.15)" />
+                <Calendar size={28} color={CARD_BORDER} />
                 <p style={{ fontSize: 13, margin: 0 }}>Aucune arrivée prévue</p>
               </div>
             ) : (
-              <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+              <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+                <div style={{ display: "grid", gridTemplateColumns: "1.6fr 1.4fr 1fr 1fr", gap: 14, padding: "0 6px 14px", borderBottom: `1px solid ${CARD_BORDER}` }}>
+                  {["Voyageur", "Bien", "Canal", "Dates"].map((h) => (
+                    <span key={h} style={{ fontSize: 13, fontWeight: 600, color: INK_FAINT, textTransform: "uppercase", letterSpacing: "0.03em" }}>{h}</span>
+                  ))}
+                </div>
                 {upcoming.slice(0, 5).map((r, i) => {
                   const src = SOURCE_BADGE[r.source] || { bg: "rgba(0,0,0,0.06)", color: INK_SOFT };
                   return (
                     <div key={r.reservation_id || i} style={{
-                      display: "flex", alignItems: "center", gap: 12,
-                      padding: "10px 12px", borderRadius: 10, background: PAPER,
+                      display: "grid", gridTemplateColumns: "1.6fr 1.4fr 1fr 1fr", gap: 14,
+                      padding: "14px 6px", alignItems: "center",
+                      borderBottom: i < Math.min(upcoming.length, 5) - 1 ? "1px solid #F7EDEF" : "none",
                     }}>
-                      <div style={{
-                        width: 36, height: 36, borderRadius: 99,
-                        background: "linear-gradient(140deg, #E0E0A0, #C0A060)",
-                        display: "flex", alignItems: "center", justifyContent: "center",
-                        fontWeight: 700, fontSize: 12, color: INK, flexShrink: 0,
-                      }}>{(r.guest_name || "G")[0].toUpperCase()}</div>
-                      <div style={{ flex: 1, minWidth: 0 }}>
-                        <div style={{ fontSize: 13, fontWeight: 600, color: INK, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                          {r.guest_name || "Voyageur"} — {r.property_name}
-                        </div>
-                        <div style={{ fontFamily: "'JetBrains Mono', ui-monospace, monospace", fontSize: 10, color: INK_SOFT }}>
-                          {formatDateShort(r.check_in)} → {formatDateShort(r.check_out)} · {r.nights}n
-                        </div>
+                      <div style={{ display: "flex", alignItems: "center", gap: 12, minWidth: 0 }}>
+                        <div style={{
+                          width: 32, height: 32, borderRadius: "50%", flexShrink: 0,
+                          background: "linear-gradient(135deg,#F0CA6C,#BE8A2F)",
+                          display: "flex", alignItems: "center", justifyContent: "center",
+                          fontWeight: 700, fontSize: 13, color: "#5C0A22",
+                        }}>{(r.guest_name || "G")[0].toUpperCase()}</div>
+                        <span style={{ fontSize: 14, fontWeight: 600, color: INK, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                          {r.guest_name || "Voyageur"}
+                        </span>
                       </div>
-                      <span style={{
-                        fontSize: 9, fontWeight: 800, letterSpacing: "0.1em",
-                        background: src.bg, color: src.color,
-                        padding: "4px 8px", borderRadius: 99, flexShrink: 0,
-                      }}>{sourceLabel(r.source)}</span>
+                      <span style={{ fontSize: 14, color: "#43222F", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{r.property_name}</span>
+                      <span style={{ fontSize: 12, fontWeight: 700, letterSpacing: "0.04em", color: src.color, background: src.bg, padding: "4px 10px", borderRadius: 999, justifySelf: "start" }}>
+                        {sourceLabel(r.source)}
+                      </span>
+                      <span style={{ fontSize: 13, color: "#43222F" }}>
+                        {formatDateShort(r.check_in)} → {formatDateShort(r.check_out)}
+                      </span>
                     </div>
                   );
                 })}
@@ -379,52 +342,47 @@ export function DashboardContent() {
         </div>
 
         {/* Right */}
-        <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
           {/* AI Co-pilot card */}
-          <div style={{
-            background: "linear-gradient(155deg, #1A0E12 0%, #3A0F1F 60%, #C00040 130%)",
-            borderRadius: 18, padding: 18, color: "#F4F2F0",
-            position: "relative", overflow: "hidden",
+          <div className="hp-aurora-bg" style={{
+            background: "radial-gradient(700px 700px at 50% 0%, #96123B 0%, #6E0E2C 60%, #5C0A22 100%)",
+            borderRadius: 20, padding: 20, color: "#fff", boxShadow: "0 26px 70px rgba(92,10,34,.25)",
           }}>
-            <div style={{ position: "absolute", inset: 0, background: "radial-gradient(circle at 80% 20%, rgba(224,192,128,0.2), transparent 55%)", pointerEvents: "none" }} />
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 14 }}>
               <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                 <div style={{
-                  width: 26, height: 26, borderRadius: 8,
-                  background: GOLD, color: INK,
-                  display: "flex", alignItems: "center", justifyContent: "center",
-                  fontSize: 14, fontWeight: 800,
+                  width: 26, height: 26, borderRadius: 8, background: GOLD, color: "#5C0A22",
+                  display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14, fontWeight: 800,
                 }}>✦</div>
-                <div style={{ fontFamily: "'JetBrains Mono', ui-monospace, monospace", fontSize: 10, letterSpacing: "0.15em", color: GOLD }}>CO-PILOTE IA</div>
+                <span style={{ fontSize: 13, fontWeight: 600, letterSpacing: "0.08em", color: GOLD, textTransform: "uppercase" }}>Co-pilote IA</span>
               </div>
               <button
                 onClick={() => router.push("/assistant")}
                 style={{
-                  background: "rgba(244,228,176,0.15)", color: GOLD,
-                  border: "1px solid rgba(244,228,176,0.3)", borderRadius: 8,
-                  padding: "4px 10px", fontSize: 10, fontWeight: 700, cursor: "pointer", fontFamily: "inherit",
+                  background: "rgba(240,202,108,.15)", color: GOLD,
+                  border: "1px solid rgba(240,202,108,.3)", borderRadius: 8,
+                  padding: "5px 11px", fontSize: 11, fontWeight: 700, cursor: "pointer", fontFamily: "inherit",
                 }}
               >Ouvrir →</button>
             </div>
-            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+            <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
               {[
-                { emoji: "◇", t: "Réapprovisionner gel douche", d: "Rupture probable mercredi. Panier prêt · 24u.", cta: "Valider" },
-                { emoji: "◐", t: "Augmenter prix du week-end", d: "Demande +27%. Marge sûre.", cta: "Appliquer" },
-                { emoji: "◑", t: "Message d'arrivée à préparer", d: "Ton chaleureux, mention services.", cta: "Rédiger" },
+                { t: "Réapprovisionner gel douche", d: "Rupture probable mercredi. Panier prêt.", cta: "Valider" },
+                { t: "Augmenter prix du week-end", d: "Demande +27%. Marge sûre.", cta: "Appliquer" },
+                { t: "Message d'arrivée à préparer", d: "Ton chaleureux, mention services.", cta: "Rédiger" },
               ].map((ins) => (
-                <div key={ins.t} style={{
-                  background: "rgba(255,255,255,0.06)", border: "1px solid rgba(244,228,176,0.18)",
-                  borderRadius: 12, padding: "10px 12px", display: "flex", gap: 10, alignItems: "flex-start",
+                <div key={ins.t} className="hp-glass" style={{
+                  borderRadius: 14, padding: "12px 14px", display: "flex", flexDirection: "column", gap: 8,
+                  borderColor: "rgba(240,202,108,.2)",
                 }}>
-                  <div style={{ fontSize: 16, color: GOLD }}>{ins.emoji}</div>
-                  <div style={{ flex: 1 }}>
+                  <div>
                     <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 2 }}>{ins.t}</div>
-                    <div style={{ fontSize: 11, color: "rgba(244,242,240,0.65)" }}>{ins.d}</div>
+                    <div style={{ fontSize: 12, color: "rgba(255,255,255,.65)" }}>{ins.d}</div>
                   </div>
                   <button style={{
-                    background: GOLD, color: INK,
-                    border: "none", borderRadius: 8, padding: "5px 10px",
-                    fontSize: 10, fontWeight: 700, cursor: "pointer", fontFamily: "inherit", flexShrink: 0,
+                    alignSelf: "flex-start", background: GOLD, color: "#5C0A22",
+                    border: "none", borderRadius: 8, padding: "6px 12px",
+                    fontSize: 11, fontWeight: 700, cursor: "pointer", fontFamily: "inherit",
                   }}>{ins.cta}</button>
                 </div>
               ))}
@@ -445,13 +403,12 @@ export function DashboardContent() {
                   onClick={() => router.push(a.href)}
                   style={{
                     display: "flex", alignItems: "center", gap: 8,
-                    padding: "10px 12px", background: PAPER,
-                    border: "none", borderRadius: 10, cursor: "pointer",
+                    padding: "11px 14px", background: PAPER,
+                    border: "none", borderRadius: 999, cursor: "pointer",
                     fontFamily: "inherit", fontSize: 13, fontWeight: 600, color: INK,
-                    transition: "background 0.15s",
                   }}
                 >
-                  <a.icon size={14} color={ROSE_DEEP} />
+                  <a.icon size={14} color={ROSE} />
                   {a.label}
                 </button>
               ))}
@@ -460,20 +417,20 @@ export function DashboardContent() {
 
           {/* Properties count */}
           {!loading && (
-            <DashCard title="Mes logements" sub={`${activeProps} actifs`} action={
-              <button onClick={() => router.push("/properties")} style={{ background: "transparent", border: "none", cursor: "pointer", fontFamily: "inherit", fontSize: 11, fontWeight: 700, color: ROSE_DEEP }}>
+            <DashCard title="Mes logements" sub={`${activeProps} actif${activeProps > 1 ? "s" : ""}`} action={
+              <button onClick={() => router.push("/properties")} style={{ background: "transparent", border: "none", cursor: "pointer", fontFamily: "inherit", fontSize: 14, fontWeight: 600, color: ROSE }}>
                 Tout voir →
               </button>
             }>
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 16, padding: "8px 0" }}>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 20, padding: "8px 0" }}>
                 <div style={{ textAlign: "center" }}>
-                  <div style={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", fontWeight: 800, fontSize: 40, color: INK, letterSpacing: "-0.02em" }}>{activeProps}</div>
-                  <div style={{ fontFamily: "'JetBrains Mono', ui-monospace, monospace", fontSize: 10, color: INK_SOFT }}>LOGEMENTS</div>
+                  <div style={{ fontWeight: 700, fontSize: 40, color: INK }}>{activeProps}</div>
+                  <div style={{ fontSize: 12, fontWeight: 600, color: INK_SOFT, textTransform: "uppercase" }}>Logements</div>
                 </div>
-                <div style={{ width: 1, height: 48, background: "rgba(0,0,0,0.08)" }} />
+                <div style={{ width: 1, height: 48, background: CARD_BORDER }} />
                 <div style={{ textAlign: "center" }}>
-                  <div style={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", fontWeight: 800, fontSize: 40, color: ROSE_DEEP, letterSpacing: "-0.02em" }}>{occ}%</div>
-                  <div style={{ fontFamily: "'JetBrains Mono', ui-monospace, monospace", fontSize: 10, color: INK_SOFT }}>OCCUPATION</div>
+                  <div style={{ fontWeight: 700, fontSize: 40, color: ROSE }}>{occ}%</div>
+                  <div style={{ fontSize: 12, fontWeight: 600, color: INK_SOFT, textTransform: "uppercase" }}>Occupation</div>
                 </div>
               </div>
             </DashCard>

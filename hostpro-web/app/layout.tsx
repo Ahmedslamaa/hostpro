@@ -1,13 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import { Plus_Jakarta_Sans } from "next/font/google";
+import { Figtree } from "next/font/google";
 import { CookieBanner } from "@/components/ui/CookieBanner";
 import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
 import { PWAInstallPrompt } from "@/components/PWAInstallPrompt";
 import "./globals.css";
 
-const font = Plus_Jakarta_Sans({
+// Police unique de la plateforme — Figtree (Google Font, licence OFL).
+const font = Figtree({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+  weight: ["300", "400", "500", "600", "700", "800"],
   display: "swap",
 });
 
@@ -16,8 +17,8 @@ const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "https://hostpro-web-phi.verc
 // ── Viewport (separate export required in Next.js 14) ─────────────────────────
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#1A0E12" },
-    { media: "(prefers-color-scheme: dark)",  color: "#1A0E12" },
+    { media: "(prefers-color-scheme: light)", color: "#5C0A22" },
+    { media: "(prefers-color-scheme: dark)",  color: "#5C0A22" },
   ],
   width: "device-width",
   initialScale: 1,
@@ -43,24 +44,24 @@ export const metadata: Metadata = {
   // ── Icons ──────────────────────────────────────────────────────────────────
   icons: {
     icon: [
-      { url: "/icon-16.png",  sizes: "16x16",  type: "image/png" },
-      { url: "/icon-32.png",  sizes: "32x32",  type: "image/png" },
-      { url: "/icon-48.png",  sizes: "48x48",  type: "image/png" },
-      { url: "/icon-96.png",  sizes: "96x96",  type: "image/png" },
-      { url: "/icon-192.png", sizes: "192x192",type: "image/png" },
-      { url: "/icon-512.png", sizes: "512x512",type: "image/png" },
+      { url: "/icon-16.png?v=4",  sizes: "16x16",  type: "image/png" },
+      { url: "/icon-32.png?v=4",  sizes: "32x32",  type: "image/png" },
+      { url: "/icon-48.png?v=4",  sizes: "48x48",  type: "image/png" },
+      { url: "/icon-96.png?v=4",  sizes: "96x96",  type: "image/png" },
+      { url: "/icon-192.png?v=4", sizes: "192x192",type: "image/png" },
+      { url: "/icon-512.png?v=4", sizes: "512x512",type: "image/png" },
     ],
-    shortcut: "/favicon.ico",
+    shortcut: "/favicon.ico?v=4",
     apple: [
-      { url: "/icon-180.png",  sizes: "180x180",  type: "image/png" },
-      { url: "/icon-167.png",  sizes: "167x167",  type: "image/png" },
-      { url: "/icon-152.png",  sizes: "152x152",  type: "image/png" },
-      { url: "/icon-144.png",  sizes: "144x144",  type: "image/png" },
-      { url: "/icon-128.png",  sizes: "128x128",  type: "image/png" },
-      { url: "/icon-96.png",   sizes: "96x96",    type: "image/png" },
+      { url: "/icon-180.png?v=4",  sizes: "180x180",  type: "image/png" },
+      { url: "/icon-167.png?v=4",  sizes: "167x167",  type: "image/png" },
+      { url: "/icon-152.png?v=4",  sizes: "152x152",  type: "image/png" },
+      { url: "/icon-144.png?v=4",  sizes: "144x144",  type: "image/png" },
+      { url: "/icon-128.png?v=4",  sizes: "128x128",  type: "image/png" },
+      { url: "/icon-96.png?v=4",   sizes: "96x96",    type: "image/png" },
     ],
     other: [
-      { rel: "mask-icon", url: "/icon-maskable-192.png", color: "#1A0E12" },
+      { rel: "mask-icon", url: "/icon-maskable-192.png?v=4", color: "#BC0046" },
     ],
   },
 
@@ -102,7 +103,7 @@ export const metadata: Metadata = {
   // ── MS Tiles ───────────────────────────────────────────────────────────────
   other: {
     "mobile-web-app-capable":           "yes",
-    "msapplication-TileColor":          "#1A0E12",
+    "msapplication-TileColor":          "#5C0A22",
     "msapplication-TileImage":          "/icon-144.png",
     "msapplication-config":             "/browserconfig.xml",
     "msapplication-tap-highlight":      "no",
@@ -119,8 +120,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
       </head>
-      <body className={`${font.className} bg-neutral-50 text-neutral-900 antialiased`}
-            style={{ WebkitTapHighlightColor: "transparent" }}>
+      <body className={`${font.className} antialiased`}
+            style={{ WebkitTapHighlightColor: "transparent", ["--font-body" as string]: font.style.fontFamily, color: "var(--hp-text)", background: "var(--hp-bg-app)" }}>
         <ServiceWorkerRegister />
         {children}
         <PWAInstallPrompt />

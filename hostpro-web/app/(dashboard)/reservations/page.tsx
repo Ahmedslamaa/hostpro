@@ -4,21 +4,21 @@ import Link from "next/link";
 import { formatDate, formatCurrency, sourceLabel } from "@/lib/utils";
 import { Plus, Search, Eye, ChevronLeft, ChevronRight, RefreshCw, AlertCircle } from "lucide-react";
 
-const INK = "#1A0E12";
-const INK_SOFT = "#6B5A60";
-const ROSE = "#E02060";
-const PAPER = "#F4F2F0";
+const INK = "#2A0E1B";
+const INK_SOFT = "#8A6B76";
+const ROSE = "#C51950";
+const PAPER = "#F5EAEC";
 
 const STATUS_CONFIG: Record<string, { label: string; style: React.CSSProperties }> = {
   confirmed: { label: "Confirmée",  style: { background: "rgba(27,122,74,0.1)",    color: "#1B7A4A" } },
-  pending:   { label: "En attente", style: { background: "rgba(192,160,96,0.15)",   color: "#C0A060" } },
-  cancelled: { label: "Annulée",    style: { background: "rgba(192,0,64,0.1)",      color: "#C00040" } },
+  pending:   { label: "En attente", style: { background: "rgba(192,160,96,0.15)",   color: "#BE8A2F" } },
+  cancelled: { label: "Annulée",    style: { background: "rgba(192,0,64,0.1)",      color: "#96123B" } },
   completed: { label: "Terminée",   style: { background: "rgba(26,14,18,0.06)",     color: INK_SOFT  } },
   no_show:   { label: "No-show",    style: { background: "rgba(26,14,18,0.06)",     color: INK_SOFT  } },
 };
 
 const SOURCE_CONFIG: Record<string, { label: string; style: React.CSSProperties }> = {
-  airbnb:  { label: "Airbnb",   style: { background: "rgba(224,32,96,0.08)",  color: "#C00040" } },
+  airbnb:  { label: "Airbnb",   style: { background: "rgba(224,32,96,0.08)",  color: "#96123B" } },
   booking: { label: "Booking",  style: { background: "rgba(59,130,246,0.1)",  color: "#1d4ed8" } },
   manual:  { label: "Direct",   style: { background: "rgba(27,122,74,0.1)",   color: "#1B7A4A" } },
   direct:  { label: "Direct",   style: { background: "rgba(27,122,74,0.1)",   color: "#1B7A4A" } },
@@ -107,7 +107,7 @@ export default function ReservationsPage() {
   });
 
   const monoLabel: React.CSSProperties = {
-    fontFamily: "'JetBrains Mono', ui-monospace, monospace",
+    fontFamily: "var(--font-body)",
     fontSize: 10, color: INK_SOFT, letterSpacing: "0.15em", textTransform: "uppercase" as const,
   };
 
@@ -135,7 +135,7 @@ export default function ReservationsPage() {
             href="/reservations/new"
             style={{
               display: "flex", alignItems: "center", gap: 8,
-              background: INK, color: "#F4F2F0",
+              background: INK, color: "#F5EAEC",
               borderRadius: 12, padding: "10px 18px",
               fontWeight: 700, fontSize: 13, textDecoration: "none",
             }}
@@ -151,11 +151,11 @@ export default function ReservationsPage() {
         <div style={{
           display: "flex", alignItems: "center", gap: 12,
           background: "rgba(192,0,64,0.06)", border: "1px solid rgba(192,0,64,0.2)",
-          color: "#C00040", borderRadius: 12, padding: "12px 16px", marginBottom: 20, fontSize: 13,
+          color: "#96123B", borderRadius: 12, padding: "12px 16px", marginBottom: 20, fontSize: 13,
         }}>
           <AlertCircle size={14} style={{ flexShrink: 0 }} />
           {error}
-          <button onClick={load} style={{ marginLeft: "auto", color: "#C00040", textDecoration: "underline", fontSize: 11, background: "none", border: "none", cursor: "pointer" }}>Réessayer</button>
+          <button onClick={load} style={{ marginLeft: "auto", color: "#96123B", textDecoration: "underline", fontSize: 11, background: "none", border: "none", cursor: "pointer" }}>Réessayer</button>
         </div>
       )}
 
@@ -186,7 +186,7 @@ export default function ReservationsPage() {
               padding: "8px 14px", borderRadius: 10, fontSize: 13, fontWeight: 600,
               border: "none", cursor: "pointer",
               background: statusFilter === value ? INK : "transparent",
-              color: statusFilter === value ? "#F4F2F0" : INK_SOFT,
+              color: statusFilter === value ? "#F5EAEC" : INK_SOFT,
               display: "flex", alignItems: "center", gap: 6,
             }}
           >
@@ -221,7 +221,7 @@ export default function ReservationsPage() {
 
       {/* Table */}
       {loading ? (
-        <div style={{ background: "white", borderRadius: 18, border: "1px solid rgba(0,0,0,0.05)", overflow: "hidden", boxShadow: "0 2px 8px rgba(0,0,0,0.04)" }}>
+        <div className="hp-stat-card" style={{ background: "white", borderRadius: 18, border: "1px solid rgba(0,0,0,0.05)", overflow: "hidden", boxShadow: "0 2px 8px rgba(0,0,0,0.04)" }}>
           <div className="p-6 space-y-3">
             {[...Array(5)].map((_, i) => (
               <div key={i} className="h-12 animate-pulse" style={{ background: PAPER, borderRadius: 10 }} />
@@ -229,7 +229,7 @@ export default function ReservationsPage() {
           </div>
         </div>
       ) : (
-        <div style={{ background: "white", borderRadius: 18, border: "1px solid rgba(0,0,0,0.05)", overflow: "hidden", boxShadow: "0 2px 8px rgba(0,0,0,0.04)" }}>
+        <div className="hp-stat-card" style={{ background: "white", borderRadius: 18, border: "1px solid rgba(0,0,0,0.05)", overflow: "hidden", boxShadow: "0 2px 8px rgba(0,0,0,0.04)" }}>
           <table className="w-full text-sm">
             <thead>
               <tr style={{ background: PAPER, borderBottom: "1px solid rgba(0,0,0,0.06)" }}>
@@ -268,7 +268,7 @@ export default function ReservationsPage() {
                           }}>
                             <span style={{
                               fontSize: 11, fontWeight: 800,
-                              color: isBlocked ? INK_SOFT : "#C00040",
+                              color: isBlocked ? INK_SOFT : "#96123B",
                             }}>
                               {isBlocked ? "🔒" : guestDisplay[0]?.toUpperCase() ?? "?"}
                             </span>
@@ -280,7 +280,7 @@ export default function ReservationsPage() {
                             }}>
                               {guestDisplay}
                             </div>
-                            <div style={{ fontSize: 10, color: "rgba(0,0,0,0.2)", fontFamily: "'JetBrains Mono', monospace" }}>{r.reservation_code}</div>
+                            <div style={{ fontSize: 10, color: "rgba(0,0,0,0.2)", fontFamily: "var(--font-body)" }}>{r.reservation_code}</div>
                           </div>
                         </div>
                       </td>
@@ -355,7 +355,7 @@ export default function ReservationsPage() {
                       width: 32, height: 32, display: "flex", alignItems: "center", justifyContent: "center",
                       borderRadius: 8, fontSize: 13, fontWeight: 600, cursor: "pointer",
                       background: page === p ? INK : "white",
-                      color: page === p ? "#F4F2F0" : INK_SOFT,
+                      color: page === p ? "#F5EAEC" : INK_SOFT,
                       border: page === p ? "none" : "1px solid rgba(0,0,0,0.1)",
                     }}>
                     {p}

@@ -5,9 +5,9 @@ import { MoreVertical, Archive, CheckCircle, Inbox, Trash2 } from 'lucide-react'
 import { useMessagesStore } from '@/stores/messagesStore';
 import { api } from '@/lib/api';
 
-const INK  = "#1A0E12";
-const SOFT = "#6B5A60";
-const ROSE = "#E02060";
+const INK  = "#2A0E1B";
+const SOFT = "#8A6B76";
+const ROSE = "#C51950";
 
 interface MessageActionsProps {
   threadId: string;
@@ -87,7 +87,7 @@ export function MessageActions({ threadId, currentStatus = 'open' }: MessageActi
                   padding: '10px 14px',
                   display: 'flex', alignItems: 'center', gap: 10,
                   background: 'none', border: 'none', cursor: 'pointer',
-                  fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
+                  fontFamily: "var(--font-body)",
                   fontSize: 13, fontWeight: 500,
                   color: danger ? ROSE : INK,
                   transition: 'background 0.1s',

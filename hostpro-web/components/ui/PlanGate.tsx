@@ -42,11 +42,11 @@ export function PlanGate({
 
         {/* Overlay cadenas */}
         <div className="absolute inset-0 flex flex-col items-center justify-center bg-white/70 backdrop-blur-[1px]">
-          <div className="w-12 h-12 bg-[#FF5A5F]/10 border border-[#FF5A5F]/20 rounded-2xl flex items-center justify-center mb-2 group-hover:bg-[#FF5A5F]/20 transition-colors">
-            <Lock size={20} className="text-[#FF5A5F]" />
+          <div className="w-12 h-12 bg-[#C51950]/10 border border-[#C51950]/20 rounded-2xl flex items-center justify-center mb-2 group-hover:bg-[#C51950]/20 transition-colors">
+            <Lock size={20} className="text-[#C51950]" />
           </div>
-          <p className="text-[#222222] font-semibold text-sm">Fonctionnalité verrouillée</p>
-          <p className="text-[#717171] text-xs mt-0.5">Cliquez pour voir les plans</p>
+          <p className="text-[#2A0E1B] font-semibold text-sm">Fonctionnalité verrouillée</p>
+          <p className="text-[#8A6B76] text-xs mt-0.5">Cliquez pour voir les plans</p>
         </div>
       </div>
 
@@ -88,8 +88,8 @@ export function PlanBadge({ feature, className }: PlanBadgeProps) {
     <span className={cn(
       "text-[9px] font-black px-1.5 py-0.5 rounded-full",
       label === "Enterprise"
-        ? "bg-[#222222] text-white"
-        : "bg-[#FF5A5F] text-white",
+        ? "bg-[#2A0E1B] text-white"
+        : "bg-[#C51950] text-white",
       className,
     )}>
       {label}

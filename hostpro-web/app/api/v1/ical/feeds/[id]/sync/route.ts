@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getAuthFromRequest } from "@/lib/auth-server";
 import { parseICS } from "@/lib/ical";
+import { requireWrite } from "@/lib/api-guard";
 
 const FETCH_TIMEOUT_MS = 10_000;
 
@@ -18,8 +19,9 @@ const FETCH_TIMEOUT_MS = 10_000;
  * disparu du flux (ex: annulation côté plateforme) — à vérifier manuellement.
  */
 export async function POST(req: NextRequest, { params }: { params: { id: string } }) {
-  const auth = getAuthFromRequest(req);
-  if (!auth) return NextResponse.json({ error: "Non authentifié" }, { status: 401 });
+  const w = await requireWrite(req);
+  if (w instanceof NextResponse) return w;
+  const auth = w.auth;
 
   const feed = await db.icalFeed.findUnique({
     where: { id: params.id },

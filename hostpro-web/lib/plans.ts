@@ -1,7 +1,7 @@
 // ── Miroir exact de app/core/plans.py ─────────────────────────────────────
 // Source de vérité côté frontend pour l'affichage et le pré-contrôle UI.
 
-export type PlanId = "trial" | "starter" | "pro" | "enterprise";
+export type PlanId = "trial" | "starter" | "pro" | "enterprise" | "expired";
 
 export interface PlanFeatures {
   // Limites
@@ -31,6 +31,9 @@ export interface PlanDefinition {
   highlight?: boolean;    // plan mis en avant
   features: PlanFeatures;
 }
+
+/** Durée de l'essai gratuit, comptée depuis la création du compte. */
+export const TRIAL_DAYS = 14;
 
 export const PLANS: Record<PlanId, PlanDefinition> = {
   trial: {
@@ -97,7 +100,7 @@ export const PLANS: Record<PlanId, PlanDefinition> = {
       api_access:          false,
       white_label:         false,
       priority_support:    false,
-      multi_currency:      true,
+      multi_currency:      false,
     },
   },
   enterprise: {
@@ -117,18 +120,46 @@ export const PLANS: Record<PlanId, PlanDefinition> = {
       advanced_analytics:  true,
       accounting:          true,
       automation:          true,
-      api_access:          true,
-      white_label:         true,
+      api_access:          false,
+      white_label:         false,
       priority_support:    true,
-      multi_currency:      true,
+      multi_currency:      false,
     },
+  },
+  // Essai terminé ou abonnement inactif : consultation seule, aucune création.
+  expired: {
+  id: "expired",
+  name: "Accès suspendu",
+  price: 0,
+  description: "Essai terminé ou abonnement inactif",
+  features: {
+    properties_limit: 0, team_members_limit: 0, ical_feeds_limit: 0,
+    reservations_export: false, channel_manager: false, ai_pricing: false, ai_assistant: false,
+    advanced_analytics: false, accounting: false, automation: false, api_access: false,
+    white_label: false, priority_support: false, multi_currency: false,
+  },
   },
 };
 
 // ── Helpers ────────────────────────────────────────────────────────────────
 
+/** Date de fin d'essai d'un compte (création + TRIAL_DAYS). */
+export function trialEndsAt(createdAt: Date | string): Date {
+  return new Date(new Date(createdAt).getTime() + TRIAL_DAYS * 24 * 60 * 60 * 1000);
+}
+
+/**
+ * Plan réellement applicable : un essai dépassé devient "expired".
+ * À utiliser partout où l'on décide d'un accès (serveur comme interface).
+ */
+export function effectivePlan(plan: string | null | undefined, createdAt: Date | string | null | undefined): PlanId {
+  const p = (plan && plan in PLANS ? plan : "expired") as PlanId;
+  if (p === "trial" && createdAt && Date.now() > trialEndsAt(createdAt).getTime()) return "expired";
+  return p;
+}
+
 export function getPlan(id: string): PlanDefinition {
-  return PLANS[id as PlanId] ?? PLANS.trial;
+  return PLANS[id as PlanId] ?? PLANS.expired;
 }
 
 export function hasFeature(plan: string, feature: keyof PlanFeatures): boolean {
@@ -147,6 +178,7 @@ export function formatLimit(limit: number): string {
 
 /** Retourne le plan suivant (pour l'affichage "passer à Pro") */
 export function nextPlan(current: string): PlanDefinition | null {
+  if (current === "expired") return PLANS.starter;
   const order: PlanId[] = ["trial", "starter", "pro", "enterprise"];
   const idx = order.indexOf(current as PlanId);
   if (idx === -1 || idx >= order.length - 1) return null;

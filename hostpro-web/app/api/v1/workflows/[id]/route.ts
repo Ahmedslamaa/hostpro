@@ -5,7 +5,7 @@ import { db } from "@/lib/db";
 import { requireFeature } from "@/lib/api-guard";
 
 export async function PATCH(req: NextRequest, { params }: { params: { id: string } }) {
-  const guard = await requireFeature(req, "automation", { minRole: "manager" });
+  const guard = await requireFeature(req, "automation", { minRole: "manager", write: true });
   if (guard instanceof NextResponse) return guard;
   const { tenantId } = guard;
 
@@ -21,7 +21,7 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
 }
 
 export async function DELETE(req: NextRequest, { params }: { params: { id: string } }) {
-  const guard = await requireFeature(req, "automation", { minRole: "manager" });
+  const guard = await requireFeature(req, "automation", { minRole: "manager", write: true });
   if (guard instanceof NextResponse) return guard;
   const { tenantId } = guard;
 

@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { TrendingUp, TrendingDown, Home, Calendar, Euro, Moon, BarChart2, RefreshCw } from "lucide-react";
 import { formatCurrency } from "@/lib/utils";
+import { PlanGate } from "@/components/ui/PlanGate";
 
 const INK = "#2A0E1B";
 const INK_SOFT = "#8A6B76";
@@ -51,7 +52,7 @@ function KpiCard({ label, value, sub, icon: Icon, up }: { label: string; value: 
   );
 }
 
-export default function AnalyticsPage() {
+function AnalyticsContent() {
   const [period, setPeriod]       = useState<Period>("Ce mois");
   const [kpis, setKpis]           = useState<any>(null);
   const [revenue, setRevenue]     = useState<any[]>([]);
@@ -247,5 +248,15 @@ export default function AnalyticsPage() {
         </>
       )}
     </div>
+  );
+}
+
+// Réservé aux offres incluant les analytics avancées (Pro et plus).
+export default function AnalyticsPage() {
+  return (
+    <PlanGate feature="advanced_analytics" upgradeTitle="Analytics avancées"
+      upgradeDescription="Suivez vos revenus, votre taux d'occupation et vos tendances avec l'offre Pro.">
+      <AnalyticsContent />
+    </PlanGate>
   );
 }

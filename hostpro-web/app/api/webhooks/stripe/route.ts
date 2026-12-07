@@ -85,9 +85,9 @@ export async function POST(req: NextRequest) {
                 : null,
               // Abonnement actif avec un price reconnu → aligne le plan dessus
               // (gère les changements de plan via le portail client Stripe).
-              // Sinon (annulé, impayé, price inconnu) → repli sur Starter,
-              // jamais sur un plan premium par défaut.
-              plan: isActive ? (resolvedPlan ?? undefined) : "starter",
+              // Sinon (annulé, impayé, price inconnu) → accès suspendu
+              // (lecture seule), jamais un plan payant offert.
+              plan: isActive ? (resolvedPlan ?? undefined) : "expired",
             },
           });
         }

@@ -24,11 +24,12 @@ interface AuthState {
  * appels API réels restaient correctement bloqués côté serveur par
  * `requireFeature`/`requireWithinLimit`, qui relisent le plan en base — ce n'était
  * donc pas une brèche de sécurité, mais un affichage totalement faux). */
-function syncSubscription(user: (User & { plan?: string; stripe_status?: string | null }) | null) {
+function syncSubscription(user: (User & { plan?: string; stripe_status?: string | null; trial_end?: string | null }) | null) {
   if (typeof window === "undefined") return;
   import("@/stores/subscriptionStore").then(({ useSubscriptionStore }) => {
     if (user?.plan) {
       useSubscriptionStore.getState().setFromPlan(user.plan, user.stripe_status ?? "trialing");
+      useSubscriptionStore.getState().setSubscription({ trial_end: user.trial_end ?? null });
     } else {
       useSubscriptionStore.getState().reset();
     }

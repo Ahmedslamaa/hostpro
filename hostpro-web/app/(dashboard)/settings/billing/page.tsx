@@ -20,6 +20,7 @@ const PLAN_ICONS: Record<PlanId, LucideIcon> = {
   starter:    Star,
   pro:        Crown,
   enterprise: Building2,
+  expired:    Lock,
 };
 
 const PLAN_COLORS: Record<PlanId, { bg: string; iconBg: string; iconColor: string; border: string }> = {
@@ -27,22 +28,19 @@ const PLAN_COLORS: Record<PlanId, { bg: string; iconBg: string; iconColor: strin
   starter:    { bg: "rgba(59,130,246,0.05)",    iconBg: "rgba(59,130,246,0.12)", iconColor: "#1d4ed8", border: "rgba(59,130,246,0.2)" },
   pro:        { bg: "rgba(224,32,96,0.04)",     iconBg: "rgba(224,32,96,0.12)", iconColor: ROSE,      border: "rgba(224,32,96,0.25)" },
   enterprise: { bg: "rgba(26,14,18,0.04)",      iconBg: INK,                    iconColor: "#F5EAEC", border: "rgba(26,14,18,0.2)" },
+  expired:    { bg: PAPER,                      iconBg: "rgba(26,14,18,0.08)",   iconColor: INK_SOFT,  border: "rgba(0,0,0,0.08)" },
 };
 
 const FEATURES_TABLE = [
   { key: "properties_limit",    label: "Propriétés",          isLimit: true  },
   { key: "team_members_limit",  label: "Membres d'équipe",    isLimit: true  },
-  { key: "ical_feeds_limit",    label: "Connexions iCal/propriété", isLimit: true },
+  { key: "ical_feeds_limit",    label: "Calendriers synchronisés / logement", isLimit: true },
   { key: "channel_manager",     label: "Channel Manager",     isLimit: false },
   { key: "automation",          label: "Automatisation",      isLimit: false },
-  { key: "reservations_export", label: "Export réservations", isLimit: false },
   { key: "ai_pricing",          label: "Tarification IA",     isLimit: false },
   { key: "ai_assistant",        label: "Assistant IA",        isLimit: false },
   { key: "advanced_analytics",  label: "Analytics avancées",  isLimit: false },
   { key: "accounting",          label: "Comptabilité",        isLimit: false },
-  { key: "multi_currency",      label: "Multi-devises",       isLimit: false },
-  { key: "api_access",          label: "Accès API",           isLimit: false },
-  { key: "white_label",         label: "White Label",         isLimit: false },
   { key: "priority_support",    label: "Support prioritaire", isLimit: false },
 ];
 

@@ -75,7 +75,7 @@ export function Sidebar({ mobile = false }: { mobile?: boolean } = {}) {
   const pathname  = usePathname();
   const router    = useRouter();
   const { user, logout } = useAuthStore();
-  const { can, plan, isTrialing } = useSubscriptionStore();
+  const { can, plan, isTrialing, loaded } = useSubscriptionStore();
 
   const [upgradeModal, setUpgradeModal] = useState<{ open: boolean; feature?: keyof PlanFeatures }>({ open: false });
   const [collapsed, setCollapsed] = useState(false);
@@ -160,9 +160,9 @@ export function Sidebar({ mobile = false }: { mobile?: boolean } = {}) {
                   fontWeight: 700, padding: "3px 10px", borderRadius: 999, fontSize: 11,
                   color: "#5C0A22", background: "#F0CA6C",
                 }}>
-                  {planDef.name.toUpperCase()}
+                  {loaded ? planDef.name.toUpperCase() : "…"}
                 </span>
-                {isTrialing() && <span style={{ fontWeight: 600, fontSize: 12, color: "#BE8A2F" }}>Essai</span>}
+                {loaded && isTrialing() && <span style={{ fontWeight: 600, fontSize: 12, color: "#BE8A2F" }}>Essai</span>}
               </div>
               <button
                 onClick={() => router.push("/settings/billing")}

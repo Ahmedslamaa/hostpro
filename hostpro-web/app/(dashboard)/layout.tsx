@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { useAuthStore } from "@/stores/authStore";
 import { VerifyEmailBanner } from "@/components/ui/VerifyEmailBanner";
+import { PlanBanner } from "@/components/ui/PlanBanner";
 import { cn } from "@/lib/utils";
 
 const PAGE_TITLES: Record<string, string> = {
@@ -54,6 +55,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const [readNotifs, setReadNotifs] = useState<Set<string>>(new Set());
   const [alerts, setAlerts] = useState<any[]>([]);
   const [emailVerified, setEmailVerified] = useState(true); // optimiste : pas de flash de bannière
+  const [account, setAccount] = useState<{ plan?: string; trial_end?: string | null; is_demo?: boolean }>({});
 
   const notifRef = useRef<HTMLDivElement>(null);
   const profileRef = useRef<HTMLDivElement>(null);
@@ -80,6 +82,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           if (!cancelled) {
             setAuth(r.data, undefined, undefined, r.data.tenant_id);
             setEmailVerified(r.data.email_verified !== false);
+            setAccount({ plan: r.data.plan, trial_end: r.data.trial_end, is_demo: r.data.is_demo });
           }
         })
         .catch(() => {
@@ -327,7 +330,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         </header>
 
         {/* Bannière de vérification email (non bloquante) */}
-        <VerifyEmailBanner visible={!emailVerified} />
+        <PlanBanner plan={account.plan} trialEnd={account.trial_end} isDemo={account.is_demo} />
+        <VerifyEmailBanner visible={!emailVerified && !account.is_demo} />
 
         {/* ── Page content ── */}
         <main className="hp-app flex-1 overflow-auto" style={{ padding: "0" }}>

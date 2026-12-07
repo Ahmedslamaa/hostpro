@@ -2,10 +2,12 @@ export const dynamic = "force-dynamic";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getAuthFromRequest } from "@/lib/auth-server";
+import { requireWrite } from "@/lib/api-guard";
 
 export async function DELETE(req: NextRequest, { params }: { params: { id: string } }) {
-  const auth = getAuthFromRequest(req);
-  if (!auth) return NextResponse.json({ error: "Non authentifié" }, { status: 401 });
+  const w = await requireWrite(req);
+  if (w instanceof NextResponse) return w;
+  const auth = w.auth;
 
   const feed = await db.icalFeed.findUnique({
     where: { id: params.id },
@@ -39,8 +41,9 @@ export async function GET(req: NextRequest, { params }: { params: { id: string }
 }
 
 export async function PATCH(req: NextRequest, { params }: { params: { id: string } }) {
-  const auth = getAuthFromRequest(req);
-  if (!auth) return NextResponse.json({ error: "Non authentifié" }, { status: 401 });
+  const w = await requireWrite(req);
+  if (w instanceof NextResponse) return w;
+  const auth = w.auth;
 
   const feed = await db.icalFeed.findUnique({
     where: { id: params.id },

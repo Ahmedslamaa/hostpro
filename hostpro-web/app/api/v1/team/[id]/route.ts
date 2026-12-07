@@ -3,10 +3,12 @@ export const dynamic = "force-dynamic";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getAuthFromRequest, getTenantId } from "@/lib/auth-server";
+import { requireWrite } from "@/lib/api-guard";
 
 export async function PATCH(req: NextRequest, { params }: { params: { id: string } }) {
-  const auth = getAuthFromRequest(req);
-  if (!auth || auth.role !== "admin") return NextResponse.json({ error: "Accès refusé" }, { status: 403 });
+  const w = await requireWrite(req, { minRole: "admin" });
+  if (w instanceof NextResponse) return w;
+  const auth = w.auth;
   const tenantId = getTenantId(req, auth);
 
   // Anti-IDOR / anti-escalade : le membre ciblé doit appartenir au même tenant
@@ -35,8 +37,9 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
 }
 
 export async function DELETE(req: NextRequest, { params }: { params: { id: string } }) {
-  const auth = getAuthFromRequest(req);
-  if (!auth || auth.role !== "admin") return NextResponse.json({ error: "Accès refusé" }, { status: 403 });
+  const w = await requireWrite(req, { minRole: "admin" });
+  if (w instanceof NextResponse) return w;
+  const auth = w.auth;
   const tenantId = getTenantId(req, auth);
 
   const existing = await db.userTenant.findFirst({ where: { id: params.id, tenant_id: tenantId } });

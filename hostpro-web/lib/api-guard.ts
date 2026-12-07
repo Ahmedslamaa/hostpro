@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getAuthFromRequest, JwtPayload } from "./auth-server";
 import { db } from "./db";
 import { z, ZodSchema } from "zod";
-import { hasFeature, getLimit, type PlanFeatures } from "./plans";
+import { hasFeature, getLimit, effectivePlan, type PlanFeatures } from "./plans";
 
 export type Role = "admin" | "manager" | "viewer";
 const ROLE_RANK: Record<Role, number> = { admin: 3, manager: 2, viewer: 1 };
@@ -18,6 +18,30 @@ interface GuardOptions {
   minRole?: Role;
   /** If true, checks that the tenant is active in DB (costs one query). Default: false */
   checkTenant?: boolean;
+  /**
+   * Route qui modifie des données : refuse les comptes de démonstration
+   * (publics) et les comptes dont l'essai/abonnement est terminé (lecture seule).
+   */
+  write?: boolean;
+}
+
+/**
+ * Comptes de démonstration publics : consultation seule.
+ * Exception : demo.enterprise@hostpro.fr reste modifiable (démonstration complète,
+ * ex. présentation jury). Ses données peuvent donc être modifiées par tout visiteur.
+ */
+const WRITABLE_DEMO = /^demo\.enterprise@hostpro\.fr$/i;
+export function isDemoAccount(email: string | undefined | null): boolean {
+  return !!email && /^demo(\.[a-z]+)?@hostpro\.fr$/i.test(email) && !WRITABLE_DEMO.test(email);
+}
+
+/** Plan applicable au tenant, lu en base (jamais depuis le JWT). */
+export async function getTenantPlan(tenantId: string): Promise<string> {
+  const tenant = await db.tenant.findUnique({
+    where: { id: tenantId },
+    select: { plan: true, created_at: true },
+  });
+  return effectivePlan(tenant?.plan, tenant?.created_at);
 }
 
 /**
@@ -32,7 +56,7 @@ export async function requireAuth(
   req: NextRequest,
   opts: GuardOptions = {}
 ): Promise<GuardContext | NextResponse> {
-  const { minRole = "viewer", checkTenant = false } = opts;
+  const { minRole = "viewer", checkTenant = false, write = false } = opts;
 
   const auth = getAuthFromRequest(req);
   if (!auth) {
@@ -61,9 +85,33 @@ export async function requireAuth(
     }
   }
 
+  if (write) {
+    if (isDemoAccount(auth.email)) {
+      return NextResponse.json(
+        { error: "Compte de démonstration : consultation uniquement. Créez votre compte pour modifier vos données.", demo: true },
+        { status: 403 }
+      );
+    }
+    if ((await getTenantPlan(tenantId)) === "expired") {
+      return NextResponse.json(
+        { error: "Votre essai ou abonnement est terminé : vos données restent consultables. Choisissez une offre pour continuer.", upgrade_required: true, expired: true },
+        { status: 403 }
+      );
+    }
+  }
+
   const requestId = req.headers.get("x-request-id") ?? crypto.randomUUID();
 
   return { auth, tenantId, requestId };
+}
+
+/**
+ * Raccourci pour toute route qui crée, modifie ou supprime :
+ * rôle Gestionnaire minimum (le rôle Lecteur reste en lecture seule),
+ * pas de compte démo, pas d'essai/abonnement expiré.
+ */
+export function requireWrite(req: NextRequest, opts: GuardOptions = {}) {
+  return requireAuth(req, { minRole: "manager", ...opts, write: true });
 }
 
 /**
@@ -122,11 +170,7 @@ export async function requireFeature(
   const guard = await requireAuth(req, opts);
   if (guard instanceof NextResponse) return guard;
 
-  const tenant = await db.tenant.findUnique({
-    where: { id: guard.tenantId },
-    select: { plan: true },
-  });
-  const plan = tenant?.plan ?? "trial";
+  const plan = await getTenantPlan(guard.tenantId);
 
   if (!hasFeature(plan, feature)) {
     return NextResponse.json(
@@ -158,14 +202,10 @@ export async function requireWithinLimit(
   countCurrent: (tenantId: string) => Promise<number>,
   opts: GuardOptions = {}
 ): Promise<GuardContext | NextResponse> {
-  const guard = await requireAuth(req, opts);
+  const guard = await requireAuth(req, { minRole: "manager", ...opts, write: true });
   if (guard instanceof NextResponse) return guard;
 
-  const tenant = await db.tenant.findUnique({
-    where: { id: guard.tenantId },
-    select: { plan: true },
-  });
-  const plan = tenant?.plan ?? "trial";
+  const plan = await getTenantPlan(guard.tenantId);
   const limit = getLimit(plan, limitKey);
 
   if (limit !== -1) {

@@ -11,12 +11,14 @@ import { MessagingOrchestratorService } from '../services/messaging-orchestrator
 import { AirbnbMessagingService } from '../services/airbnb.service';
 import { BookingMessagingService } from '../services/booking.service';
 import { AbritelMessagingService } from '../services/abritel.service';
+import { requireWrite } from "@/lib/api-guard";
 
 export async function POST(req: NextRequest) {
   try {
     // SÉCURITÉ : tenant_id vient du JWT vérifié, jamais d'un header client.
-    const auth = getAuthFromRequest(req);
-    if (!auth) return NextResponse.json({ error: 'Non authentifié' }, { status: 401 });
+    const w = await requireWrite(req);
+    if (w instanceof NextResponse) return w;
+    const auth = w.auth;
     const tenantId = getTenantId(req, auth);
 
     // propertyId is optional — sync all if omitted

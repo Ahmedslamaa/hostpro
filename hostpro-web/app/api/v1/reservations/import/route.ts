@@ -2,7 +2,7 @@ export const dynamic = "force-dynamic";
 
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { requireAuth } from "@/lib/api-guard";
+import { requireAuth, requireWrite } from "@/lib/api-guard";
 
 const MAX_ROWS = 2000;
 
@@ -25,7 +25,7 @@ function parseCsv(text: string): Record<string, string>[] {
 }
 
 export async function POST(req: NextRequest) {
-  const guard = await requireAuth(req, { minRole: "manager" });
+  const guard = await requireWrite(req);
   if (guard instanceof NextResponse) return guard;
   const { tenantId } = guard;
 

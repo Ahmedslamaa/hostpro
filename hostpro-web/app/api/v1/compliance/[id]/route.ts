@@ -3,6 +3,7 @@ export const dynamic = "force-dynamic";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getAuthFromRequest, getTenantId } from "@/lib/auth-server";
+import { requireWrite } from "@/lib/api-guard";
 
 export async function GET(req: NextRequest, { params }: { params: { id: string } }) {
   const auth = getAuthFromRequest(req);
@@ -20,8 +21,9 @@ export async function GET(req: NextRequest, { params }: { params: { id: string }
 }
 
 export async function PATCH(req: NextRequest, { params }: { params: { id: string } }) {
-  const auth = getAuthFromRequest(req);
-  if (!auth) return NextResponse.json({ error: "Non authentifié" }, { status: 401 });
+  const w = await requireWrite(req);
+  if (w instanceof NextResponse) return w;
+  const auth = w.auth;
   const tenantId = getTenantId(req, auth);
 
   // Anti-IDOR : vérifier l'appartenance AVANT toute modification.

@@ -2,6 +2,8 @@ export const dynamic = "force-dynamic";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getAuthFromRequest } from "@/lib/auth-server";
+import { effectivePlan, trialEndsAt } from "@/lib/plans";
+import { isDemoAccount } from "@/lib/api-guard";
 
 export async function GET(req: NextRequest) {
   const auth = getAuthFromRequest(req);
@@ -23,8 +25,10 @@ export async function GET(req: NextRequest) {
     email_verified: user.email_verified_at != null,
     tenant_id: auth.tenant_id,
     role: auth.role,
-    plan: tenant?.plan ?? "starter",
-    stripe_status: tenant?.stripe_status ?? "trialing",
+    plan: effectivePlan(tenant?.plan, tenant?.created_at),
+    trial_end: tenant?.plan === "trial" && tenant.created_at ? trialEndsAt(tenant.created_at).toISOString() : null,
+    is_demo: isDemoAccount(user.email),
+    stripe_status: tenant?.stripe_status ?? (tenant?.plan === "trial" ? "trialing" : null),
     current_period_end: tenant?.stripe_current_period_end ?? null,
   });
 }
@@ -32,6 +36,10 @@ export async function GET(req: NextRequest) {
 export async function PATCH(req: NextRequest) {
   const auth = getAuthFromRequest(req);
   if (!auth) return NextResponse.json({ error: "Non authentifié" }, { status: 401 });
+
+  if (isDemoAccount(auth.email)) {
+    return NextResponse.json({ error: "Compte de démonstration : consultation uniquement." }, { status: 403 });
+  }
 
   const { full_name, avatar_url } = await req.json();
   const user = await db.user.update({

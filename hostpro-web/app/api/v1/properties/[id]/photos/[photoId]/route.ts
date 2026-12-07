@@ -2,7 +2,7 @@ export const dynamic = "force-dynamic";
 
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { requireAuth } from "@/lib/api-guard";
+import { requireAuth, requireWrite } from "@/lib/api-guard";
 import { getTenantId } from "@/lib/auth-server";
 import { isR2Configured, deleteFromR2, r2KeyFromUrl } from "@/lib/r2";
 import { unlink } from "fs/promises";
@@ -12,7 +12,7 @@ export async function DELETE(
   req: NextRequest,
   { params }: { params: { id: string; photoId: string } }
 ) {
-  const guard = await requireAuth(req, { minRole: "manager" });
+  const guard = await requireWrite(req);
   if (guard instanceof NextResponse) return guard;
   const { auth } = guard;
   const tenantId = getTenantId(req, auth);

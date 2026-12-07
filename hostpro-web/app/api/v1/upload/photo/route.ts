@@ -1,7 +1,7 @@
 export const dynamic = "force-dynamic";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { requireAuth } from "@/lib/api-guard";
+import { requireAuth, requireWrite } from "@/lib/api-guard";
 import { getTenantId } from "@/lib/auth-server";
 import { writeFile, mkdir } from "fs/promises";
 import path from "path";
@@ -16,7 +16,7 @@ const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/avif"];
 
 export async function POST(req: NextRequest) {
   // ── 1. Auth (rôle manager minimum pour modifier un logement) ──────────────
-  const guard = await requireAuth(req, { minRole: "manager" });
+  const guard = await requireWrite(req);
   if (guard instanceof NextResponse) return guard;
   const { auth } = guard;
   const tenantId = getTenantId(req, auth);

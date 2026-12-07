@@ -6,6 +6,7 @@ import { getAuthFromRequest, getTenantId } from "@/lib/auth-server";
 import { isR2Configured, deleteFromR2, r2KeyFromUrl } from "@/lib/r2";
 import { unlink } from "fs/promises";
 import path from "path";
+import { requireWrite } from "@/lib/api-guard";
 
 async function deletePhotoFile(url: string): Promise<void> {
   try {
@@ -22,9 +23,16 @@ async function deletePhotoFile(url: string): Promise<void> {
   }
 }
 
-async function guard(req: NextRequest, id: string) {
-  const auth = getAuthFromRequest(req);
-  if (!auth) return { error: NextResponse.json({ error: "Non authentifié" }, { status: 401 }) };
+async function guard(req: NextRequest, id: string, write = false) {
+  let auth;
+  if (write) {
+    const w = await requireWrite(req);
+    if (w instanceof NextResponse) return { error: w };
+    auth = w.auth;
+  } else {
+    auth = getAuthFromRequest(req);
+    if (!auth) return { error: NextResponse.json({ error: "Non authentifié" }, { status: 401 }) };
+  }
   const tenantId = getTenantId(req, auth);
   const property = await db.property.findFirst({ where: { id, tenant_id: tenantId } });
   if (!property) return { error: NextResponse.json({ error: "Propriété introuvable" }, { status: 404 }) };
@@ -49,7 +57,7 @@ export async function GET(req: NextRequest, { params }: { params: { id: string }
 }
 
 export async function PATCH(req: NextRequest, { params }: { params: { id: string } }) {
-  const g = await guard(req, params.id);
+  const g = await guard(req, params.id, true);
   if ("error" in g) return g.error;
 
   const data = await req.json();
@@ -78,7 +86,7 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
 }
 
 export async function DELETE(req: NextRequest, { params }: { params: { id: string } }) {
-  const g = await guard(req, params.id);
+  const g = await guard(req, params.id, true);
   if ("error" in g) return g.error;
 
   // Nettoie les fichiers de stockage AVANT la suppression DB — la cascade

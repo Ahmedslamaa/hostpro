@@ -11,14 +11,16 @@ import { MessagingOrchestratorService } from '../../../services/messaging-orches
 import { AirbnbMessagingService } from '../../../services/airbnb.service';
 import { BookingMessagingService } from '../../../services/booking.service';
 import { AbritelMessagingService } from '../../../services/abritel.service';
+import { requireWrite } from "@/lib/api-guard";
 
 export async function POST(req: NextRequest, { params }: { params: { id: string } }) {
   try {
     // SÉCURITÉ : tenant_id ET user_id doivent venir du JWT vérifié — les headers
     // x-tenant-id/x-user-id permettaient à quiconque d'envoyer un message en se
     // faisant passer pour n'importe quel hôte sur la conversation d'un autre tenant.
-    const auth = getAuthFromRequest(req);
-    if (!auth) return NextResponse.json({ error: 'Non authentifié' }, { status: 401 });
+    const w = await requireWrite(req);
+    if (w instanceof NextResponse) return w;
+    const auth = w.auth;
     const tenantId = getTenantId(req, auth);
     const userId = auth.sub;
 
@@ -108,8 +110,9 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
  */
 export async function PUT(req: NextRequest, { params }: { params: { id: string } }) {
   try {
-    const auth = getAuthFromRequest(req);
-    if (!auth) return NextResponse.json({ error: 'Non authentifié' }, { status: 401 });
+    const w = await requireWrite(req);
+    if (w instanceof NextResponse) return w;
+    const auth = w.auth;
     const tenantId = getTenantId(req, auth);
 
     // Récupérer le thread

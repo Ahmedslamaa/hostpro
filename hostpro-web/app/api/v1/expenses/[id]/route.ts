@@ -5,7 +5,7 @@ import { db } from "@/lib/db";
 import { requireFeature } from "@/lib/api-guard";
 
 export async function DELETE(req: NextRequest, { params }: { params: { id: string } }) {
-  const guard = await requireFeature(req, "accounting", { minRole: "manager" });
+  const guard = await requireFeature(req, "accounting", { minRole: "manager", write: true });
   if (guard instanceof NextResponse) return guard;
   const { tenantId } = guard;
 

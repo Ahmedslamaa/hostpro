@@ -33,7 +33,7 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const guard = await requireFeature(req, "ai_assistant");
+  const guard = await requireFeature(req, "ai_assistant", { write: true });
   if (guard instanceof NextResponse) return guard;
   const { tenantId } = guard;
 

@@ -81,7 +81,7 @@ export async function POST(req: NextRequest) {
         Date.now().toString(36);
 
       const tenant = await tx.tenant.create({
-        data: { name: tenantDisplayName ?? full_name ?? email, slug, plan: "starter" },
+        data: { name: tenantDisplayName ?? full_name ?? email, slug, plan: "trial" },
       });
 
       const user = await tx.user.create({

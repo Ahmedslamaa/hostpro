@@ -11,6 +11,8 @@ export interface SubscriptionState {
   properties_limit: number;
   team_members_limit: number;
   ical_feeds_limit: number;
+  /** Vrai une fois le plan réel chargé depuis l'API (évite d'afficher le plan par défaut). */
+  loaded: boolean;
 
   // Actions
   setSubscription: (data: Partial<SubscriptionState>) => void;
@@ -39,12 +41,13 @@ const DEFAULT: Omit<SubscriptionState, "setSubscription" | "setFromPlan" | "rese
   properties_limit: getPlan("trial").features.properties_limit,
   team_members_limit: getPlan("trial").features.team_members_limit,
   ical_feeds_limit: getPlan("trial").features.ical_feeds_limit,
+  loaded: false,
 };
 
 export const useSubscriptionStore = create<SubscriptionState>((set, get) => ({
   ...DEFAULT,
 
-  setSubscription: (data) => set((s) => ({ ...s, ...data })),
+  setSubscription: (data) => set((s) => ({ ...s, ...data, loaded: s.loaded || !!data.plan })),
 
   setFromPlan: (plan, status = "trialing") => {
     const def = getPlan(plan);
@@ -55,6 +58,7 @@ export const useSubscriptionStore = create<SubscriptionState>((set, get) => ({
       properties_limit: def.features.properties_limit,
       team_members_limit: def.features.team_members_limit,
       ical_feeds_limit: def.features.ical_feeds_limit,
+      loaded: true,
     });
   },
 
@@ -78,5 +82,5 @@ export const useSubscriptionStore = create<SubscriptionState>((set, get) => ({
   },
 
   isTrialing: () => get().status === "trialing",
-  isActive:   () => ["active", "trialing"].includes(get().status ?? ""),
+  isActive:   () => get().plan !== "expired" && ["active", "trialing"].includes(get().status ?? ""),
 }));

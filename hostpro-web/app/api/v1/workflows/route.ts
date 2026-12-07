@@ -47,7 +47,7 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  const guard = await requireFeature(req, "automation", { minRole: "manager" });
+  const guard = await requireFeature(req, "automation", { minRole: "manager", write: true });
   if (guard instanceof NextResponse) return guard;
   const { tenantId } = guard;
 

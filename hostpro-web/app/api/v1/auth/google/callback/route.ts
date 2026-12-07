@@ -69,7 +69,7 @@ export async function GET(req: NextRequest) {
 
         const result = await db.$transaction(async (tx) => {
           const tenant = await tx.tenant.create({
-            data: { name: profile.name ?? email, slug, plan: "starter" },
+            data: { name: profile.name ?? email, slug, plan: "trial" },
           });
           const newUser = await tx.user.create({
             data: {

@@ -6,7 +6,7 @@ import { requireFeature } from "@/lib/api-guard";
 
 /** Met à jour la règle de tarification d'une propriété (min/max, multiplicateurs, saisons). */
 export async function PATCH(req: NextRequest, { params }: { params: { propertyId: string } }) {
-  const guard = await requireFeature(req, "ai_pricing", { minRole: "manager" });
+  const guard = await requireFeature(req, "ai_pricing", { minRole: "manager", write: true });
   if (guard instanceof NextResponse) return guard;
   const { tenantId } = guard;
 
@@ -64,7 +64,7 @@ export async function PATCH(req: NextRequest, { params }: { params: { propertyId
 
 /** Applique manuellement le prix suggéré du jour comme nouveau prix de base — jamais automatique. */
 export async function POST(req: NextRequest, { params }: { params: { propertyId: string } }) {
-  const guard = await requireFeature(req, "ai_pricing", { minRole: "manager" });
+  const guard = await requireFeature(req, "ai_pricing", { minRole: "manager", write: true });
   if (guard instanceof NextResponse) return guard;
   const { tenantId } = guard;
 

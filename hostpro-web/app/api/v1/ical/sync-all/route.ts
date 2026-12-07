@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getAuthFromRequest } from "@/lib/auth-server";
 import { parseICS } from "@/lib/ical";
+import { requireWrite } from "@/lib/api-guard";
 
 const FETCH_TIMEOUT_MS = 10_000;
 
@@ -55,8 +56,9 @@ export async function POST(req: NextRequest) {
   if (isCron) {
     feeds = await db.icalFeed.findMany({ where: { direction: "import", is_active: true }, include: { property: { select: { tenant_id: true } } } });
   } else {
-    const auth = getAuthFromRequest(req);
-    if (!auth) return NextResponse.json({ error: "Non authentifié" }, { status: 401 });
+    const w = await requireWrite(req);
+    if (w instanceof NextResponse) return w;
+    const auth = w.auth;
     feeds = await db.icalFeed.findMany({
       where: { direction: "import", is_active: true, property: { tenant_id: auth.tenant_id } },
       include: { property: { select: { tenant_id: true } } },

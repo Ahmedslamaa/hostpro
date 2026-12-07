@@ -28,9 +28,9 @@ const CHANNELS = [
 
 // Fonctionnalités affichées par plan (issues de la vraie grille de features — lib/plans.ts)
 const PLAN_FEATURE_LISTS: Record<string, string[]> = {
-  starter: ["Calendrier unifié", "Channel manager (2 canaux)", "Messagerie voyageurs", "Automatisation de base", "Support par e-mail"],
-  pro: ["Tout Starter, plus :", "Channel manager illimité", "Tarification dynamique IA", "Assistant IA & analytics avancées", "Comptabilité intégrée", "Support prioritaire"],
-  enterprise: ["Tout Pro, plus :", "Comptabilité & relevés propriétaires", "Multi-utilisateurs & rôles avancés", "API & intégrations sur mesure", "Marque blanche"],
+  starter: ["Jusqu'à 5 logements · 3 membres", "Calendrier unifié", "2 calendriers synchronisés par logement", "Messagerie voyageurs", "Automatisations", "Support par e-mail"],
+  pro: ["Tout Starter, plus :", "Jusqu'à 20 logements · 10 membres", "5 calendriers synchronisés par logement", "Tarification dynamique IA", "Assistant IA & analytics avancées", "Comptabilité intégrée"],
+  enterprise: ["Tout Pro, plus :", "Logements et équipe illimités", "Calendriers synchronisés illimités", "Support prioritaire"],
 };
 
 const wrap: React.CSSProperties = { maxWidth: 1200, margin: "0 auto" };
@@ -1051,7 +1051,7 @@ export default function LandingPage() {
                     </div>
                     <div className="lp-pr-price">
                       <span className="lp-pr-amount">{plan.priceLabel ?? `${plan.price} €`}</span>
-                      {!plan.priceLabel && <span className="lp-pr-unit">/ bien / mois</span>}
+                      {!plan.priceLabel && <span className="lp-pr-unit">/ mois</span>}
                     </div>
                     <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                       <Link href={`/register?plan=${id}`} className={`hp-btn ${featured ? "hp-btn-gold lp-pr-cta-main" : "hp-btn-secondary"}`} style={{ width: "100%" }}>

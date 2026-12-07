@@ -50,14 +50,21 @@ const HERO_CSS = `
   .hs { position: relative; width: 100%; max-width: 580px; margin: 0 auto; padding: 28px 0 36px; }
   .hs-photo { position: relative; border-radius: 28px; overflow: hidden; aspect-ratio: 4 / 4.4;
     box-shadow: 0 50px 90px -45px rgba(92,10,34,.45); }
-  .hs-photo img { width: 100%; height: 100%; object-fit: cover; display: block; transform: scale(1.06);
-    animation: hsZoom 14s ease-out both; }
+  .hs-slide { position: absolute; inset: 0; opacity: 0; transition: opacity .9s ease; }
+  .hs-slide.is-on { opacity: 1; }
+  .hs-photo img { width: 100%; height: 100%; object-fit: cover; display: block; transform: scale(1.06); }
+  .hs-slide.is-on img { animation: hsZoom 7s ease-out both; }
+  .hs-dots { position: absolute; top: 16px; left: 16px; z-index: 4; display: flex; gap: 6px; }
+  .hs-dots button { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 999px; cursor: pointer;
+    background: rgba(255,255,255,.55); transition: width .35s ease, background .35s ease; }
+  .hs-dots button.is-on { width: 26px; background: #fff; }
   .hs-photo::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
     background: radial-gradient(120% 80% at 100% 0%, rgba(255,196,120,.38), transparent 60%); mix-blend-mode: soft-light; }
   .hs-photo::after { content: ""; position: absolute; inset: 0;
-    background: linear-gradient(180deg, rgba(42,14,27,0) 55%, rgba(42,14,27,.5) 100%); }
+    background: linear-gradient(180deg, rgba(42,14,27,0) 50%, rgba(42,14,27,.62) 100%); }
   @keyframes hsZoom { from { transform: scale(1.14); } to { transform: scale(1.04); } }
-  .hs-place { position: absolute; left: 18px; bottom: 18px; z-index: 2; color: #fff; }
+  .hs-place { position: absolute; left: 18px; bottom: 18px; z-index: 2; color: #fff; text-shadow: 0 1px 3px rgba(42,14,27,.55), 0 0 18px rgba(42,14,27,.35); }
+  .hs-photo::after { z-index: 1; }
   .hs-place b { display: block; font-size: 19px; font-weight: 600; letter-spacing: -0.01em; }
   .hs-place span { font-size: 13px; opacity: .9; }
   .hs-card { position: absolute; z-index: 3; background: rgba(255,255,255,.96); border: 1px solid rgba(239,227,230,.9);
@@ -94,7 +101,8 @@ const HERO_CSS = `
     .hs-note { bottom: 2px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .hs-photo img, .hs-card { animation: none; opacity: 1; transform: none; }
+    .hs-photo img, .hs-slide.is-on img, .hs-card { animation: none; opacity: 1; transform: none; }
+    .hs-slide { transition: none; }
   }
 `;
 
@@ -135,18 +143,34 @@ function LiveTicker() {
   );
 }
 
-function HeroScene() {
+/* Diaporama du héro : un titre + une photo à la fois, changement toutes les 5 s */
+const HERO_SLIDES = [
+  { lead: "Enfin, vous pouvez ", mark: "plonger à l'aise", img: "/hero-plongeon.webp",
+    alt: "Un couple saute main dans la main dans une eau émeraude", place: "Villa Azur", detail: "Baignade à deux pas · 6 voyageurs" },
+  { lead: "Aussi, vous pouvez ", mark: "dormir tranquille", img: "/hero-sommeil.webp",
+    alt: "Une femme dort paisiblement dans des draps crème", place: "Suite Riviera", detail: "Nuits calmes · 2 voyageurs" },
+];
+const HERO_DELAY = 5000;
+
+function HeroScene({ slide, onSelect }: { slide: number; onSelect: (i: number) => void }) {
   return (
     <div className="hs">
       <style dangerouslySetInnerHTML={{ __html: HERO_CSS }} />
       <div className="hs-photo">
-        <img
-          src="/hero-plongeon.webp" alt="Un couple saute main dans la main dans une eau émeraude"
-          width={1400} height={1540} fetchPriority="high"
-        />
-        <div className="hs-place">
-          <b>Villa Azur</b>
-          <span>Baignade à deux pas · 6 voyageurs</span>
+        {HERO_SLIDES.map((sl, i) => (
+          <div key={sl.img} className={`hs-slide${i === slide ? " is-on" : ""}`} aria-hidden={i !== slide}>
+            <img src={sl.img} alt={sl.alt} width={1400} height={1540} fetchPriority={i === 0 ? "high" : "low"} loading={i === 0 ? "eager" : "lazy"} />
+            <div className="hs-place">
+              <b>{sl.place}</b>
+              <span>{sl.detail}</span>
+            </div>
+          </div>
+        ))}
+        <div className="hs-dots" role="tablist" aria-label="Choisir l'image">
+          {HERO_SLIDES.map((sl, i) => (
+            <button key={sl.img} type="button" role="tab" aria-selected={i === slide} aria-label={`Image ${i + 1}`}
+              className={i === slide ? "is-on" : ""} onClick={() => onSelect(i)} />
+          ))}
         </div>
       </div>
 
@@ -318,6 +342,12 @@ function FlowSteps() {
 }
 
 export default function LandingPage() {
+  const [slide, setSlide] = useState(0);
+  // Change de diapositive toutes les 5 s (la minuterie repart après un clic sur un point)
+  useEffect(() => {
+    const t = window.setTimeout(() => setSlide((s) => (s + 1) % HERO_SLIDES.length), HERO_DELAY);
+    return () => window.clearTimeout(t);
+  }, [slide]);
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
   const lastY = useRef(0);
@@ -667,6 +697,12 @@ export default function LandingPage() {
         .lp-mark { color: ${PRIMARY}; position: relative; white-space: nowrap; }
         .lp-mark::after { content: ""; position: absolute; left: 0; right: 0; bottom: .06em; height: .14em; background: ${GOLD}; border-radius: 4px; z-index: -1; opacity: .85; transform-origin: left; animation: lpUnderline .9s cubic-bezier(.22,.61,.36,1) .5s both; }
         @keyframes lpUnderline { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+        .hr-title { display: grid; }
+        .hr-line { grid-area: 1 / 1; opacity: 0; transform: translateY(14px); transition: opacity .7s ease, transform .7s cubic-bezier(.22,.61,.36,1); pointer-events: none; }
+        .hr-line.is-on { opacity: 1; transform: none; pointer-events: auto; }
+        .hr-line .lp-mark::after { animation: none; transform: scaleX(0); }
+        .hr-line.is-on .lp-mark::after { animation: lpUnderline .9s cubic-bezier(.22,.61,.36,1) .35s both; }
+        @media (prefers-reduced-motion: reduce) { .hr-line { transition: none; transform: none; } }
         .lp-chip { display: inline-flex; align-items: center; padding: 10px 18px; border-radius: 999px; background: #fff; border: 1px solid ${LINE}; font-size: 15px; font-weight: 500; color: ${INK}; }
         .lp-logo-chip { height: 52px; padding: 0 22px; transition: transform .26s ease, box-shadow .26s ease; }
         .lp-logo-chip:hover { transform: translateY(-2px); box-shadow: 0 10px 24px -14px rgba(92,10,34,.3); }
@@ -727,8 +763,12 @@ export default function LandingPage() {
         <div className="lp-hero-grid" style={{ ...wrap, position: "relative" }}>
           <div style={{ display: "flex", flexDirection: "column", gap: 26, alignItems: "flex-start" }}>
             <span className="hp-eyebrow hero-sub">Pour les hôtes et conciergeries sur la Côte d&apos;Azur</span>
-            <h1 className="lp-h1 hero-title" style={{ isolation: "isolate" }}>
-              Enfin, vous pouvez <span className="lp-mark">plonger à l'aise</span>.
+            <h1 className="lp-h1 hero-title hr-title" style={{ isolation: "isolate" }} aria-live="polite">
+              {HERO_SLIDES.map((sl, i) => (
+                <span key={sl.mark} className={`hr-line${i === slide ? " is-on" : ""}`} aria-hidden={i !== slide}>
+                  {sl.lead}<span className="lp-mark">{sl.mark}</span>.
+                </span>
+              ))}
             </h1>
             <p className="lp-lead hero-sub" style={{ maxWidth: 530 }}>
               Réservations, messages, ménages et prix : Host Pro s&apos;occupe du quotidien de vos locations saisonnières. Vous gardez le meilleur, l&apos;accueil.
@@ -749,7 +789,7 @@ export default function LandingPage() {
             </div>
           </div>
           <div className="hero-partners" style={{ display: "flex", justifyContent: "center" }}>
-            <HeroScene />
+            <HeroScene slide={slide} onSelect={setSlide} />
           </div>
         </div>
         <a href="#fonctionnalites" className="lp-scroll-cue" aria-label="Découvrir les fonctionnalités">

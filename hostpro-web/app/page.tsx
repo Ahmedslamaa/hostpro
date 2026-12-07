@@ -141,12 +141,12 @@ function HeroScene() {
       <style dangerouslySetInnerHTML={{ __html: HERO_CSS }} />
       <div className="hs-photo">
         <img
-          src="/hero-terrasse.webp" alt="Terrasse avec parasol et fauteuils face à une mer turquoise"
-          width={1400} height={934} fetchPriority="high"
+          src="/hero-plongeon.webp" alt="Un couple saute main dans la main dans une eau émeraude"
+          width={1400} height={1540} fetchPriority="high"
         />
         <div className="hs-place">
           <b>Villa Azur</b>
-          <span>Terrasse vue mer · 6 voyageurs</span>
+          <span>Baignade à deux pas · 6 voyageurs</span>
         </div>
       </div>
 
@@ -721,7 +721,7 @@ export default function LandingPage() {
           <div style={{ display: "flex", flexDirection: "column", gap: 26, alignItems: "flex-start" }}>
             <span className="hp-eyebrow hero-sub">Pour les hôtes et conciergeries sur la Côte d&apos;Azur</span>
             <h1 className="lp-h1 hero-title" style={{ isolation: "isolate" }}>
-              Vos locations tournent, même quand vous êtes <span className="lp-mark">à la plage</span>.
+              Enfin, vous pouvez <span className="lp-mark">plonger à l'aise</span>.
             </h1>
             <p className="lp-lead hero-sub" style={{ maxWidth: 530 }}>
               Réservations, messages, ménages et prix : Host Pro s&apos;occupe du quotidien de vos locations saisonnières. Vous gardez le meilleur, l&apos;accueil.

@@ -1023,7 +1023,7 @@ export default function LandingPage() {
         <div style={wrap}>
           <div className="hp-reveal" style={{ display: "flex", flexDirection: "column", gap: 18, alignItems: "center", textAlign: "center", marginBottom: 64 }}>
             <span className="hp-eyebrow">Tarifs</span>
-            <h2 className="lp-h2" style={{ maxWidth: 700 }}>Des tarifs <span className="lp-mark">clairs</span>, du premier logement à la conciergerie.</h2>
+            <h2 className="lp-h2" style={{ maxWidth: 700 }}>Des tarifs <span className="lp-mark">simples</span>, sans surprise.</h2>
             <p className="lp-lead" style={{ fontSize: 17, maxWidth: 560, margin: 0 }}>Testez Host Pro 14 jours sans carte bancaire, puis gardez le plan qui correspond à votre parc.</p>
             <div className="lp-pr-assure">
               {[

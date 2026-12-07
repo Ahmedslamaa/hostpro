@@ -12,8 +12,8 @@ import { Mail, Lock, Eye, EyeOff } from "lucide-react";
 const CHECKLIST = [
   "14 jours d'essai gratuit",
   "Sans carte bancaire",
-  "Configuration en 10 minutes",
-  "Annulation à tout moment",
+  "Prêt en 10 minutes",
+  "Sans engagement",
 ];
 
 export default function RegisterPage() {
@@ -74,16 +74,17 @@ export default function RegisterPage() {
 
   return (
     <AuthShell
-      eyebrow="Essai gratuit"
-      title={<>Gérez comme un <span className="au-mark">pro</span>.</>}
-      lead="Créez votre espace en quelques minutes et centralisez toute votre activité de location courte durée."
+      eyebrow="Essai gratuit · 14 jours"
+      title={<>Votre saison, <em>sous contrôle</em>.</>}
+      lead="Réservations, messages, ménages et revenus de tous vos logements réunis dans un seul espace."
       aside={<AuthChecklist items={CHECKLIST} />}
+      switchText="Déjà inscrit ?"
+      switchLabel="Se connecter"
+      switchHref="/login"
     >
       <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-        <h1 className="au-title">Créer un compte</h1>
-        <p className="au-sub">
-          Déjà inscrit ? <Link href="/login">Se connecter</Link>
-        </p>
+        <h1 className="au-title">Créez votre espace</h1>
+        <p className="au-sub">Quelques informations et vous accédez à votre tableau de bord.</p>
       </div>
 
       {error && (

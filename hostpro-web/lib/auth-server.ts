@@ -4,14 +4,30 @@ import crypto from "crypto";
 import { NextRequest } from "next/server";
 import { db } from "./db";
 
-if (!process.env.JWT_SECRET && process.env.NODE_ENV === "production") {
-  console.error("[SECURITY] JWT_SECRET n'est pas défini en production !");
+// SECURITY : jamais de clé par défaut hors développement local. Une clé de repli
+// connue (ex. "dev-secret-CHANGE-ME") permettrait à n'importe qui de fabriquer une
+// session valide. Sur Vercel (production ET prévisualisation, qui partagent la
+// même base) ou en NODE_ENV=production, l'absence de clé bloque toute signature
+// ou vérification de session. Résolution paresseuse : le build reste possible.
+const IS_DEPLOYED = !!process.env.VERCEL || process.env.NODE_ENV === "production";
+const DEV_ACCESS_SECRET = "dev-secret-local-only";
+const DEV_REFRESH_SECRET = "dev-refresh-local-only";
+
+function accessSecret(): string {
+  const s = process.env.JWT_SECRET;
+  if (s) return s;
+  if (IS_DEPLOYED) throw new Error("[SECURITY] JWT_SECRET manquant");
+  return s || DEV_ACCESS_SECRET;
 }
-if (!process.env.JWT_REFRESH_SECRET && process.env.NODE_ENV === "production") {
-  console.error("[SECURITY] JWT_REFRESH_SECRET n'est pas défini en production !");
+
+function refreshSecret(): string {
+  const s = process.env.JWT_REFRESH_SECRET;
+  if (s) return s;
+  if (IS_DEPLOYED) throw new Error("[SECURITY] JWT_REFRESH_SECRET manquant");
+  return s || DEV_REFRESH_SECRET;
 }
-const ACCESS_SECRET = process.env.JWT_SECRET ?? "dev-secret-CHANGE-ME";
-const REFRESH_SECRET = process.env.JWT_REFRESH_SECRET ?? process.env.JWT_SECRET ?? "dev-refresh-CHANGE-ME";
+
+const JWT_ALGORITHM = "HS256" as const;
 
 export interface JwtPayload {
   sub: string;       // user_id
@@ -28,19 +44,19 @@ export const verifyPassword = (plain: string, hash: string) => bcrypt.compare(pl
 
 // ── Tokens ───────────────────────────────────────────────────────────────────
 export function signAccessToken(payload: Omit<JwtPayload, "iat" | "exp">): string {
-  return jwt.sign(payload, ACCESS_SECRET, { expiresIn: "15m" });
+  return jwt.sign(payload, accessSecret(), { expiresIn: "15m", algorithm: JWT_ALGORITHM });
 }
 
 export function signRefreshToken(payload: Omit<JwtPayload, "iat" | "exp">): string {
-  return jwt.sign(payload, REFRESH_SECRET, { expiresIn: "7d" });
+  return jwt.sign(payload, refreshSecret(), { expiresIn: "7d", algorithm: JWT_ALGORITHM });
 }
 
 export function verifyAccessToken(token: string): JwtPayload {
-  return jwt.verify(token, ACCESS_SECRET) as JwtPayload;
+  return jwt.verify(token, accessSecret(), { algorithms: [JWT_ALGORITHM] }) as JwtPayload;
 }
 
 export function verifyRefreshToken(token: string): JwtPayload {
-  return jwt.verify(token, REFRESH_SECRET) as JwtPayload;
+  return jwt.verify(token, refreshSecret(), { algorithms: [JWT_ALGORITHM] }) as JwtPayload;
 }
 
 export function hashToken(token: string): string {

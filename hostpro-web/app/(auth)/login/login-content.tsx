@@ -95,38 +95,31 @@ export function LoginContent() {
 
   return (
     <AuthShell
-      eyebrow="Espace propriétaire"
-      title={<>Ravis de vous <span className="au-mark">revoir</span>.</>}
-      lead="Retrouvez vos logements, vos réservations et vos performances au même endroit."
+      eyebrow="Espace hôte"
+      title={<>Vos logements <em>vous attendent</em>.</>}
+      lead="Réservations, messages et revenus : tout est exactement là où vous l'avez laissé."
+      switchText="Pas encore de compte ?"
+      switchLabel="Essai gratuit"
+      switchHref="/register"
     >
       <style dangerouslySetInnerHTML={{ __html: `
-        .au-demo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        .au-demo-box { border-radius: 16px; background: #FFF8F3; border: 1px solid #F3E4D2; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+        .au-demo-head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 2px 10px; }
+        .au-demo-head b { white-space: nowrap; font-size: 14px; font-weight: 600; color: #2A0E1B; }
+        .au-demo-head span { font-size: 12.5px; color: #8A6B76; }
+        .au-demo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
         .au-demo {
-          text-align: left; cursor: pointer; font-family: inherit; position: relative;
-          background: #fff; border: 1px solid #EFE3E6; border-radius: 16px; padding: 14px 12px 12px;
-          display: flex; flex-direction: column; gap: 4px;
-          transition: border-color .2s ease, background .2s ease, transform .2s ease, box-shadow .2s ease;
+          cursor: pointer; font-family: inherit; height: 40px; border-radius: 999px;
+          background: #fff; border: 1px solid #EBDCD3; color: #43222F; font-size: 14px; font-weight: 600;
+          transition: border-color .2s ease, background .2s ease, color .2s ease;
         }
-        .au-demo:hover { border-color: #DDBFC9; transform: translateY(-2px); box-shadow: 0 10px 24px -16px rgba(92,10,34,.35); }
-        .au-demo.is-active { border-color: #C51950; background: #FBEEF2; }
-        .au-demo-tag {
-          margin-top: 8px; align-self: flex-start; font-size: 12px; font-weight: 600;
-          padding: 4px 12px; border-radius: 999px; background: #FBEEF2; color: #96123B;
-        }
-        .au-demo.is-active .au-demo-tag { background: #C51950; color: #fff; }
-        @media (max-width: 480px) {
-          .au-demo-grid { grid-template-columns: 1fr; }
-          .au-demo { flex-direction: row; align-items: center; gap: 10px; flex-wrap: wrap; }
-          .au-demo ul { display: none; }
-          .au-demo-tag { margin: 0 0 0 auto; }
-        }
+        .au-demo:hover { border-color: #C51950; color: #C51950; }
+        .au-demo.is-active { background: #2A0E1B; border-color: #2A0E1B; color: #F0CA6C; }
       ` }} />
 
       <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
         <h1 className="au-title">Connexion</h1>
-        <p className="au-sub">
-          Pas encore de compte ? <Link href="/register">Essai gratuit de 14 jours</Link>
-        </p>
+        <p className="au-sub">Heureux de vous revoir. Connectez-vous pour accéder à votre espace.</p>
       </div>
 
       {showDemo && (
@@ -199,10 +192,11 @@ export function LoginContent() {
         Continuer avec Google
       </a>
 
-      {/* ── Accès démo par abonnement ── */}
-      <div style={{ display: "flex", flexDirection: "column", gap: 12, marginTop: 6 }}>
-        <div className="au-divider" style={{ fontWeight: 600, letterSpacing: ".06em", textTransform: "uppercase", fontSize: 12 }}>
-          Tester une démo
+      {/* ── Accès démo ── */}
+      <div className="au-demo-box">
+        <div className="au-demo-head">
+          <b>Explorer une démo</b>
+          <span>Compte de test, sans inscription</span>
         </div>
         <div className="au-demo-grid">
           {DEMO_PLANS.map((plan) => {
@@ -215,19 +209,11 @@ export function LoginContent() {
                 className={`au-demo${isActive ? " is-active" : ""}`}
                 aria-pressed={isActive}
               >
-                <span style={{ fontSize: 15, fontWeight: 600, color: "#2A0E1B" }}>{plan.label}</span>
-                <span style={{ fontSize: 12, color: "#7A5E69" }}>{plan.tagline}</span>
-                <ul style={{ listStyle: "none", margin: "6px 0 0", padding: 0 }}>
-                  {plan.features.map((f) => (
-                    <li key={f} style={{ fontSize: 11, color: "#7A5E69", lineHeight: 1.6 }}>{f}</li>
-                  ))}
-                </ul>
-                <span className="au-demo-tag">{isActive ? "✓ Choisi" : "Tester"}</span>
+                {plan.label}
               </button>
             );
           })}
         </div>
-
         {showDemo && activePlan && (
           <button
             type="button"

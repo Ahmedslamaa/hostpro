@@ -7,7 +7,17 @@ const ALGORITHM = "aes-256-gcm";
 const KEY_LENGTH = 32; // 256 bits
 
 function getEncryptionKey(): Buffer {
-  const secret = process.env.ENCRYPTION_KEY ?? process.env.JWT_SECRET ?? "dev-encryption-key-changeme";
+  // SECURITY : pas de clé de repli connue une fois déployé (production ou
+  // prévisualisation, qui partagent la même base) — sinon des identifiants seraient
+  // chiffrés avec une clé publique. JWT_SECRET reste accepté pour compatibilité
+  // avec les données déjà chiffrées avant l'ajout d'ENCRYPTION_KEY.
+  const secret = process.env.ENCRYPTION_KEY ?? process.env.JWT_SECRET;
+  if (!secret) {
+    if (process.env.VERCEL || process.env.NODE_ENV === "production") {
+      throw new Error("[SECURITY] ENCRYPTION_KEY manquant");
+    }
+    return crypto.createHash("sha256").update("dev-encryption-key-local-only").digest();
+  }
   return crypto.createHash("sha256").update(secret).digest();
 }
 

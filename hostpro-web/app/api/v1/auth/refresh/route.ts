@@ -21,8 +21,28 @@ export async function POST(req: NextRequest) {
     // Rotation — révoquer l'ancien, créer un nouveau
     await db.refreshToken.update({ where: { id: stored.id }, data: { revoked_at: new Date() } });
 
-    const newRefresh = signRefreshToken({ sub: payload.sub, tenant_id: payload.tenant_id, email: payload.email, role: payload.role });
-    const newAccess = signAccessToken({ sub: payload.sub, tenant_id: payload.tenant_id, email: payload.email, role: payload.role });
+
+    // SECURITY : le rôle et l'appartenance au compte sont RELUS en base à chaque
+    // renouvellement — sinon un membre retiré de l'équipe, désactivé ou rétrogradé
+    // conservait ses anciens droits indéfiniment en renouvelant sa session.
+    const membership = await db.userTenant.findUnique({
+      where: { user_id_tenant_id: { user_id: payload.sub, tenant_id: payload.tenant_id } },
+      select: { role: true, is_active: true, user: { select: { email: true, is_active: true } } },
+    });
+    if (!membership || !membership.is_active || !membership.user.is_active) {
+      // Accès retiré : on révoque toutes les sessions de cet utilisateur.
+      await db.refreshToken.updateMany({
+        where: { user_id: payload.sub, revoked_at: null },
+        data: { revoked_at: new Date() },
+      });
+      const denied = NextResponse.json({ error: "Accès révoqué" }, { status: 401 });
+      denied.cookies.delete("access_token");
+      denied.cookies.delete("refresh_token");
+      return denied;
+    }
+    const fresh = { sub: payload.sub, tenant_id: payload.tenant_id, email: membership.user.email, role: membership.role };
+    const newRefresh = signRefreshToken(fresh);
+    const newAccess = signAccessToken(fresh);
 
     await db.refreshToken.create({
       data: {

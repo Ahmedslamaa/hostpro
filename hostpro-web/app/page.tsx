@@ -175,7 +175,6 @@ function HeroScene() {
       {/* Fil d'activité « en direct » */}
       <LiveTicker />
 
-      <span className="hs-note">Aperçu illustratif</span>
     </div>
   );
 }
@@ -352,6 +351,11 @@ export default function LandingPage() {
       <style dangerouslySetInnerHTML={{ __html: `
         .lp-nav-link { font-size: 15px; font-weight: 500; color: ${INK}; text-decoration: none; padding: 8px 4px; transition: color .26s ease; }
         .lp-nav-link:hover { color: ${PRIMARY}; }
+        .lp-crowd { color: #fff !important; border: 0; text-decoration: none; font-weight: 700; letter-spacing: .01em;
+          background: linear-gradient(120deg, #E9C46A 0%, #D4A23C 40%, #B8862B 70%, #D9AE4E 100%); background-size: 200% 100%;
+          text-shadow: 0 1px 2px rgba(92,10,34,.35); box-shadow: 0 6px 18px -8px rgba(184,134,43,.75), inset 0 1px 0 rgba(255,255,255,.35);
+          transition: background-position .6s ease, transform .2s ease, box-shadow .2s ease; }
+        .lp-crowd:hover { background-position: 100% 0; transform: translateY(-1px); box-shadow: 0 10px 22px -8px rgba(184,134,43,.85), inset 0 1px 0 rgba(255,255,255,.35); }
         .lp-h1 { margin: 0; font-size: clamp(40px, 5.6vw, 68px); font-weight: 600; line-height: 1.04; letter-spacing: -0.03em; color: ${INK}; }
         .lp-h2 { margin: 0; font-size: clamp(30px, 3.6vw, 44px); font-weight: 600; line-height: 1.1; letter-spacing: -0.025em; color: ${INK}; }
         .lp-lead { margin: 0; font-size: 19px; line-height: 1.5; color: ${MUTED}; }
@@ -678,7 +682,9 @@ export default function LandingPage() {
         }
         @media (max-width: 640px) {
           .lp-section { padding: 72px 20px; }
-          .lp-nav { padding: 12px 18px !important; }
+          .lp-nav { padding: 12px 16px !important; gap: 10px !important; }
+          .lp-nav .hp-btn-sm { padding: 8px 13px; font-size: 13.5px; }
+          .lp-nav .hp-wordmark { font-size: 20px !important; }
           .lp-nav-links, .lp-nav-login { display: none !important; }
           .lp-footer { flex-direction: column; text-align: center; }
           .lp-features { grid-template-columns: repeat(3, 1fr); gap: 8px; }
@@ -708,7 +714,8 @@ export default function LandingPage() {
           <a href="#comment" className="lp-nav-link">Comment ça marche</a>
           <a href="#tarifs" className="lp-nav-link">Tarifs</a>
         </nav>
-        <div style={{ display: "flex", alignItems: "center", gap: 10, marginLeft: "auto" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 8, marginLeft: "auto" }}>
+          <Link href="/crowdfunding" className="hp-btn hp-btn-sm lp-crowd">Crowdfunding</Link>
           <Link href="/login" className="hp-btn hp-btn-ghost hp-btn-sm lp-nav-login">Connexion</Link>
           <Link href="/register" className="hp-btn hp-btn-primary hp-btn-sm">Essai gratuit</Link>
         </div>

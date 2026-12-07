@@ -1006,7 +1006,7 @@ export default function LandingPage() {
                     {featured && <span className="lp-pr-badge"><Sparkles size={13} /> Le plus choisi</span>}
                     <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                       <span className="lp-pr-name">{plan.name}</span>
-                      <span className="lp-pr-desc">{plan.description}</span>
+                      {id === "enterprise" && <span className="lp-pr-desc">{plan.description}</span>}
                     </div>
                     <div className="lp-pr-price">
                       <span className="lp-pr-amount">{plan.priceLabel ?? `${plan.price} €`}</span>

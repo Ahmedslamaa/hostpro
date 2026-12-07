@@ -58,7 +58,7 @@ export const PLANS: Record<PlanId, PlanDefinition> = {
   starter: {
     id: "starter",
     name: "Starter",
-    price: 99,
+    price: 69,
     description: "Pour les gestionnaires indépendants",
     features: {
       properties_limit:    5,
@@ -80,7 +80,7 @@ export const PLANS: Record<PlanId, PlanDefinition> = {
   pro: {
     id: "pro",
     name: "Pro",
-    price: 199,
+    price: 99,
     description: "Pour les agences en croissance",
     highlight: true,
     features: {

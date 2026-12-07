@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { PLANS } from "@/lib/plans";
-import { CalendarDays, RefreshCw, TrendingUp, MessageCircle, Wrench, Users, Bot, BarChart3, Receipt, Globe, Sparkles, Clock, CreditCard, Unlock, ShieldCheck } from "lucide-react";
+import { CalendarDays, RefreshCw, TrendingUp, MessageCircle, Wrench, Users, Bot, BarChart3, Receipt, Globe, Sparkles, Clock, CreditCard, Unlock } from "lucide-react";
 
 /* ── Charte Host Pro — refonte 2026 (Figtree, boutons pilules, fonds clairs) ── */
 const PRIMARY = "#C51950";
@@ -147,8 +147,8 @@ function LiveTicker() {
 const HERO_SLIDES = [
   { lead: "Enfin, vous pouvez ", mark: "plonger à l'aise", img: "/hero-plongeon.webp",
     alt: "Un couple saute main dans la main dans une eau émeraude", place: "Villa Azur", detail: "Baignade à deux pas · 6 voyageurs" },
-  { lead: "Aussi, vous pouvez ", mark: "dormir tranquille", img: "/hero-sommeil.webp",
-    alt: "Une femme dort paisiblement dans des draps crème", place: "Suite Riviera", detail: "Nuits calmes · 2 voyageurs" },
+  { lead: "Aussi, vous pouvez ", mark: "bronzer tranquille", img: "/hero-bronzage.webp",
+    alt: "Une femme au chapeau de paille bronze sur une plage de galets face à la mer", place: "Villa Riviera", detail: "Plage à 2 min · 4 voyageurs" },
 ];
 const HERO_DELAY = 5000;
 
@@ -700,6 +700,7 @@ export default function LandingPage() {
         .hr-title { display: grid; }
         .hr-line { grid-area: 1 / 1; opacity: 0; transform: translateY(14px); transition: opacity .7s ease, transform .7s cubic-bezier(.22,.61,.36,1); pointer-events: none; }
         .hr-line.is-on { opacity: 1; transform: none; pointer-events: auto; }
+        .hr-lead { white-space: nowrap; }
         .hr-line .lp-mark::after { animation: none; transform: scaleX(0); }
         .hr-line.is-on .lp-mark::after { animation: lpUnderline .9s cubic-bezier(.22,.61,.36,1) .35s both; }
         @media (prefers-reduced-motion: reduce) { .hr-line { transition: none; transform: none; } }
@@ -766,7 +767,7 @@ export default function LandingPage() {
             <h1 className="lp-h1 hero-title hr-title" style={{ isolation: "isolate" }} aria-live="polite">
               {HERO_SLIDES.map((sl, i) => (
                 <span key={sl.mark} className={`hr-line${i === slide ? " is-on" : ""}`} aria-hidden={i !== slide}>
-                  {sl.lead}<span className="lp-mark">{sl.mark}</span>.
+                  <span className="hr-lead">{sl.lead.trim()}</span> <span className="lp-mark">{sl.mark}</span>.
                 </span>
               ))}
             </h1>
@@ -1072,27 +1073,6 @@ export default function LandingPage() {
               );
             })}
           </div>
-
-          <div className="lp-pr-benefits hp-reveal">
-            {[
-              { icon: ShieldCheck, t: "Essai sans risque", d: "Découvrez Host Pro pendant 14 jours, sans saisir de carte bancaire." },
-              { icon: Unlock, t: "Libre de partir", d: "Aucun engagement de durée : vous arrêtez quand vous voulez." },
-              { icon: TrendingUp, t: "Évolue avec vous", d: "Passez au plan supérieur au moment où votre activité grandit." },
-            ].map(({ icon: Icon, t, d }, k) => (
-              <div key={t} className="lp-pr-benefit" style={dl(0.2 + k * 0.1)}>
-                <span className="lp-pr-benefit-icon"><Icon size={19} strokeWidth={2} /></span>
-                <div>
-                  <div className="lp-pr-benefit-t">{t}</div>
-                  <div className="lp-pr-benefit-d">{d}</div>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <p className="hp-reveal" style={{ margin: "36px 0 0", textAlign: "center", fontSize: 16, color: MUTED }}>
-            Plus de 50 biens ?{" "}
-            <a href="mailto:contact@hostpro.fr" className="hp-link-arrow">Parlons de votre plan sur mesure <span>→</span></a>
-          </p>
         </div>
       </section>
 

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SupportBot } from "@/components/support/SupportBot";
 import {
   Bell, ArrowRight, MapPin, Building2, Users, Wallet, LineChart, KeyRound, Search, HandCoins,
   CalendarCheck, Repeat, ShieldCheck, AlertTriangle, FileText, Sun, Plane, Trophy, Eye, Sparkles, Check,
@@ -402,6 +403,7 @@ export default function CrowdfundingPage() {
           sont pas garantis.
         </p>
         <footer className="cf-foot">© {new Date().getFullYear()} Host Pro · <a href="mailto:contact@hostpro.fr" style={{ color: "inherit" }}>contact@hostpro.fr</a></footer>
+        <SupportBot />
       </div>
     </div>
   );

@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { PLANS } from "@/lib/plans";
+import { SupportBot } from "@/components/support/SupportBot";
 import { CalendarDays, RefreshCw, TrendingUp, MessageCircle, Wrench, Users, Bot, BarChart3, Receipt, Globe, Sparkles, Clock, CreditCard, Unlock } from "lucide-react";
 
 /* ── Charte Host Pro — refonte 2026 (Figtree, boutons pilules, fonds clairs) ── */
@@ -1117,6 +1118,7 @@ export default function LandingPage() {
           <span style={{ fontSize: 14, color: MUTED }}>© 2026 Host Pro — Tous droits réservés. Marque, textes, visuels et interface protégés&nbsp;: toute reproduction est interdite.</span>
         </div>
       </footer>
+      <SupportBot />
     </div>
   );
 }

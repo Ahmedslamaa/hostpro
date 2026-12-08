@@ -11,6 +11,7 @@ import {
 import { useAuthStore } from "@/stores/authStore";
 import { VerifyEmailBanner } from "@/components/ui/VerifyEmailBanner";
 import { PlanBanner } from "@/components/ui/PlanBanner";
+import { SupportBot } from "@/components/support/SupportBot";
 import { cn } from "@/lib/utils";
 
 const PAGE_TITLES: Record<string, string> = {
@@ -331,6 +332,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
         {/* Bannière de vérification email (non bloquante) */}
         <PlanBanner plan={account.plan} trialEnd={account.trial_end} isDemo={account.is_demo} />
+        <SupportBot loggedIn />
         <VerifyEmailBanner visible={!emailVerified && !account.is_demo} />
 
         {/* ── Page content ── */}

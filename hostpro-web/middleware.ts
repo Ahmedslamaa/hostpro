@@ -20,6 +20,7 @@ const PUBLIC_PATHS = [
   "/api/v1/auth/verify-email",
   "/api/v1/auth/demo",
   "/api/v1/auth/google",
+  "/api/v1/support/feedback",
   "/verify-email",
   "/api/health",
   "/api/webhooks/stripe",

@@ -774,7 +774,7 @@ export default function LandingPage() {
         <div aria-hidden style={{ position: "absolute", top: -160, right: -120, width: 520, height: 520, borderRadius: "50%", background: "radial-gradient(circle, rgba(240,202,108,.28) 0%, transparent 70%)" }} />
         <div className="lp-hero-grid" style={{ ...wrap, position: "relative" }}>
           <div style={{ display: "flex", flexDirection: "column", gap: 26, alignItems: "flex-start" }}>
-            <span className="hp-eyebrow lp-gold-tag lp-tag-bordeaux hero-sub">Pour les hôtes et conciergeries sur la Côte d&apos;Azur</span>
+            <span className="hp-eyebrow lp-gold-tag hero-sub">Pour les hôtes et conciergeries sur la Côte d&apos;Azur</span>
             <h1 className="lp-h1 hero-title hr-title" style={{ isolation: "isolate" }} aria-live="polite">
               {HERO_SLIDES.map((sl, i) => (
                 <span key={sl.mark} className={`hr-line${i === slide ? " is-on" : ""}`} aria-hidden={i !== slide}>
@@ -815,7 +815,7 @@ export default function LandingPage() {
         <div style={wrap}>
           <div className="lp-sec-head hp-reveal">
             <div className="lp-sec-head-l">
-              <span className="hp-eyebrow lp-gold-tag lp-tag-ink">La plateforme</span>
+              <span className="hp-eyebrow lp-gold-tag">La plateforme</span>
               <h2 className="lp-h2">Calendrier, messages, ménage, comptes. Enfin <span className="lp-mark">au même endroit</span>.</h2>
             </div>
             <div className="lp-sec-head-r">

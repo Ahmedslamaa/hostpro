@@ -28,7 +28,7 @@ const CSS = `
     background: radial-gradient(120% 140% at 85% 0%, #7A1236 0%, #3A0E1F 55%, #2A0E1B 100%); color: #fff; }
   .cf-hero-txt { position: relative; z-index: 1; padding: 64px 0 60px 56px; }
   .cf-hero-img { position: relative; min-height: 100%; }
-  .cf-hero-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .cf-hero-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 55% 50%; }
   .cf-hero-img::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, #3A0E1F 0%, rgba(58,14,31,.35) 35%, rgba(42,14,27,0) 70%); }
   .cf-hero-card { position: absolute; z-index: 2; right: 22px; bottom: 22px; background: rgba(255,255,255,.95); color: #2A0E1B; border-radius: 18px; padding: 14px 16px; width: 230px;
     box-shadow: 0 20px 40px -18px rgba(0,0,0,.5); font-size: 13px; }
@@ -63,7 +63,10 @@ const CSS = `
 
   /* Sections */
   .cf-sec { padding: 88px 0 0; }
-  .cf-eyebrow { font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #C51950; }
+  .cf-eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #fff;
+    padding: 8px 16px; border-radius: 999px; background: linear-gradient(120deg, #C51950 0%, #96123B 60%, #5C0A22 100%);
+    box-shadow: 0 8px 20px -10px rgba(150,18,59,.7), inset 0 1px 0 rgba(255,255,255,.18); }
+  .cf-eyebrow::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #F0CA6C; box-shadow: 0 0 0 3px rgba(240,202,108,.25); }
   .cf-h2 { font-size: clamp(28px, 3.4vw, 42px); letter-spacing: -0.03em; line-height: 1.1; font-weight: 700; margin: 10px 0 14px; max-width: 720px; }
   .cf-sub { font-size: 17px; line-height: 1.6; color: #7A5C67; max-width: 680px; margin: 0 0 34px; }
   .cf-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
@@ -182,7 +185,7 @@ export default function CrowdfundingPage() {
           </div>
           <div className="cf-hero-img">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/hero-terrasse.webp" alt="Terrasse face à la mer d'une villa de location saisonnière" />
+            <img src="/hero-azur.webp" alt="Baie de Villefranche-sur-Mer sur la Côte d&apos;Azur, villas colorées et mer turquoise" />
             <div className="cf-hero-card">
               <b>Un bien, plusieurs investisseurs</b>
               <div><Search size={14} /> Sélectionné par Host Pro</div>

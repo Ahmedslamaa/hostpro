@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { PLANS } from "@/lib/plans";
 import { SupportBot } from "@/components/support/SupportBot";
 import { scriptFont } from "@/lib/fonts";
-import { CalendarDays, RefreshCw, TrendingUp, MessageCircle, Wrench, Users, Bot, BarChart3, Receipt, Globe, Sparkles, Feather, Clock, CreditCard, Unlock } from "lucide-react";
+import { CalendarDays, RefreshCw, TrendingUp, MessageCircle, Wrench, Users, Bot, BarChart3, Receipt, Globe, Sparkles, Feather, Clock, CreditCard, Unlock, Home, Building2, Crown, ArrowRight, Layers } from "lucide-react";
 
 /* ── Charte Host Pro — refonte 2026 (Figtree, boutons pilules, fonds clairs) ── */
 const PRIMARY = "#C51950";
@@ -686,6 +686,35 @@ export default function LandingPage() {
         @keyframes prItem { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: none; } }
         .lp-pr-check { width: 20px; height: 20px; border-radius: 50%; flex-shrink: 0; margin-top: 1px; background: #FBEEF2; display: flex; align-items: center; justify-content: center; }
         .is-featured .lp-pr-check { background: rgba(240,202,108,.18); }
+        .lp-pr-inner { overflow: hidden; gap: 20px !important; }
+        .lp-pr-head { display: flex; align-items: center; gap: 12px; }
+        .is-featured .lp-pr-head { padding-right: 120px; }
+        @media (max-width: 640px) { .lp-pr-inner { padding: 30px 22px !important; } }
+        .lp-pr-head > div { display: flex; flex-direction: column; gap: 3px; }
+        .lp-pr-icon { width: 40px; height: 40px; flex-shrink: 0; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: #FBEEF2; color: ${PRIMARY}; box-shadow: inset 0 0 0 1px rgba(197,25,80,.12); }
+        .lp-pr-enterprise .lp-pr-icon { background: ${INK}; color: ${GOLD}; box-shadow: none; }
+        .is-featured .lp-pr-icon { background: linear-gradient(140deg, #F5D88A, #D4A23C); color: ${BURGUNDY}; box-shadow: 0 10px 22px -10px rgba(240,202,108,.8); }
+        .lp-pr-desc { font-size: 14px !important; }
+        .lp-pr-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+        .lp-pr-chips span { font-size: 12.5px; font-weight: 600; padding: 6px 11px; border-radius: 999px; background: #FFF8F3; border: 1px solid #F0DCE3; color: ${INK}; }
+        .is-featured .lp-pr-chips span { background: rgba(255,255,255,.07); border-color: rgba(255,255,255,.16); color: #fff; }
+        .lp-pr-pricebox { display: flex; flex-direction: column; gap: 6px; padding: 4px 0 2px; }
+        
+        .lp-pr-enterprise .lp-pr-amount { font-size: 44px; }
+        .lp-pr-price-note { font-size: 13px; color: ${MUTED}; }
+        .is-featured .lp-pr-price-note { color: rgba(255,255,255,.7); }
+        .lp-pr-cta { display: inline-flex !important; align-items: center; justify-content: center; gap: 8px; }
+        .lp-pr-arrow { transition: transform .25s ease; }
+        .lp-pr-cta:hover .lp-pr-arrow { transform: translateX(4px); }
+        .lp-pr-list { padding-top: 20px; border-top: 1px dashed #EBD3DB; }
+        .is-featured .lp-pr-list { border-top-color: rgba(255,255,255,.18); }
+        .lp-pr-inherit { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: ${PRIMARY}; }
+        .is-featured .lp-pr-inherit { color: ${GOLD}; }
+        .lp-pr-included { margin: 48px auto 0; max-width: 980px; display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 24px 28px; border-radius: 24px; background: rgba(255,255,255,.75); border: 1px solid #F0DCE3; }
+        .lp-pr-included-t { font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: ${MUTED}; }
+        .lp-pr-included-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 26px; }
+        .lp-pr-included-list span { display: inline-flex; align-items: center; gap: 8px; font-size: 14.5px; font-weight: 600; color: ${INK}; }
+        .lp-pr-included-list svg { color: ${PRIMARY}; }
         .lp-pr-benefits { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 56px; }
         .lp-pr-benefit { display: flex; gap: 14px; align-items: flex-start; padding: 20px 22px; border-radius: 20px; background: rgba(255,255,255,.7); border: 1px solid #F0DCE3; opacity: 0; transition: background .3s ease, transform .3s ease; }
         .lp-pr-benefits.hp-vis .lp-pr-benefit { opacity: 1; animation: lpCardIn .7s cubic-bezier(.22,.61,.36,1) backwards; }
@@ -1078,28 +1107,43 @@ export default function LandingPage() {
             {(["starter", "pro", "enterprise"] as const).map((id, i) => {
               const plan = PLANS[id];
               const featured = !!plan.highlight;
+              const PlanIcon = id === "starter" ? Home : id === "pro" ? Building2 : Crown;
+              const lim = plan.features.properties_limit;
+              const team = plan.features.team_members_limit;
+              const feats = PLAN_FEATURE_LISTS[id];
+              const inherits = feats[0].startsWith("Tout ") ? feats[0].replace(/\s*:$/, "") : null;
+              // La capacité (logements · membres) est déjà affichée en pastilles au-dessus.
+              const items = (inherits ? feats.slice(1) : feats).filter((f) => !/^(Jusqu'à \d+ logements|Logements et équipe)/.test(f));
               return (
-                <div key={id} className={`lp-pr-card${featured ? " is-featured" : ""}`} style={dl(0.1 + i * 0.12)}>
+                <div key={id} className={`lp-pr-card lp-pr-${id}${featured ? " is-featured" : ""}`} style={dl(0.1 + i * 0.12)}>
                   {featured && <span className="lp-pr-glow" aria-hidden="true" />}
                   <div className="lp-pr-inner">
-                    {featured && <span className="lp-pr-badge"><Sparkles size={13} /> Le plus choisi</span>}
-                    <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                    {featured && <span className="lp-pr-badge"><Sparkles size={13} /> Recommandé</span>}
+                    <div className="lp-pr-head">
+                      <span className="lp-pr-icon"><PlanIcon size={20} strokeWidth={2} /></span>
                       <span className="lp-pr-name">{plan.name}</span>
-                      {id === "enterprise" && <span className="lp-pr-desc">{plan.description}</span>}
                     </div>
-                    <div className="lp-pr-price">
-                      <span className="lp-pr-amount">{plan.priceLabel ?? `${plan.price} €`}</span>
-                      {!plan.priceLabel && <span className="lp-pr-unit">/ mois</span>}
+                    <div className="lp-pr-chips">
+                      <span>{lim === -1 ? "Logements illimités" : `Jusqu'à ${lim} logements`}</span>
+                      <span>{team === -1 ? "Équipe illimitée" : `${team} membres`}</span>
+                    </div>
+                    <div className="lp-pr-pricebox">
+                      <div className="lp-pr-price">
+                        <span className="lp-pr-amount">{plan.priceLabel ?? `${plan.price} €`}</span>
+                        {!plan.priceLabel && <span className="lp-pr-unit">/ mois</span>}
+                      </div>
+                      <span className="lp-pr-price-note">{plan.priceLabel ? "Tarif construit selon la taille de votre parc" : "Sans commission sur vos réservations"}</span>
                     </div>
                     <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-                      <Link href={`/register?plan=${id}`} className={`hp-btn ${featured ? "hp-btn-gold lp-pr-cta-main" : "hp-btn-secondary"}`} style={{ width: "100%" }}>
+                      <Link href={`/register?plan=${id}`} className={`hp-btn lp-pr-cta ${featured ? "hp-btn-gold lp-pr-cta-main" : id === "starter" ? "hp-btn-primary" : "hp-btn-secondary"}`} style={{ width: "100%" }}>
                         {featured ? "Démarrer l'essai gratuit" : id === "enterprise" ? "Contacter l'équipe" : "Essayer gratuitement"}
+                        <ArrowRight size={16} strokeWidth={2.4} className="lp-pr-arrow" />
                       </Link>
                       <span className="lp-pr-micro">{id === "enterprise" ? "Une offre adaptée à votre parc" : "14 jours d'essai · sans carte bancaire"}</span>
                     </div>
-                    <div className="lp-pr-sep" />
                     <div className="lp-pr-list">
-                      {PLAN_FEATURE_LISTS[id].map((ft, k) => (
+                      {inherits && <span className="lp-pr-inherit"><Layers size={14} strokeWidth={2.2} /> {inherits}&nbsp;:</span>}
+                      {items.map((ft, k) => (
                         <div key={ft} className="lp-pr-item" style={dl(0.5 + i * 0.12 + k * 0.07)}>
                           <span className="lp-pr-check"><Check color={featured ? GOLD : PRIMARY} /></span>
                           <span>{ft}</span>
@@ -1110,6 +1154,20 @@ export default function LandingPage() {
                 </div>
               );
             })}
+          </div>
+
+          <div className="lp-pr-included hp-reveal">
+            <span className="lp-pr-included-t">Inclus dans tous les plans</span>
+            <div className="lp-pr-included-list">
+              {[
+                { icon: CalendarDays, t: "Calendrier unifié" },
+                { icon: RefreshCw, t: "Synchronisation Airbnb, Booking, Vrbo" },
+                { icon: MessageCircle, t: "Messagerie voyageurs" },
+                { icon: Wrench, t: "Automatisations" },
+              ].map(({ icon: Icon, t }) => (
+                <span key={t}><Icon size={16} strokeWidth={2} /> {t}</span>
+              ))}
+            </div>
           </div>
         </div>
       </section>

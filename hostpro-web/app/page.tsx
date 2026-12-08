@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { PLANS } from "@/lib/plans";
 import { SupportBot } from "@/components/support/SupportBot";
 import { scriptFont } from "@/lib/fonts";
-import { CalendarDays, RefreshCw, TrendingUp, MessageCircle, Wrench, Users, Bot, BarChart3, Receipt, Globe, Sparkles, Feather, Clock, CreditCard, Unlock, Home, Building2, Crown, ArrowRight, Layers } from "lucide-react";
+import { CalendarDays, RefreshCw, TrendingUp, MessageCircle, Wrench, Users, Bot, BarChart3, Receipt, Globe, Sparkles, Feather, Clock, CreditCard, Unlock, ArrowRight, Layers } from "lucide-react";
 
 /* ── Charte Host Pro — refonte 2026 (Figtree, boutons pilules, fonds clairs) ── */
 const PRIMARY = "#C51950";
@@ -839,7 +839,7 @@ export default function LandingPage() {
               ))}
             </h1>
             <p className="lp-lead hero-sub" style={{ maxWidth: 530 }}>
-              Réservations, voyageurs, ménages et prix : Host Pro orchestre tout le quotidien de vos locations saisonnières, depuis un seul écran. Vous gardez le meilleur&nbsp;: l&apos;accueil.
+              Host Pro orchestre tout le quotidien de vos locations saisonnières, depuis un seul écran.
             </p>
             <div className="hero-cta" style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
               <Link href="/register" className="hp-btn hp-btn-primary hp-btn-lg">Démarrer mon essai gratuit</Link>
@@ -1107,7 +1107,6 @@ export default function LandingPage() {
             {(["starter", "pro", "enterprise"] as const).map((id, i) => {
               const plan = PLANS[id];
               const featured = !!plan.highlight;
-              const PlanIcon = id === "starter" ? Home : id === "pro" ? Building2 : Crown;
               const lim = plan.features.properties_limit;
               const team = plan.features.team_members_limit;
               const feats = PLAN_FEATURE_LISTS[id];
@@ -1120,7 +1119,6 @@ export default function LandingPage() {
                   <div className="lp-pr-inner">
                     {featured && <span className="lp-pr-badge"><Sparkles size={13} /> Recommandé</span>}
                     <div className="lp-pr-head">
-                      <span className="lp-pr-icon"><PlanIcon size={20} strokeWidth={2} /></span>
                       <span className="lp-pr-name">{plan.name}</span>
                     </div>
                     <div className="lp-pr-chips">

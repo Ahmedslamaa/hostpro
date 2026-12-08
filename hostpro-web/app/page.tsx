@@ -3,7 +3,8 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { PLANS } from "@/lib/plans";
 import { SupportBot } from "@/components/support/SupportBot";
-import { CalendarDays, RefreshCw, TrendingUp, MessageCircle, Wrench, Users, Bot, BarChart3, Receipt, Globe, Sparkles, Clock, CreditCard, Unlock } from "lucide-react";
+import { scriptFont } from "@/lib/fonts";
+import { CalendarDays, RefreshCw, TrendingUp, MessageCircle, Wrench, Users, Bot, BarChart3, Receipt, Globe, Sparkles, Feather, Clock, CreditCard, Unlock } from "lucide-react";
 
 /* ── Charte Host Pro — refonte 2026 (Figtree, boutons pilules, fonds clairs) ── */
 const PRIMARY = "#C51950";
@@ -404,6 +405,31 @@ export default function LandingPage() {
         .lp-hero-channels { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; padding-top: 18px; border-top: 1px solid ${LINE}; font-size: 13px; color: ${MUTED}; width: 100%; max-width: 530px; }
         .lp-hero-channels img { opacity: .85; transition: opacity .26s ease; }
         .lp-hero-channels img:hover { opacity: 1; }
+        .lp-soon-wrap { display: flex; justify-content: center; margin-top: 28px; }
+        .lp-section.lp-cta-section { padding-bottom: 28px; }
+        .lp-soon { position: relative; margin: 0; font-size: 30px; line-height: 1.1; color: ${INK}; transform: rotate(-1.5deg); padding: 0 4px; }
+        .lp-soon-ink { display: inline-block; clip-path: inset(-20% 100% -20% 0); }
+        .lp-soon .hl { color: ${PRIMARY}; padding: 0 2px; background: linear-gradient(rgba(240,202,108,.55), rgba(240,202,108,.55)) no-repeat 0 85% / 0% 38%; }
+        .lp-quill { position: absolute; left: 0; bottom: .32em; color: ${PRIMARY}; opacity: 0; pointer-events: none; }
+        .lp-soon.is-writing .lp-soon-ink { animation: lpWrite 2.8s cubic-bezier(.45,.05,.55,.95) .2s forwards; }
+        .lp-soon.is-writing .lp-quill { animation: lpQuill 2.8s cubic-bezier(.45,.05,.55,.95) .2s forwards; }
+        .lp-soon.is-writing .hl { transition: background-size .45s ease 3.05s; background-size: 100% 38%; }
+        @keyframes lpWrite { to { clip-path: inset(-20% 0 -20% 0); } }
+        @keyframes lpQuill {
+          0% { left: 0; opacity: 0; transform: translateY(0) rotate(0); }
+          4% { opacity: 1; }
+          15% { transform: translateY(-5px) rotate(-8deg); }
+          30% { transform: translateY(1px) rotate(4deg); }
+          45% { transform: translateY(-4px) rotate(-6deg); }
+          60% { transform: translateY(2px) rotate(5deg); }
+          75% { transform: translateY(-5px) rotate(-7deg); }
+          92% { left: 100%; opacity: 1; transform: translateY(0) rotate(0); }
+          100% { left: 100%; opacity: 0; transform: translate(8px, -10px) rotate(-12deg); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .lp-soon-ink { clip-path: none; } .lp-soon .hl { background-size: 100% 38%; } .lp-quill { display: none; }
+        }
+        @media (max-width: 640px) { .lp-soon { font-size: 22px; } }
         .lp-scroll-cue { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 13px; font-weight: 500; color: ${MUTED}; text-decoration: none; }
         .lp-scroll-cue svg { animation: lpCue 1.8s ease-in-out infinite; }
         .lp-scroll-cue:hover { color: ${PRIMARY}; }
@@ -1088,7 +1114,7 @@ export default function LandingPage() {
       </section>
 
       {/* ── BANDEAU CTA ── */}
-      <section className="lp-section" style={{ background: "#fff" }}>
+      <section className="lp-section lp-cta-section" style={{ background: "#fff" }}>
         <div className="hp-reveal-scale" style={{
           ...wrap, background: INK, borderRadius: 32, padding: "72px 48px", textAlign: "center",
           display: "flex", flexDirection: "column", alignItems: "center", gap: 22, position: "relative", overflow: "hidden",
@@ -1101,6 +1127,7 @@ export default function LandingPage() {
             <Link href="/login" className="hp-btn hp-btn-lg" style={{ color: "#fff", borderColor: "rgba(255,255,255,.4)" }}>J&apos;ai déjà un compte</Link>
           </div>
         </div>
+        <SoonLine />
       </section>
 
       {/* ── PIED DE PAGE ── */}
@@ -1119,6 +1146,31 @@ export default function LandingPage() {
         </div>
       </footer>
       <SupportBot />
+    </div>
+  );
+}
+
+/** « Bientôt disponible à Paris et Dubaï » — s'écrit à la plume quand la ligne entre à l'écran. */
+function SoonLine() {
+  const ref = useRef<HTMLParagraphElement>(null);
+  const [writing, setWriting] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) { setWriting(true); io.disconnect(); }
+    }, { threshold: 0.8 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return (
+    <div className="lp-soon-wrap">
+      <p ref={ref} className={`lp-soon ${scriptFont.className}${writing ? " is-writing" : ""}`} aria-label="Bientôt disponible à Paris et Dubaï">
+        <span className="lp-soon-ink" aria-hidden="true">
+          Bientôt disponible à <span className="hl">Paris</span> et <span className="hl">Dubaï</span>
+        </span>
+        <Feather className="lp-quill" size={30} strokeWidth={1.6} aria-hidden="true" />
+      </p>
     </div>
   );
 }

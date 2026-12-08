@@ -385,6 +385,12 @@ export default function LandingPage() {
           background: linear-gradient(120deg, #E9C46A 0%, #D4A23C 40%, #B8862B 70%, #D9AE4E 100%); background-size: 200% 100%;
           text-shadow: 0 1px 2px rgba(92,10,34,.35); box-shadow: 0 6px 18px -8px rgba(184,134,43,.75), inset 0 1px 0 rgba(255,255,255,.35);
           transition: background-position .6s ease, transform .2s ease, box-shadow .2s ease; }
+        .lp-gold-tag { color: #fff; font-weight: 700; font-size: 12.5px; letter-spacing: .07em; padding: 9px 18px; border-radius: 999px; white-space: nowrap; max-width: 100%; width: fit-content;
+          text-shadow: 0 1px 2px rgba(92,10,34,.35);
+          background: linear-gradient(120deg, #E9C46A 0%, #D4A23C 40%, #B8862B 70%, #D9AE4E 100%);
+          box-shadow: 0 10px 24px -12px rgba(184,134,43,.85), inset 0 1px 0 rgba(255,255,255,.35); }
+        @media (max-width: 640px) { .lp-gold-tag { white-space: normal; font-size: 11.5px; letter-spacing: .05em; padding: 8px 14px; line-height: 1.35; } }
+        .lp-gold-tag::before { background: #fff; box-shadow: 0 0 0 3px rgba(255,255,255,.28); width: 7px; height: 7px; }
         .lp-crowd:hover { background-position: 100% 0; transform: translateY(-1px); box-shadow: 0 10px 22px -8px rgba(184,134,43,.85), inset 0 1px 0 rgba(255,255,255,.35); }
         .lp-h1 { margin: 0; font-size: clamp(40px, 5.6vw, 68px); font-weight: 600; line-height: 1.04; letter-spacing: -0.03em; color: ${INK}; }
         .lp-h2 { margin: 0; font-size: clamp(30px, 3.6vw, 44px); font-weight: 600; line-height: 1.1; letter-spacing: -0.025em; color: ${INK}; }
@@ -763,7 +769,7 @@ export default function LandingPage() {
         <div aria-hidden style={{ position: "absolute", top: -160, right: -120, width: 520, height: 520, borderRadius: "50%", background: "radial-gradient(circle, rgba(240,202,108,.28) 0%, transparent 70%)" }} />
         <div className="lp-hero-grid" style={{ ...wrap, position: "relative" }}>
           <div style={{ display: "flex", flexDirection: "column", gap: 26, alignItems: "flex-start" }}>
-            <span className="hp-eyebrow hero-sub">Pour les hôtes et conciergeries sur la Côte d&apos;Azur</span>
+            <span className="hp-eyebrow lp-gold-tag hero-sub">Pour les hôtes et conciergeries sur la Côte d&apos;Azur</span>
             <h1 className="lp-h1 hero-title hr-title" style={{ isolation: "isolate" }} aria-live="polite">
               {HERO_SLIDES.map((sl, i) => (
                 <span key={sl.mark} className={`hr-line${i === slide ? " is-on" : ""}`} aria-hidden={i !== slide}>
@@ -804,7 +810,7 @@ export default function LandingPage() {
         <div style={wrap}>
           <div className="lp-sec-head hp-reveal">
             <div className="lp-sec-head-l">
-              <span className="hp-eyebrow">La plateforme</span>
+              <span className="hp-eyebrow lp-gold-tag">La plateforme</span>
               <h2 className="lp-h2">Calendrier, messages, ménage, comptes. Enfin <span className="lp-mark">au même endroit</span>.</h2>
             </div>
             <div className="lp-sec-head-r">
@@ -1003,7 +1009,7 @@ export default function LandingPage() {
       <section id="comment" className="lp-section hp-section-warm">
         <div style={wrap}>
           <div className="hp-reveal" style={{ display: "flex", flexDirection: "column", gap: 16, alignItems: "center", textAlign: "center", marginBottom: 56 }}>
-            <span className="hp-eyebrow">Mise en route</span>
+            <span className="hp-eyebrow lp-gold-tag">Mise en route</span>
             <h2 className="lp-h2" style={{ maxWidth: 680 }}>Prêt avant votre <span className="lp-mark">prochain check-in</span>.</h2>
             <p className="lp-lead" style={{ fontSize: 17, maxWidth: 560, margin: 0 }}>Connectez vos annonces, choisissez ce qui s&apos;automatise, puis suivez tout depuis un seul écran. Rien à installer.</p>
           </div>
@@ -1022,7 +1028,7 @@ export default function LandingPage() {
       <section id="tarifs" className="lp-section hp-section-rose lp-pr-section">
         <div style={wrap}>
           <div className="hp-reveal" style={{ display: "flex", flexDirection: "column", gap: 18, alignItems: "center", textAlign: "center", marginBottom: 64 }}>
-            <span className="hp-eyebrow">Tarifs</span>
+            <span className="hp-eyebrow lp-gold-tag">Tarifs</span>
             <h2 className="lp-h2" style={{ maxWidth: 700 }}>Des tarifs <span className="lp-mark">simples</span>, sans surprise.</h2>
             <p className="lp-lead" style={{ fontSize: 17, maxWidth: 560, margin: 0 }}>Testez Host Pro 14 jours sans carte bancaire, puis gardez le plan qui correspond à votre parc.</p>
             <div className="lp-pr-assure">

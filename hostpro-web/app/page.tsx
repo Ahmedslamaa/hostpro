@@ -148,7 +148,7 @@ function LiveTicker() {
 /* Diaporama du héro : un titre + une photo à la fois, changement toutes les 5 s */
 const HERO_SLIDES = [
   { lead: "Enfin, vous pouvez ", mark: "plonger à l'aise", img: "/hero-plongeon.webp",
-    alt: "Un couple saute main dans la main dans une eau émeraude", place: "Villa Azur", detail: "Baignade à deux pas · 6 voyageurs" },
+    alt: "Plongeon dans une piscine à débordement face à la mer Méditerranée", place: "Villa Azur", detail: "Piscine vue mer · 6 voyageurs" },
   { lead: "Aussi, vous pouvez ", mark: "bronzer tranquille", img: "/hero-bronzage.webp",
     alt: "Une femme au chapeau de paille bronze sur une plage de galets face à la mer", place: "Villa Riviera", detail: "Plage à 2 min · 4 voyageurs" },
 ];
@@ -392,6 +392,7 @@ export default function LandingPage() {
           background: linear-gradient(120deg, #E9C46A 0%, #D4A23C 40%, #B8862B 70%, #D9AE4E 100%);
           box-shadow: 0 10px 24px -12px rgba(184,134,43,.85), inset 0 1px 0 rgba(255,255,255,.35); }
         @media (max-width: 640px) { .lp-gold-tag { font-size: 10px; letter-spacing: .02em; padding: 7px 12px; gap: 6px; } }
+        @media (max-width: 480px) { .lp-gold-tag.hero-sub { white-space: normal; text-wrap: balance; line-height: 1.4; border-radius: 16px; padding: 7px 14px; } .lp-gold-tag.hero-sub::before { flex-shrink: 0; } }
         .lp-tag-bordeaux { background: linear-gradient(120deg, #C51950 0%, #96123B 60%, #5C0A22 100%); box-shadow: 0 10px 24px -12px rgba(150,18,59,.75), inset 0 1px 0 rgba(255,255,255,.18); }
         .lp-tag-ink { background: linear-gradient(120deg, #4A1830 0%, #2A0E1B 100%); box-shadow: 0 10px 24px -12px rgba(42,14,27,.7), inset 0 1px 0 rgba(255,255,255,.12); }
         .lp-tag-rose { background: linear-gradient(120deg, #E0457A 0%, #C51950 100%); box-shadow: 0 10px 24px -12px rgba(197,25,80,.7), inset 0 1px 0 rgba(255,255,255,.22); }
@@ -800,7 +801,7 @@ export default function LandingPage() {
         <div aria-hidden style={{ position: "absolute", top: -160, right: -120, width: 520, height: 520, borderRadius: "50%", background: "radial-gradient(circle, rgba(240,202,108,.28) 0%, transparent 70%)" }} />
         <div className="lp-hero-grid" style={{ ...wrap, position: "relative" }}>
           <div style={{ display: "flex", flexDirection: "column", gap: 26, alignItems: "flex-start" }}>
-            <span className="hp-eyebrow lp-gold-tag hero-sub">Pour les hôtes et conciergeries sur la Côte d&apos;Azur</span>
+            <span className="hp-eyebrow lp-gold-tag hero-sub">Pour les hôtes et conciergeries sur la Côte d&apos;Azur &amp; Monaco</span>
             <h1 className="lp-h1 hero-title hr-title" style={{ isolation: "isolate" }} aria-live="polite">
               {HERO_SLIDES.map((sl, i) => (
                 <span key={sl.mark} className={`hr-line${i === slide ? " is-on" : ""}`} aria-hidden={i !== slide}>

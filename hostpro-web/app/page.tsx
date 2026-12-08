@@ -389,7 +389,11 @@ export default function LandingPage() {
           text-shadow: 0 1px 2px rgba(92,10,34,.35);
           background: linear-gradient(120deg, #E9C46A 0%, #D4A23C 40%, #B8862B 70%, #D9AE4E 100%);
           box-shadow: 0 10px 24px -12px rgba(184,134,43,.85), inset 0 1px 0 rgba(255,255,255,.35); }
-        @media (max-width: 640px) { .lp-gold-tag { white-space: normal; font-size: 11.5px; letter-spacing: .05em; padding: 8px 14px; line-height: 1.35; } }
+        @media (max-width: 640px) { .lp-gold-tag { font-size: 10px; letter-spacing: .02em; padding: 7px 12px; gap: 6px; } }
+        .lp-tag-bordeaux { background: linear-gradient(120deg, #C51950 0%, #96123B 60%, #5C0A22 100%); box-shadow: 0 10px 24px -12px rgba(150,18,59,.75), inset 0 1px 0 rgba(255,255,255,.18); }
+        .lp-tag-ink { background: linear-gradient(120deg, #4A1830 0%, #2A0E1B 100%); box-shadow: 0 10px 24px -12px rgba(42,14,27,.7), inset 0 1px 0 rgba(255,255,255,.12); }
+        .lp-tag-rose { background: linear-gradient(120deg, #E0457A 0%, #C51950 100%); box-shadow: 0 10px 24px -12px rgba(197,25,80,.7), inset 0 1px 0 rgba(255,255,255,.22); }
+        .lp-tag-bordeaux::before, .lp-tag-ink::before, .lp-tag-rose::before { background: #F0CA6C !important; box-shadow: 0 0 0 3px rgba(240,202,108,.25) !important; }
         .lp-gold-tag::before { background: #fff; box-shadow: 0 0 0 3px rgba(255,255,255,.28); width: 7px; height: 7px; }
         .lp-crowd:hover { background-position: 100% 0; transform: translateY(-1px); box-shadow: 0 10px 22px -8px rgba(184,134,43,.85), inset 0 1px 0 rgba(255,255,255,.35); }
         .lp-h1 { margin: 0; font-size: clamp(40px, 5.6vw, 68px); font-weight: 600; line-height: 1.04; letter-spacing: -0.03em; color: ${INK}; }
@@ -769,7 +773,7 @@ export default function LandingPage() {
         <div aria-hidden style={{ position: "absolute", top: -160, right: -120, width: 520, height: 520, borderRadius: "50%", background: "radial-gradient(circle, rgba(240,202,108,.28) 0%, transparent 70%)" }} />
         <div className="lp-hero-grid" style={{ ...wrap, position: "relative" }}>
           <div style={{ display: "flex", flexDirection: "column", gap: 26, alignItems: "flex-start" }}>
-            <span className="hp-eyebrow lp-gold-tag hero-sub">Pour les hôtes et conciergeries sur la Côte d&apos;Azur</span>
+            <span className="hp-eyebrow lp-gold-tag lp-tag-bordeaux hero-sub">Pour les hôtes et conciergeries sur la Côte d&apos;Azur</span>
             <h1 className="lp-h1 hero-title hr-title" style={{ isolation: "isolate" }} aria-live="polite">
               {HERO_SLIDES.map((sl, i) => (
                 <span key={sl.mark} className={`hr-line${i === slide ? " is-on" : ""}`} aria-hidden={i !== slide}>
@@ -810,7 +814,7 @@ export default function LandingPage() {
         <div style={wrap}>
           <div className="lp-sec-head hp-reveal">
             <div className="lp-sec-head-l">
-              <span className="hp-eyebrow lp-gold-tag">La plateforme</span>
+              <span className="hp-eyebrow lp-gold-tag lp-tag-ink">La plateforme</span>
               <h2 className="lp-h2">Calendrier, messages, ménage, comptes. Enfin <span className="lp-mark">au même endroit</span>.</h2>
             </div>
             <div className="lp-sec-head-r">
@@ -1028,7 +1032,7 @@ export default function LandingPage() {
       <section id="tarifs" className="lp-section hp-section-rose lp-pr-section">
         <div style={wrap}>
           <div className="hp-reveal" style={{ display: "flex", flexDirection: "column", gap: 18, alignItems: "center", textAlign: "center", marginBottom: 64 }}>
-            <span className="hp-eyebrow lp-gold-tag">Tarifs</span>
+            <span className="hp-eyebrow lp-gold-tag lp-tag-rose">Tarifs</span>
             <h2 className="lp-h2" style={{ maxWidth: 700 }}>Des tarifs <span className="lp-mark">simples</span>, sans surprise.</h2>
             <p className="lp-lead" style={{ fontSize: 17, maxWidth: 560, margin: 0 }}>Testez Host Pro 14 jours sans carte bancaire, puis gardez le plan qui correspond à votre parc.</p>
             <div className="lp-pr-assure">

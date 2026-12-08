@@ -3,16 +3,21 @@ export const dynamic = "force-dynamic";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { generateICS } from "@/lib/ical";
+import { verifyIcalToken } from "@/lib/ical-token";
 
 /**
  * Export public (sans authentification) — convention standard pour les flux
  * iCal : Airbnb/Booking/Abritel récupèrent cette URL sans en-tête d'auth.
  * Volontairement minimal : seules les dates sont exposées (aucun nom de
  * voyageur, email, téléphone ni montant) pour limiter la casse si l'URL
- * (un id de propriété — difficile à deviner mais pas un secret cryptographique)
  * fuite vers un tiers non prévu.
+ * L'URL exige un jeton secret (?token=…, HMAC serveur) : connaître l'id du
+ * logement ne suffit pas pour lire son calendrier.
  */
-export async function GET(_req: NextRequest, { params }: { params: { propertyId: string } }) {
+export async function GET(req: NextRequest, { params }: { params: { propertyId: string } }) {
+  if (!verifyIcalToken(params.propertyId, req.nextUrl.searchParams.get("token"))) {
+    return NextResponse.json({ error: "Lien d'export invalide" }, { status: 404 });
+  }
   const property = await db.property.findUnique({ where: { id: params.propertyId }, select: { id: true, name: true } });
   if (!property) return NextResponse.json({ error: "Propriété introuvable" }, { status: 404 });
 

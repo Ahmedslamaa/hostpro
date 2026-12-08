@@ -11,6 +11,7 @@ const PUBLIC_PATHS = [
   "/reset-password",
   "/demo",
   "/privacy",
+  "/cgu",
   "/crowdfunding",
   "/api/v1/auth/login",
   "/api/v1/auth/register",

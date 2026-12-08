@@ -195,7 +195,8 @@ export default function RegisterPage() {
             style={{ width: 18, height: 18, marginTop: 2, accentColor: "#C51950", flexShrink: 0, cursor: "pointer" }}
           />
           <span style={{ fontSize: 14, color: "#6B4F5B", lineHeight: 1.45 }}>
-            J&apos;accepte les <span style={{ color: "#2A0E1B", fontWeight: 600 }}>CGU</span> et la{" "}
+            J&apos;accepte les{" "}
+            <Link href="/cgu" target="_blank" style={{ color: "#C51950", fontWeight: 600, textDecoration: "none" }}>CGU</Link> et la{" "}
             <Link href="/privacy" target="_blank" style={{ color: "#C51950", fontWeight: 600, textDecoration: "none" }}>
               politique de confidentialité
             </Link>

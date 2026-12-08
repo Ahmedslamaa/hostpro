@@ -17,6 +17,7 @@ interface IcalFeed {
   direction: string;
   is_active: boolean;
   last_sync: string | null;
+  export_token: string;
 }
 
 interface Property {
@@ -259,7 +260,7 @@ function FeedRow({
   };
 
   const copyExport = async () => {
-    const url = syncApi.exportUrl(feed.property_id);
+    const url = syncApi.exportUrl(feed.property_id, feed.export_token);
     await navigator.clipboard.writeText(url).catch(() => {});
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);

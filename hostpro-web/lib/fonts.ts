@@ -1,4 +1,9 @@
-import { Caveat } from "next/font/google";
+import localFont from "next/font/local";
 
-// Police manuscrite d'accent (Google Font, licence OFL) — usage ponctuel uniquement.
-export const scriptFont = Caveat({ subsets: ["latin"], weight: ["600", "700"], display: "swap" });
+// Police manuscrite d'accent (Caveat, Google Fonts, licence OFL), hébergée dans
+// le projet : le build ne dépend plus d'un téléchargement chez Google.
+export const scriptFont = localFont({
+  src: "../app/fonts/caveat-latin.woff2",
+  weight: "600 700",
+  display: "swap",
+});

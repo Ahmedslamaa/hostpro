@@ -101,7 +101,7 @@ export const FAQ: FaqItem[] = [
     a: "Vous profitez de 14 jours d'essai gratuit, sans carte bancaire. À la fin de l'essai, vos données restent consultables : choisissez une offre pour continuer à les modifier. Aucun prélèvement n'a lieu sans votre accord.",
     keywords: ["essai", "gratuit", "trial", "14 jours", "fin essai", "carte bancaire", "expire"] },
   { id: "plans", cat: "plan", q: "Quelles sont les offres et les prix ?",
-    a: `• Starter : ${s.price} €/mois, jusqu'à ${s.features.properties_limit} logements et ${s.features.team_members_limit} membres.\n• Pro : ${p.price} €/mois, jusqu'à ${p.features.properties_limit} logements, avec tarification IA, assistant IA, statistiques avancées et comptabilité.\n• Enterprise : sur devis, logements et équipe illimités, support prioritaire.\nAucune commission n'est prise sur vos réservations.`,
+    a: `• Starter : ${s.price} €/mois, jusqu'à ${s.features.properties_limit} logements et ${s.features.team_members_limit} membres.\n• Pro : ${p.price} €/mois, jusqu'à ${p.features.properties_limit} logements, avec tarification IA, statistiques avancées et comptabilité (assistant IA conversationnel en cours d'activation).\n• Enterprise : sur devis, logements et équipe illimités, support prioritaire.\nAucune commission n'est prise sur vos réservations.`,
     keywords: ["prix", "offre", "abonnement", "tarif", "starter", "pro", "enterprise", "combien coute", "cout", "plan"],
     link: { href: "/settings/billing", label: "Voir les offres" } },
   { id: "cancel-plan", cat: "plan", q: "Comment changer d'offre ou résilier ?",

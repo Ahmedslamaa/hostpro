@@ -176,8 +176,8 @@ export const syncApi = {
   deleteFeed: (feedId: string) => api.delete(`/ical/feeds/${feedId}`),
   syncFeed: (feedId: string) => api.post(`/ical/feeds/${feedId}/sync`),
   syncAll: () => api.post("/ical/sync-all"),
-  exportUrl: (propertyId: string) =>
-    `${typeof window !== "undefined" ? window.location.origin : ""}/api/v1/ical/export/${propertyId}`,
+  exportUrl: (propertyId: string, token: string) =>
+    `${typeof window !== "undefined" ? window.location.origin : ""}/api/v1/ical/export/${propertyId}?token=${encodeURIComponent(token)}`,
 };
 
 // ── AI ────────────────────────────────────────────────────────────────────────

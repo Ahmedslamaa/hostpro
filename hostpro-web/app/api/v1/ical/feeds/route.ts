@@ -1,6 +1,7 @@
 export const dynamic = "force-dynamic";
 
 import { NextRequest, NextResponse } from "next/server";
+import { icalToken } from "@/lib/ical-token";
 import { db } from "@/lib/db";
 import { getAuthFromRequest, getTenantId } from "@/lib/auth-server";
 import { z } from "zod";
@@ -29,7 +30,8 @@ export async function GET(req: NextRequest) {
     },
     orderBy: { created_at: "desc" },
   });
-  return NextResponse.json(feeds);
+  // Jeton d'export iCal (lien secret à coller dans Airbnb, Booking…) — calculé côté serveur.
+  return NextResponse.json(feeds.map((f) => ({ ...f, export_token: icalToken(f.property_id) })));
 }
 
 export async function POST(req: NextRequest) {

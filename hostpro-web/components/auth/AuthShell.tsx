@@ -221,6 +221,7 @@ export function AuthShell({
         <div className="au-form-bottom">
           <span>© 2026 Host Pro</span>
           <Link href="/privacy">Confidentialité</Link>
+          <Link href="/cgu">CGU</Link>
           <a href="mailto:contact@hostpro.fr">Aide</a>
         </div>
       </section>

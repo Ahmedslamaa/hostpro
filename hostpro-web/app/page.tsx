@@ -29,9 +29,13 @@ const CHANNELS = [
 ];
 
 // Fonctionnalités affichées par plan (issues de la vraie grille de features — lib/plans.ts)
+// L'assistant IA (chat) dépend d'une clé API serveur : tant qu'elle n'est pas
+// activée en production, on l'annonce honnêtement comme « bientôt ».
+const AI_ASSISTANT_LIVE = process.env.NEXT_PUBLIC_AI_ASSISTANT_LIVE === "1";
+
 const PLAN_FEATURE_LISTS: Record<string, string[]> = {
   starter: ["Jusqu'à 5 logements · 3 membres", "Calendrier unifié", "2 calendriers synchronisés par logement", "Messagerie voyageurs", "Automatisations", "Support par e-mail"],
-  pro: ["Tout Starter, plus :", "Jusqu'à 20 logements · 10 membres", "5 calendriers synchronisés par logement", "Tarification dynamique IA", "Assistant IA & analytics avancées", "Comptabilité intégrée"],
+  pro: ["Tout Starter, plus :", "Jusqu'à 20 logements · 10 membres", "5 calendriers synchronisés par logement", "Tarification dynamique IA", "Analytics avancées", AI_ASSISTANT_LIVE ? "Assistant IA" : "Assistant IA (bientôt)", "Comptabilité intégrée"],
   enterprise: ["Tout Pro, plus :", "Logements et équipe illimités", "Calendriers synchronisés illimités", "Support prioritaire"],
 };
 
@@ -216,13 +220,14 @@ function Tick({ size = 10 }: { size?: number }) {
   );
 }
 
-function BigCard({ icon: Icon, title, desc, delay, children }: { icon: typeof CalendarDays; title: string; desc: string; delay: number; children: ReactNode }) {
+function BigCard({ icon: Icon, title, desc, delay, children, soon }: { icon: typeof CalendarDays; title: string; desc: string; delay: number; children: ReactNode; soon?: boolean }) {
   return (
     <article className="lp-big" style={dl(delay)}>
       <div className="lp-big-visual" aria-hidden="true">{children}</div>
       <div className="lp-big-head">
         <span className="lp-big-icon"><Icon size={17} strokeWidth={2} /></span>
         <h4 className="lp-big-title">{title}</h4>
+        {soon && <span className="lp-soon-badge">Bientôt</span>}
       </div>
       <p className="lp-big-desc">{desc}</p>
     </article>
@@ -406,6 +411,7 @@ export default function LandingPage() {
         .lp-hero-channels { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; padding-top: 18px; border-top: 1px solid ${LINE}; font-size: 13px; color: ${MUTED}; width: 100%; max-width: 530px; }
         .lp-hero-channels img { opacity: .85; transition: opacity .26s ease; }
         .lp-hero-channels img:hover { opacity: 1; }
+        .lp-soon-badge { margin-left: auto; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: #8A5A0B; background: rgba(240,202,108,.28); border: 1px solid rgba(212,162,60,.45); padding: 3px 9px; border-radius: 999px; }
         .lp-soon-wrap { display: flex; justify-content: center; margin-top: 28px; }
         .lp-section.lp-cta-section { padding-bottom: 28px; }
         .lp-soon { position: relative; margin: 0; font-size: 30px; line-height: 1.1; color: ${INK}; transform: rotate(-1.5deg); padding: 0 4px; }
@@ -710,11 +716,6 @@ export default function LandingPage() {
         .is-featured .lp-pr-list { border-top-color: rgba(255,255,255,.18); }
         .lp-pr-inherit { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: ${PRIMARY}; }
         .is-featured .lp-pr-inherit { color: ${GOLD}; }
-        .lp-pr-included { margin: 48px auto 0; max-width: 980px; display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 24px 28px; border-radius: 24px; background: rgba(255,255,255,.75); border: 1px solid #F0DCE3; }
-        .lp-pr-included-t { font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: ${MUTED}; }
-        .lp-pr-included-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 26px; }
-        .lp-pr-included-list span { display: inline-flex; align-items: center; gap: 8px; font-size: 14.5px; font-weight: 600; color: ${INK}; }
-        .lp-pr-included-list svg { color: ${PRIMARY}; }
         .lp-pr-benefits { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 56px; }
         .lp-pr-benefit { display: flex; gap: 14px; align-items: flex-start; padding: 20px 22px; border-radius: 20px; background: rgba(255,255,255,.7); border: 1px solid #F0DCE3; opacity: 0; transition: background .3s ease, transform .3s ease; }
         .lp-pr-benefits.hp-vis .lp-pr-benefit { opacity: 1; animation: lpCardIn .7s cubic-bezier(.22,.61,.36,1) backwards; }
@@ -1024,7 +1025,7 @@ export default function LandingPage() {
               </div>
               <div className="lp-bento hp-reveal">
                 {/* Assistant IA */}
-                <BigCard icon={Bot} title="Assistant IA" delay={0} desc="Posez vos questions en français : revenus, réservations, prochaines arrivées. Il répond en secondes.">
+                <BigCard icon={Bot} title="Assistant IA" soon={!AI_ASSISTANT_LIVE} delay={0} desc="Posez vos questions en français : revenus, réservations, prochaines arrivées. Il répond en secondes.">
                   <div className="bv-ai">
                     <div className="bv-ai-q bv-pop" style={dl(0.5)}>Quel logement rapporte le plus ce mois-ci ?</div>
                     <div className="bv-ai-a" style={dl(1.1)}>
@@ -1088,7 +1089,7 @@ export default function LandingPage() {
           <div className="hp-reveal" style={{ display: "flex", flexDirection: "column", gap: 18, alignItems: "center", textAlign: "center", marginBottom: 64 }}>
             <span className="hp-eyebrow lp-gold-tag lp-tag-rose">Tarifs</span>
             <h2 className="lp-h2" style={{ maxWidth: 700 }}>Des tarifs <span className="lp-mark">simples</span>, sans surprise.</h2>
-            <p className="lp-lead" style={{ fontSize: 17, maxWidth: 560, margin: 0 }}>Un abonnement mensuel clair, sans commission sur vos réservations. Testez 14 jours sans carte bancaire, puis gardez le plan adapté à votre parc.</p>
+            <p className="lp-lead" style={{ fontSize: 17, maxWidth: 560, margin: 0 }}>Un abonnement mensuel clair, sans commission sur vos réservations.</p>
             <div className="lp-pr-assure">
               {[
                 { icon: Clock, t: "14 jours d'essai gratuit" },
@@ -1151,19 +1152,6 @@ export default function LandingPage() {
             })}
           </div>
 
-          <div className="lp-pr-included hp-reveal">
-            <span className="lp-pr-included-t">Inclus dans tous les plans</span>
-            <div className="lp-pr-included-list">
-              {[
-                { icon: CalendarDays, t: "Calendrier unifié" },
-                { icon: RefreshCw, t: "Synchronisation Airbnb, Booking, Vrbo" },
-                { icon: MessageCircle, t: "Messagerie voyageurs" },
-                { icon: Wrench, t: "Automatisations" },
-              ].map(({ icon: Icon, t }) => (
-                <span key={t}><Icon size={16} strokeWidth={2} /> {t}</span>
-              ))}
-            </div>
-          </div>
         </div>
       </section>
 
@@ -1194,7 +1182,7 @@ export default function LandingPage() {
             <a href="#fonctionnalites" className="lp-nav-link">Fonctionnalités</a>
             <a href="#tarifs" className="lp-nav-link">Tarifs</a>
             <Link href="/privacy" className="lp-nav-link">Confidentialité</Link>
-            <Link href="/privacy" className="lp-nav-link">CGU</Link>
+            <Link href="/cgu" className="lp-nav-link">CGU</Link>
           </div>
           <span style={{ fontSize: 14, color: MUTED }}>© 2026 Host Pro — Tous droits réservés. Marque, textes, visuels et interface protégés&nbsp;: toute reproduction est interdite.</span>
         </div>

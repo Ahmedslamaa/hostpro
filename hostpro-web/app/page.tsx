@@ -782,10 +782,10 @@ export default function LandingPage() {
               ))}
             </h1>
             <p className="lp-lead hero-sub" style={{ maxWidth: 530 }}>
-              Réservations, messages, ménages et prix : Host Pro s&apos;occupe du quotidien de vos locations saisonnières. Vous gardez le meilleur, l&apos;accueil.
+              Réservations, voyageurs, ménages et prix : Host Pro orchestre tout le quotidien de vos locations saisonnières, depuis un seul écran. Vous gardez le meilleur&nbsp;: l&apos;accueil.
             </p>
             <div className="hero-cta" style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
-              <Link href="/register" className="hp-btn hp-btn-primary hp-btn-lg">Essayer gratuitement</Link>
+              <Link href="/register" className="hp-btn hp-btn-primary hp-btn-lg">Démarrer mon essai gratuit</Link>
               <a href="#comment" className="hp-btn hp-btn-secondary hp-btn-lg">Voir comment ça marche</a>
             </div>
             <p className="hero-note" style={{ margin: 0, fontSize: 14, color: MUTED }}>14 jours d&apos;essai · Sans carte bancaire · Sans engagement</p>
@@ -818,7 +818,7 @@ export default function LandingPage() {
               <h2 className="lp-h2">Calendrier, messages, ménage, comptes. Enfin <span className="lp-mark">au même endroit</span>.</h2>
             </div>
             <div className="lp-sec-head-r">
-              <p className="lp-lead">Neuf outils conçus pour la location courte durée, et reliés entre eux. Une réservation tombe sur Airbnb&nbsp;: le calendrier se bloque, le ménage se planifie, le relevé du mois se complète.</p>
+              <p className="lp-lead">Neuf outils pensés pour la location courte durée, qui travaillent ensemble. Une réservation tombe sur Airbnb&nbsp;: le calendrier se bloque partout, le ménage se planifie, le relevé du mois se complète. Automatiquement.</p>
               <Link href="/register" className="hp-link-arrow">Essayer gratuitement <span>→</span></Link>
             </div>
           </div>
@@ -1034,7 +1034,7 @@ export default function LandingPage() {
           <div className="hp-reveal" style={{ display: "flex", flexDirection: "column", gap: 18, alignItems: "center", textAlign: "center", marginBottom: 64 }}>
             <span className="hp-eyebrow lp-gold-tag lp-tag-rose">Tarifs</span>
             <h2 className="lp-h2" style={{ maxWidth: 700 }}>Des tarifs <span className="lp-mark">simples</span>, sans surprise.</h2>
-            <p className="lp-lead" style={{ fontSize: 17, maxWidth: 560, margin: 0 }}>Testez Host Pro 14 jours sans carte bancaire, puis gardez le plan qui correspond à votre parc.</p>
+            <p className="lp-lead" style={{ fontSize: 17, maxWidth: 560, margin: 0 }}>Un abonnement mensuel clair, sans commission sur vos réservations. Testez 14 jours sans carte bancaire, puis gardez le plan adapté à votre parc.</p>
             <div className="lp-pr-assure">
               {[
                 { icon: Clock, t: "14 jours d'essai gratuit" },
@@ -1094,7 +1094,7 @@ export default function LandingPage() {
         }}>
           <div aria-hidden style={{ position: "absolute", bottom: -180, left: "50%", transform: "translateX(-50%)", width: 640, height: 360, borderRadius: "50%", background: "radial-gradient(circle, rgba(197,25,80,.45) 0%, transparent 70%)" }} />
           <h2 className="lp-h2" style={{ color: "#fff", position: "relative" }}>La prochaine saison se prépare maintenant.</h2>
-          <p className="lp-lead" style={{ color: "rgba(255,255,255,.75)", position: "relative" }}>Créez votre espace en quelques minutes. 14 jours d&apos;essai, sans carte bancaire.</p>
+          <p className="lp-lead" style={{ color: "rgba(255,255,255,.75)", position: "relative" }}>Connectez vos annonces en quelques minutes, Host Pro s&apos;occupe du reste. 14 jours d&apos;essai, sans carte bancaire, sans engagement.</p>
           <div style={{ display: "flex", gap: 12, flexWrap: "wrap", justifyContent: "center", position: "relative" }}>
             <Link href="/register" className="hp-btn hp-btn-gold hp-btn-lg">Créer mon compte</Link>
             <Link href="/login" className="hp-btn hp-btn-lg" style={{ color: "#fff", borderColor: "rgba(255,255,255,.4)" }}>J&apos;ai déjà un compte</Link>
@@ -1114,7 +1114,7 @@ export default function LandingPage() {
             <Link href="/privacy" className="lp-nav-link">Confidentialité</Link>
             <Link href="/privacy" className="lp-nav-link">CGU</Link>
           </div>
-          <span style={{ fontSize: 14, color: MUTED }}>© 2026 Host Pro — Tous droits réservés</span>
+          <span style={{ fontSize: 14, color: MUTED }}>© 2026 Host Pro — Tous droits réservés. Marque, textes, visuels et interface protégés&nbsp;: toute reproduction est interdite.</span>
         </div>
       </footer>
     </div>

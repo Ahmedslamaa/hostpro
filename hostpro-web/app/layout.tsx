@@ -108,6 +108,7 @@ export const metadata: Metadata = {
     "msapplication-config":             "/browserconfig.xml",
     "msapplication-tap-highlight":      "no",
     "format-detection":                 "telephone=no",
+    copyright:                          "© 2026 Host Pro (hostpro.fr). Textes, visuels, interface et marque protégés. Reproduction interdite.",
   },
 };
 

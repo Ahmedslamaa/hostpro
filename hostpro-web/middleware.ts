@@ -67,6 +67,13 @@ function maybeCleanup() {
 // ── Known scanner / fuzzer user-agents ───────────────────────────────────────
 const BLOCKED_UA = /sqlmap|nikto|nessus|masscan|ZmEu|dirbuster|acunetix|nuclei|wfuzz|burpsuite|havij|w3af|commix/i;
 
+// ── Aspirateurs de sites et robots d'entraînement IA ─────────────────────────
+// Outils qui copient un site entier (HTML, CSS, images) et robots qui collectent
+// les contenus pour entraîner des modèles. Les assistants IA utilisés en direct
+// par un visiteur (ChatGPT-User, OAI-SearchBot, PerplexityBot, Claude-User)
+// restent autorisés pour ne pas disparaître des réponses des moteurs IA.
+const COPIER_UA = /HTTrack|WebCopier|SiteSucker|Teleport ?Pro|WebZIP|Offline ?Explorer|WebReaper|WebStripper|Website ?Copier|Website ?Downloader|SiteSnagger|BlackWidow|Wget|scrapy|GPTBot|CCBot|ClaudeBot|anthropic-ai|Bytespider|Diffbot|ImagesiftBot|omgili|cohere-ai|meta-externalagent|Timpibot|img2dataset/i;
+
 // ── Security headers (applied to ALL responses) ───────────────────────────────
 const isProd = process.env.NODE_ENV === "production";
 
@@ -137,7 +144,7 @@ export function middleware(request: NextRequest) {
 
   // ── 2. Block scanner user-agents ─────────────────────────────────────────
   const ua = request.headers.get("user-agent") ?? "";
-  if (BLOCKED_UA.test(ua)) {
+  if (BLOCKED_UA.test(ua) || COPIER_UA.test(ua)) {
     return new NextResponse("Forbidden", { status: 403 });
   }
 

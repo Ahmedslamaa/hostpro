@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { PLANS } from "@/lib/plans";
 import { SupportBot } from "@/components/support/SupportBot";
 import { scriptFont } from "@/lib/fonts";
-import { CalendarDays, RefreshCw, TrendingUp, MessageCircle, Wrench, Users, Bot, BarChart3, Receipt, Globe, Sparkles, Feather, Clock, CreditCard, Unlock, ArrowRight, Layers } from "lucide-react";
+import { CalendarDays, RefreshCw, TrendingUp, MessageCircle, Wrench, Users, Bot, BarChart3, Receipt, Sparkles, Feather, Clock, CreditCard, Unlock, ArrowRight, Layers } from "lucide-react";
 
 /* ── Charte Host Pro — refonte 2026 (Figtree, boutons pilules, fonds clairs) ── */
 const PRIMARY = "#C51950";
@@ -851,9 +851,6 @@ export default function LandingPage() {
               {CHANNELS.map((c) => (
                 <img key={c.name} src={c.src} alt={c.name} style={{ height: Math.round(c.h * 0.8), width: "auto", display: "block" }} />
               ))}
-              <span style={{ display: "inline-flex", alignItems: "center", gap: 5, fontWeight: 600, color: INK }}>
-                <Globe size={15} color={PRIMARY} strokeWidth={2} /> Site direct
-              </span>
             </div>
           </div>
           <div className="hero-partners" style={{ display: "flex", justifyContent: "center" }}>

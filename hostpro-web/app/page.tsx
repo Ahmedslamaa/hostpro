@@ -397,6 +397,14 @@ export default function LandingPage() {
           background: linear-gradient(120deg, #E9C46A 0%, #D4A23C 40%, #B8862B 70%, #D9AE4E 100%);
           box-shadow: 0 10px 24px -12px rgba(184,134,43,.85), inset 0 1px 0 rgba(255,255,255,.35); }
         @media (max-width: 640px) { .lp-gold-tag { font-size: 10px; letter-spacing: .02em; padding: 7px 12px; gap: 6px; } }
+        .lp-hero-tag { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 10px; width: fit-content; max-width: 100%; padding: 6px 6px 6px 16px; border-radius: 999px; background: rgba(255,255,255,.85); border: 1px solid rgba(212,162,60,.45); box-shadow: 0 10px 28px -16px rgba(92,10,34,.35), inset 0 1px 0 #fff; backdrop-filter: blur(6px); }
+        .lp-hero-tag-txt { display: inline-flex; align-items: center; gap: 9px; font-size: 13.5px; font-weight: 600; color: ${INK}; letter-spacing: .01em; }
+        .lp-hero-tag-dot { position: relative; width: 8px; height: 8px; border-radius: 50%; background: linear-gradient(135deg, #F5D88A, #D4A23C); box-shadow: 0 0 0 3px rgba(240,202,108,.25); }
+        .lp-hero-tag-dot::after { content: ""; position: absolute; inset: -3px; border-radius: 50%; border: 1.5px solid rgba(212,162,60,.55); animation: lpTagPulse 2.4s ease-out infinite; }
+        @keyframes lpTagPulse { 0% { transform: scale(.8); opacity: .9; } 100% { transform: scale(2.1); opacity: 0; } }
+        .lp-hero-tag-zone { display: inline-flex; align-items: center; font-size: 12.5px; font-weight: 700; letter-spacing: .02em; color: #fff; padding: 6px 13px; border-radius: 999px; background: linear-gradient(120deg, #C51950 0%, #96123B 60%, #5C0A22 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,.2); white-space: nowrap; }
+        @media (max-width: 480px) { .lp-hero-tag { display: inline-grid; justify-items: start; padding: 10px 12px; gap: 8px; border-radius: 18px; } .lp-hero-tag-txt { font-size: 12.5px; } .lp-hero-tag-zone { font-size: 11.5px; padding: 5px 11px; } }
+        @media (prefers-reduced-motion: reduce) { .lp-hero-tag-dot::after { animation: none; display: none; } }
         @media (max-width: 480px) { .lp-gold-tag.hero-sub { white-space: normal; text-wrap: balance; line-height: 1.4; border-radius: 16px; padding: 7px 14px; } .lp-gold-tag.hero-sub::before { flex-shrink: 0; } }
         .lp-tag-bordeaux { background: linear-gradient(120deg, #C51950 0%, #96123B 60%, #5C0A22 100%); box-shadow: 0 10px 24px -12px rgba(150,18,59,.75), inset 0 1px 0 rgba(255,255,255,.18); }
         .lp-tag-ink { background: linear-gradient(120deg, #4A1830 0%, #2A0E1B 100%); box-shadow: 0 10px 24px -12px rgba(42,14,27,.7), inset 0 1px 0 rgba(255,255,255,.12); }
@@ -831,7 +839,10 @@ export default function LandingPage() {
         <div aria-hidden style={{ position: "absolute", top: -160, right: -120, width: 520, height: 520, borderRadius: "50%", background: "radial-gradient(circle, rgba(240,202,108,.28) 0%, transparent 70%)" }} />
         <div className="lp-hero-grid" style={{ ...wrap, position: "relative" }}>
           <div style={{ display: "flex", flexDirection: "column", gap: 26, alignItems: "flex-start" }}>
-            <span className="hp-eyebrow lp-gold-tag hero-sub">Pour les hôtes et conciergeries sur la Côte d&apos;Azur &amp; Monaco</span>
+            <span className="lp-hero-tag hero-sub">
+              <span className="lp-hero-tag-txt"><span className="lp-hero-tag-dot" aria-hidden="true" />Pour les hôtes et conciergeries</span>
+              <span className="lp-hero-tag-zone">Côte d&apos;Azur &amp; Monaco</span>
+            </span>
             <h1 className="lp-h1 hero-title hr-title" style={{ isolation: "isolate" }} aria-live="polite">
               {HERO_SLIDES.map((sl, i) => (
                 <span key={sl.mark} className={`hr-line${i === slide ? " is-on" : ""}`} aria-hidden={i !== slide}>

@@ -1,5 +1,5 @@
 const RESEND_API_KEY = process.env.RESEND_API_KEY;
-const FROM = process.env.EMAIL_FROM ?? "HostPro <noreply@hostpro.fr>";
+const FROM = process.env.EMAIL_FROM ?? "Host Pro <noreply@hostpro.fr>";
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
 
 interface SendResult {
@@ -65,18 +65,18 @@ export function sendWelcomeEmail(to: string, name: string): Promise<SendResult> 
   const html = `
     <div style="${baseStyle}">
       <div style="background:#1d4ed8;padding:32px;text-align:center;">
-        <h1 style="color:#fff;margin:0;font-size:24px;">Bienvenue sur HostPro</h1>
+        <h1 style="color:#fff;margin:0;font-size:24px;">Bienvenue sur Host Pro</h1>
       </div>
       <div style="padding:32px;">
         <p>Bonjour ${name},</p>
-        <p>Votre compte HostPro est prêt. Gérez vos propriétés, réservations et conformité depuis un seul endroit.</p>
+        <p>Votre compte Host Pro est prêt. Gérez vos propriétés, réservations et conformité depuis un seul endroit.</p>
         <p style="text-align:center;margin:32px 0;">
           <a href="${APP_URL}/dashboard" style="${btnStyle}">Accéder au tableau de bord</a>
         </p>
         <p style="color:#6b7280;font-size:13px;">En cas de problème, contactez-nous à support@hostpro.fr</p>
       </div>
     </div>`;
-  return sendEmail(to, "Bienvenue sur HostPro ", html);
+  return sendEmail(to, "Bienvenue sur Host Pro ", html);
 }
 
 export function sendEmailVerificationEmail(
@@ -90,7 +90,7 @@ export function sendEmailVerificationEmail(
         <h1 style="color:#fff;margin:0;font-size:24px;">Confirmez votre adresse email</h1>
       </div>
       <div style="padding:32px;">
-        <p>Bienvenue sur HostPro ! Il ne reste qu'une étape.</p>
+        <p>Bienvenue sur Host Pro ! Il ne reste qu'une étape.</p>
         <p>Cliquez sur le bouton ci-dessous pour vérifier votre adresse email. Ce lien est valable <strong>24 heures</strong>.</p>
         <p style="text-align:center;margin:32px 0;">
           <a href="${link}" style="${btnStyle}">Vérifier mon adresse email</a>
@@ -99,7 +99,7 @@ export function sendEmailVerificationEmail(
         <p style="color:#6b7280;font-size:12px;word-break:break-all;">Lien : ${link}</p>
       </div>
     </div>`;
-  return sendEmail(to, "Vérifiez votre adresse email — HostPro", html);
+  return sendEmail(to, "Vérifiez votre adresse email — Host Pro", html);
 }
 
 export function sendPasswordResetEmail(
@@ -113,7 +113,7 @@ export function sendPasswordResetEmail(
         <h1 style="color:#fff;margin:0;font-size:24px;">Réinitialisation du mot de passe</h1>
       </div>
       <div style="padding:32px;">
-        <p>Vous avez demandé à réinitialiser votre mot de passe HostPro.</p>
+        <p>Vous avez demandé à réinitialiser votre mot de passe Host Pro.</p>
         <p>Ce lien est valable <strong>15 minutes</strong>.</p>
         <p style="text-align:center;margin:32px 0;">
           <a href="${link}" style="${btnStyle}">Réinitialiser mon mot de passe</a>
@@ -122,7 +122,7 @@ export function sendPasswordResetEmail(
         <p style="color:#6b7280;font-size:12px;word-break:break-all;">Lien : ${link}</p>
       </div>
     </div>`;
-  return sendEmail(to, "Réinitialisation de votre mot de passe HostPro", html);
+  return sendEmail(to, "Réinitialisation de votre mot de passe Host Pro", html);
 }
 
 export function sendTeamInviteEmail(
@@ -134,22 +134,22 @@ export function sendTeamInviteEmail(
   const html = `
     <div style="${baseStyle}">
       <div style="background:#1d4ed8;padding:32px;text-align:center;">
-        <h1 style="color:#fff;margin:0;font-size:24px;">Invitation HostPro</h1>
+        <h1 style="color:#fff;margin:0;font-size:24px;">Invitation Host Pro</h1>
       </div>
       <div style="padding:32px;">
-        <p>${inviterName} vous invite à rejoindre l'espace <strong>${tenantName}</strong> sur HostPro.</p>
+        <p>${inviterName} vous invite à rejoindre l'espace <strong>${tenantName}</strong> sur Host Pro.</p>
         <p>Vos identifiants temporaires :</p>
         <div style="background:#f3f4f6;padding:16px;border-radius:8px;margin:16px 0;">
           <p style="margin:4px 0;"><strong>Email :</strong> ${to}</p>
           <p style="margin:4px 0;"><strong>Mot de passe temporaire :</strong> <code>${tempPassword}</code></p>
         </div>
         <p style="text-align:center;margin:32px 0;">
-          <a href="${APP_URL}/login" style="${btnStyle}">Accéder à HostPro</a>
+          <a href="${APP_URL}/login" style="${btnStyle}">Accéder à Host Pro</a>
         </p>
         <p style="color:#dc2626;font-size:13px;">⚠️ Changez votre mot de passe dès votre première connexion.</p>
       </div>
     </div>`;
-  return sendEmail(to, `Invitation à rejoindre ${tenantName} sur HostPro`, html);
+  return sendEmail(to, `Invitation à rejoindre ${tenantName} sur Host Pro`, html);
 }
 
 export function sendPasswordChangedEmail(to: string): Promise<SendResult> {
@@ -159,7 +159,7 @@ export function sendPasswordChangedEmail(to: string): Promise<SendResult> {
         <h1 style="color:#fff;margin:0;font-size:22px;">Mot de passe modifié</h1>
       </div>
       <div style="padding:32px;">
-        <p>Votre mot de passe HostPro a été modifié avec succès.</p>
+        <p>Votre mot de passe Host Pro a été modifié avec succès.</p>
         <p style="color:#dc2626;"><strong>Si vous n'êtes pas à l'origine de ce changement, contactez immédiatement le support.</strong></p>
         <p style="text-align:center;margin:24px 0;">
           <a href="mailto:support@hostpro.fr" style="${btnStyle}">Contacter le support</a>
@@ -167,7 +167,7 @@ export function sendPasswordChangedEmail(to: string): Promise<SendResult> {
         <p style="color:#6b7280;font-size:12px;">Heure : ${new Date().toLocaleString("fr-FR")} UTC</p>
       </div>
     </div>`;
-  return sendEmail(to, "Votre mot de passe HostPro a été modifié", html);
+  return sendEmail(to, "Votre mot de passe Host Pro a été modifié", html);
 }
 
 export function sendBookingConfirmationEmail(

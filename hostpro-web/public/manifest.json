@@ -1,6 +1,6 @@
 {
-  "name": "HostPro — Gestion Locative",
-  "short_name": "HostPro",
+  "name": "Host Pro — Gestion Locative",
+  "short_name": "Host Pro",
   "description": "Plateforme PMS premium pour gestionnaires locatifs saisonniers — propriétés, réservations, messages.",
   "start_url": "/dashboard",
   "scope": "/",
@@ -34,7 +34,7 @@
       "sizes": "1200x630",
       "type": "image/png",
       "form_factor": "wide",
-      "label": "HostPro Dashboard"
+      "label": "Host Pro Dashboard"
     }
   ],
 

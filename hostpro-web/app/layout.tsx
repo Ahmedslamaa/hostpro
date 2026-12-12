@@ -30,12 +30,12 @@ export const viewport: Viewport = {
 // ── Metadata ──────────────────────────────────────────────────────────────────
 export const metadata: Metadata = {
   title: {
-    default: "HostPro",
-    template: "%s — HostPro",
+    default: "Host Pro",
+    template: "%s — Host Pro",
   },
   description: "PMS premium pour gestionnaires locatifs saisonniers — propriétés, réservations, messages unifiés.",
-  applicationName: "HostPro",
-  authors: [{ name: "HostPro" }],
+  applicationName: "Host Pro",
+  authors: [{ name: "Host Pro" }],
   keywords: ["gestion locative", "airbnb", "booking", "pms", "property management"],
   metadataBase: new URL(APP_URL),
   robots: { index: false, follow: false },
@@ -43,15 +43,10 @@ export const metadata: Metadata = {
 
   // ── Icons ──────────────────────────────────────────────────────────────────
   icons: {
-    icon: [
-      { url: "/icon-16.png?v=4",  sizes: "16x16",  type: "image/png" },
-      { url: "/icon-32.png?v=4",  sizes: "32x32",  type: "image/png" },
-      { url: "/icon-48.png?v=4",  sizes: "48x48",  type: "image/png" },
-      { url: "/icon-96.png?v=4",  sizes: "96x96",  type: "image/png" },
-      { url: "/icon-192.png?v=4", sizes: "192x192",type: "image/png" },
-      { url: "/icon-512.png?v=4", sizes: "512x512",type: "image/png" },
-    ],
-    shortcut: "/favicon.ico?v=4",
+    // Onglet du navigateur sans logo (icône transparente). Les icônes d'écran
+    // d'accueil (Apple, PWA) restent celles de la marque.
+    icon: [{ url: "/favicon-blank.png?v=5", sizes: "32x32", type: "image/png" }],
+    shortcut: "/favicon-blank.png?v=5",
     apple: [
       { url: "/icon-180.png?v=4",  sizes: "180x180",  type: "image/png" },
       { url: "/icon-167.png?v=4",  sizes: "167x167",  type: "image/png" },
@@ -68,7 +63,7 @@ export const metadata: Metadata = {
   // ── Apple Web App ──────────────────────────────────────────────────────────
   appleWebApp: {
     capable: true,
-    title: "HostPro",
+    title: "Host Pro",
     statusBarStyle: "black-translucent",
     startupImage: [
       { url: "/apple-splash-2048-2732.png", media: "(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2)" },
@@ -86,16 +81,16 @@ export const metadata: Metadata = {
     type: "website",
     locale: "fr_FR",
     url: APP_URL,
-    siteName: "HostPro",
-    title: "HostPro — Gestion Locative",
+    siteName: "Host Pro",
+    title: "Host Pro — Gestion Locative",
     description: "PMS premium pour gestionnaires locatifs saisonniers.",
-    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "HostPro" }],
+    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "Host Pro" }],
   },
 
   // ── Twitter ────────────────────────────────────────────────────────────────
   twitter: {
     card: "summary_large_image",
-    title: "HostPro — Gestion Locative",
+    title: "Host Pro — Gestion Locative",
     description: "PMS premium pour gestionnaires locatifs saisonniers.",
     images: ["/og-image.png"],
   },

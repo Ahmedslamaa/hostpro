@@ -1,4 +1,4 @@
-// HostPro — Stockage objet Cloudflare R2 (API compatible S3).
+// Host Pro — Stockage objet Cloudflare R2 (API compatible S3).
 // Remplace l'écriture sur disque local, incompatible avec le filesystem
 // éphémère des fonctions serverless Vercel (les fichiers écrits en local
 // disparaissent au redéploiement / cold start suivant).

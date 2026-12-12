@@ -1,4 +1,4 @@
-// HostPro — OAuth 2.0 "Connexion avec Google" (Authorization Code flow).
+// Host Pro — OAuth 2.0 "Connexion avec Google" (Authorization Code flow).
 // Nécessite GOOGLE_CLIENT_ID et GOOGLE_CLIENT_SECRET (Google Cloud Console > APIs & Services > Identifiants).
 
 const GOOGLE_AUTH_URL  = "https://accounts.google.com/o/oauth2/v2/auth";

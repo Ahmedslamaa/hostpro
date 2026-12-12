@@ -158,13 +158,13 @@ export function PWAInstallPrompt() {
         background: INK,
         display: 'flex', alignItems: 'center', justifyContent: 'center',
       }}>
-        <img src="/icon-192.png" alt="HostPro" width={52} height={52} style={{ display: 'block' }} />
+        <img src="/icon-192.png" alt="Host Pro" width={52} height={52} style={{ display: 'block' }} />
       </div>
 
       {/* Text */}
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ fontFamily: SANS, fontWeight: 800, fontSize: 14, color: INK, marginBottom: 2 }}>
-          Installer HostPro
+          Installer Host Pro
         </div>
         <div style={{ fontFamily: SANS, fontSize: 12, color: SOFT, lineHeight: 1.4 }}>
           Accès rapide depuis votre bureau

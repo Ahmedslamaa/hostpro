@@ -1,6 +1,6 @@
 /**
  * Générateur/parseur iCal minimal (RFC 5545, sous-ensemble VEVENT) — pas de
- * dépendance externe. Suffisant pour l'export HostPro → plateformes externes
+ * dépendance externe. Suffisant pour l'export Host Pro → plateformes externes
  * et l'import des flux Airbnb/Booking/Abritel (qui n'exposent que des blocs de
  * disponibilité simples : DTSTART/DTEND/SUMMARY/UID).
  */
@@ -20,7 +20,7 @@ export function generateICS(events: IcsEvent[], calendarName: string): string {
   const lines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//HostPro//Calendar Export//FR",
+    "PRODID:-//Host Pro//Calendar Export//FR",
     `X-WR-CALNAME:${calendarName.replace(/[\r\n]/g, " ")}`,
     "CALSCALE:GREGORIAN",
   ];

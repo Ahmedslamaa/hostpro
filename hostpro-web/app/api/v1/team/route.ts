@@ -83,7 +83,7 @@ export async function POST(req: NextRequest) {
       db.user.findUnique({ where: { id: auth.sub }, select: { full_name: true } }),
       db.tenant.findUnique({ where: { id: tenantId }, select: { name: true } }),
     ]);
-    await sendTeamInviteEmail(email, inviter?.full_name ?? "Un administrateur", tempPassword, tenant?.name ?? "HostPro").catch((e) =>
+    await sendTeamInviteEmail(email, inviter?.full_name ?? "Un administrateur", tempPassword, tenant?.name ?? "Host Pro").catch((e) =>
       console.error("[team/invite] échec envoi email d'invitation", e instanceof Error ? e.message : e)
     );
   }

@@ -467,8 +467,8 @@ function RateManager({ properties }: { properties: Property[] }) {
   return (
     <div className="space-y-4">
       <div className="bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 text-xs text-amber-800">
-        Ces valeurs sont des <strong>tarifs de référence</strong> enregistrés dans HostPro pour votre propre suivi.
-        HostPro n'a pas d'accès API pour pousser automatiquement un prix vers Airbnb, Booking.com ou Abritel —
+        Ces valeurs sont des <strong>tarifs de référence</strong> enregistrés dans Host Pro pour votre propre suivi.
+        Host Pro n'a pas d'accès API pour pousser automatiquement un prix vers Airbnb, Booking.com ou Abritel —
         reportez ces montants manuellement dans chaque extranet.
       </div>
       {error && <div className="bg-red-50 border border-red-200 rounded-xl px-4 py-2 text-xs text-red-700">{error}</div>}

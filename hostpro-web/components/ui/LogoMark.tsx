@@ -4,7 +4,7 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 
 /**
- * HostPro — logo principal.
+ * Host Pro — logo principal.
  * Rend l'icône de marque officielle SEULE, sans texte accolé. Utilise le PNG
  * pré-rasterisé (icon-128.png, identique au SVG source) pour un rendu net aux
  * petites tailles — le SVG avec filtres (drop-shadow) s'aplatit en <img> à <80px.
@@ -31,7 +31,7 @@ export const LogoMark = React.forwardRef<
     // eslint-disable-next-line @next/next/no-img-element
     <img
       src="/icon-128.png"
-      alt="HostPro"
+      alt="Host Pro"
       width={s}
       height={s}
       draggable={false}

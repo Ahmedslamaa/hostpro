@@ -10,7 +10,7 @@ const FETCH_TIMEOUT_MS = 10_000;
 
 /**
  * Importe les événements d'un flux iCal externe (Airbnb/Booking/Abritel/...)
- * et les reflète en réservations HostPro. Best-effort par événement : un
+ * et les reflète en réservations Host Pro. Best-effort par événement : un
  * VEVENT invalide ne bloque pas les autres. Idempotent via la contrainte
  * unique (property_id, external_id) — un import répété met juste à jour les
  * dates, il ne duplique jamais la réservation.

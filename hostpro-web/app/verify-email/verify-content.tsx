@@ -42,7 +42,7 @@ export function VerifyEmailContent() {
 
   const VIEWS: Record<Status, { icon: string; color: string; title: string; body: string }> = {
     loading: { icon: "…", color: "#8A6B76", title: "Vérification en cours", body: "Un instant, nous confirmons votre adresse email." },
-    verified: { icon: "✓", color: "#276749", title: "Adresse vérifiée", body: "Votre compte est confirmé. Vous pouvez maintenant profiter de toutes les fonctionnalités de HostPro." },
+    verified: { icon: "✓", color: "#276749", title: "Adresse vérifiée", body: "Votre compte est confirmé. Vous pouvez maintenant profiter de toutes les fonctionnalités de Host Pro." },
     already: { icon: "✓", color: "#276749", title: "Déjà vérifiée", body: "Cette adresse email a déjà été confirmée. Aucune action supplémentaire nécessaire." },
     invalid: { icon: "!", color: ROSE, title: "Lien invalide ou expiré", body: "Ce lien de vérification n'est plus valide. Connectez-vous et demandez un nouvel email depuis votre tableau de bord." },
     error: { icon: "!", color: ROSE, title: "Une erreur est survenue", body: "Impossible de vérifier votre adresse pour le moment. Réessayez dans quelques instants." },

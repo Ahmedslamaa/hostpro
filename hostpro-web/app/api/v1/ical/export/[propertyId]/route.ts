@@ -27,8 +27,8 @@ export async function GET(req: NextRequest, { params }: { params: { propertyId: 
   });
 
   const ics = generateICS(
-    reservations.map((r) => ({ uid: `hostpro-${r.id}@hostpro.fr`, start: r.check_in, end: r.check_out, summary: "Réservé (HostPro)" })),
-    `HostPro — ${property.name}`
+    reservations.map((r) => ({ uid: `hostpro-${r.id}@hostpro.fr`, start: r.check_in, end: r.check_out, summary: "Réservé (Host Pro)" })),
+    `Host Pro — ${property.name}`
   );
 
   return new NextResponse(ics, {

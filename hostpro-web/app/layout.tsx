@@ -43,23 +43,20 @@ export const metadata: Metadata = {
 
   // ── Icons ──────────────────────────────────────────────────────────────────
   icons: {
-    // Icônes issues du kit logo officiel (public/brand/).
-    icon: [
-      { url: "/favicon.ico?v=6", sizes: "any" },
-      { url: "/brand/hostpro-icon.svg?v=6", type: "image/svg+xml" },
-      { url: "/favicon-32.png?v=6", sizes: "32x32", type: "image/png" },
-    ],
-    shortcut: "/favicon.ico?v=6",
+    // Onglet du navigateur sans logo (icône transparente). Les icônes d'écran
+    // d'accueil (Apple, PWA) restent celles de la marque.
+    icon: [{ url: "/favicon-blank.png?v=5", sizes: "32x32", type: "image/png" }],
+    shortcut: "/favicon-blank.png?v=5",
     apple: [
-      { url: "/icon-180.png?v=6",  sizes: "180x180",  type: "image/png" },
-      { url: "/icon-167.png?v=6",  sizes: "167x167",  type: "image/png" },
-      { url: "/icon-152.png?v=6",  sizes: "152x152",  type: "image/png" },
-      { url: "/icon-144.png?v=6",  sizes: "144x144",  type: "image/png" },
-      { url: "/icon-128.png?v=6",  sizes: "128x128",  type: "image/png" },
-      { url: "/icon-96.png?v=6",   sizes: "96x96",    type: "image/png" },
+      { url: "/icon-180.png?v=4",  sizes: "180x180",  type: "image/png" },
+      { url: "/icon-167.png?v=4",  sizes: "167x167",  type: "image/png" },
+      { url: "/icon-152.png?v=4",  sizes: "152x152",  type: "image/png" },
+      { url: "/icon-144.png?v=4",  sizes: "144x144",  type: "image/png" },
+      { url: "/icon-128.png?v=4",  sizes: "128x128",  type: "image/png" },
+      { url: "/icon-96.png?v=4",   sizes: "96x96",    type: "image/png" },
     ],
     other: [
-      { rel: "mask-icon", url: "/icon-maskable-192.png?v=6", color: "#2E1A24" },
+      { rel: "mask-icon", url: "/icon-maskable-192.png?v=4", color: "#BC0046" },
     ],
   },
 
@@ -101,7 +98,7 @@ export const metadata: Metadata = {
   // ── MS Tiles ───────────────────────────────────────────────────────────────
   other: {
     "mobile-web-app-capable":           "yes",
-    "msapplication-TileColor":          "#2E1A24",
+    "msapplication-TileColor":          "#5C0A22",
     "msapplication-TileImage":          "/icon-144.png",
     "msapplication-config":             "/browserconfig.xml",
     "msapplication-tap-highlight":      "no",

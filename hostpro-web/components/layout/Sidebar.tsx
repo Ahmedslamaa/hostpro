@@ -14,7 +14,6 @@ import {
   TrendingUp, Zap, Sparkles, BarChart2, Receipt, Plug, GitMerge, Lock,
   CreditCard, type LucideProps,
 } from "lucide-react";
-import { BrandLogo } from "@/components/ui/BrandLogo";
 
 type LucideIcon = ForwardRefExoticComponent<Omit<LucideProps, "ref"> & RefAttributes<SVGSVGElement>>;
 
@@ -130,7 +129,7 @@ export function Sidebar({ mobile = false }: { mobile?: boolean } = {}) {
         }}>
           {!collapsed && (
             <Link href="/dashboard" style={{ display: "inline-flex", alignItems: "center", gap: 10, textDecoration: "none" }}>
-              <span style={{ padding: "6px 0", display: "inline-flex" }}><BrandLogo height={22} /></span>
+              <span className="hp-wordmark" style={{ fontSize: 21, padding: "6px 0" }}>Host <span className="hp-wordmark-pro">Pro</span></span>
             </Link>
           )}
           {!mobile && <button

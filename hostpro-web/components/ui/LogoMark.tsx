@@ -5,8 +5,10 @@ import { cn } from "@/lib/utils";
 
 /**
  * Host Pro — logo principal.
- * Rend l'icône officielle du kit logo (public/brand/hostpro-icon.svg), seule.
- * Pour le logotype complet « Host Pro », utiliser <BrandLogo />.
+ * Rend l'icône de marque officielle SEULE, sans texte accolé. Utilise le PNG
+ * pré-rasterisé (icon-128.png, identique au SVG source) pour un rendu net aux
+ * petites tailles — le SVG avec filtres (drop-shadow) s'aplatit en <img> à <80px.
+ * Ne pas ajouter de wordmark à côté — c'est le design validé.
  */
 interface LogoMarkProps {
   variant?: "color" | "mono-dark" | "mono-light" | "wordmark" | "light" | "dark";
@@ -28,7 +30,7 @@ export const LogoMark = React.forwardRef<
   const img = (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src="/brand/hostpro-icon.svg?v=6"
+      src="/icon-128.png"
       alt="Host Pro"
       width={s}
       height={s}

@@ -158,7 +158,7 @@ export function PWAInstallPrompt() {
         background: INK,
         display: 'flex', alignItems: 'center', justifyContent: 'center',
       }}>
-        <img src="/icon-192.png?v=6" alt="Host Pro" width={52} height={52} style={{ display: 'block' }} />
+        <img src="/icon-192.png" alt="Host Pro" width={52} height={52} style={{ display: 'block' }} />
       </div>
 
       {/* Text */}

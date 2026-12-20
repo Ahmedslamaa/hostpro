@@ -5,7 +5,6 @@ import { PLANS } from "@/lib/plans";
 import { SupportBot } from "@/components/support/SupportBot";
 import { scriptFont } from "@/lib/fonts";
 import { CalendarDays, RefreshCw, TrendingUp, MessageCircle, Wrench, Users, Bot, BarChart3, Receipt, Sparkles, Feather, Clock, CreditCard, Unlock, ArrowRight, Layers } from "lucide-react";
-import { BrandLogo } from "@/components/ui/BrandLogo";
 
 /* ── Charte Host Pro — refonte 2026 (Figtree, boutons pilules, fonds clairs) ── */
 const PRIMARY = "#C51950";
@@ -387,7 +386,7 @@ export default function LandingPage() {
   return (
     <div style={{ width: "100%", background: "#fff", fontFamily: "var(--font-body)", color: INK }}>
       <style dangerouslySetInnerHTML={{ __html: `
-        .lp-nav-link { font-size: 15px; font-weight: 500; color: ${INK}; text-decoration: none; padding: 8px 4px; white-space: nowrap; transition: color .26s ease; }
+        .lp-nav-link { font-size: 15px; font-weight: 500; color: ${INK}; text-decoration: none; padding: 8px 4px; transition: color .26s ease; }
         .lp-nav-link:hover { color: ${PRIMARY}; }
         .lp-crowd { color: #fff !important; border: 0; text-decoration: none; font-weight: 700; letter-spacing: .01em;
           background: linear-gradient(120deg, #E9C46A 0%, #D4A23C 40%, #B8862B 70%, #D9AE4E 100%); background-size: 200% 100%;
@@ -798,7 +797,7 @@ export default function LandingPage() {
           .lp-section { padding: 72px 20px; }
           .lp-nav { padding: 12px 16px !important; gap: 10px !important; }
           .lp-nav .hp-btn-sm { padding: 8px 13px; font-size: 13.5px; }
-          .lp-nav .lp-logo { height: 21px !important; width: auto !important; }
+          .lp-nav .hp-wordmark { font-size: 20px !important; }
           .lp-nav-links, .lp-nav-login { display: none !important; }
           .lp-footer { flex-direction: column; text-align: center; }
           .lp-features { grid-template-columns: repeat(3, 1fr); gap: 8px; }
@@ -821,7 +820,7 @@ export default function LandingPage() {
         background: scrolled ? undefined : "transparent",
       }}>
         <Link href="/" style={{ display: "inline-flex", alignItems: "center", gap: 10, textDecoration: "none", flexShrink: 0 }}>
-          <BrandLogo height={24} className="lp-logo" priority />
+          <span className="hp-wordmark" style={{ fontSize: 22 }}>Host <span className="hp-wordmark-pro">Pro</span></span>
         </Link>
         <nav className="lp-nav-links" style={{ display: "flex", gap: 26 }}>
           <a href="#fonctionnalites" className="lp-nav-link">Fonctionnalités</a>
@@ -1188,7 +1187,7 @@ export default function LandingPage() {
       <footer style={{ padding: "40px 48px 48px", borderTop: `1px solid ${LINE}` }}>
         <div className="lp-footer" style={{ ...wrap, display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 20 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            <BrandLogo height={22} />
+            <span className="hp-wordmark" style={{ fontSize: 20 }}>Host <span className="hp-wordmark-pro">Pro</span></span>
           </div>
           <div style={{ display: "flex", gap: 24, fontSize: 15, flexWrap: "wrap", justifyContent: "center" }}>
             <a href="#fonctionnalites" className="lp-nav-link">Fonctionnalités</a>

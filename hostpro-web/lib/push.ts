@@ -45,7 +45,7 @@ export async function sendPushToUser(
           title,
           body,
           url: url ?? "/messages",
-          icon: "/icon-192.png",
+          icon: "/hostpro-logo.svg",
         })
       )
     )

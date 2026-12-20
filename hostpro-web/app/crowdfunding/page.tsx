@@ -4,7 +4,6 @@ import {
   Bell, ArrowRight, MapPin, Building2, Users, Wallet, LineChart, KeyRound, Search, HandCoins,
   CalendarCheck, Repeat, ShieldCheck, AlertTriangle, FileText, Sun, Plane, Trophy, Eye, Sparkles, Check,
 } from "lucide-react";
-import { BrandLogo } from "@/components/ui/BrandLogo";
 
 export const metadata = {
   title: "Investir ensemble sur la Côte d'Azur — Crowdfunding Host Pro",
@@ -164,7 +163,7 @@ export default function CrowdfundingPage() {
       <div className="cf-wrap">
         <header className="cf-top">
           <Link href="/" style={{ textDecoration: "none" }}>
-            <BrandLogo height={24} />
+            <span className="hp-wordmark" style={{ fontSize: 22 }}>Host <span className="hp-wordmark-pro">Pro</span></span>
           </Link>
           <Link href="/" className="cf-back">← Retour au site</Link>
         </header>

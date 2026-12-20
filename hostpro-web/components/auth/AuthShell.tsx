@@ -1,6 +1,5 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { BrandLogo } from "@/components/ui/BrandLogo";
 
 // Coque commune Connexion / Inscription.
 // Gauche : panneau photo (terrasse vue mer) avec carte produit flottante — émotion + preuve concrète.
@@ -43,7 +42,6 @@ const AUTH_CSS = `
     color: #fff; font-size: 14px; font-weight: 500; text-decoration: none; transition: background .25s ease;
   }
   .au-glass:hover { background: rgba(255,255,255,.24); }
-  .au-logo-chip { display: inline-flex; padding: 9px 16px; border-radius: 999px; background: rgba(255,255,255,.9); box-shadow: 0 6px 20px rgba(46,26,36,.14); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
 
   .au-float { position: relative; align-self: flex-end; width: 310px; margin-top: 28px; }
   .au-card {
@@ -143,7 +141,7 @@ const AUTH_CSS = `
 function Logo({ size = 22 }: { size?: number }) {
   return (
     <Link href="/" style={{ display: "inline-flex", alignItems: "center", textDecoration: "none" }}>
-      <BrandLogo height={size + 2} />
+      <span className="hp-wordmark" style={{ fontSize: size }}>Host <span className="hp-wordmark-pro">Pro</span></span>
     </Link>
   );
 }
@@ -176,7 +174,7 @@ export function AuthShell({
         <img className="au-brand-img" src="/hero-terrasse.webp" alt="" aria-hidden="true" />
 
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-          <span className="au-logo-chip"><Logo size={20} /></span>
+          <Logo />
           <Link href="/" className="au-glass">← Retour au site</Link>
         </div>
 

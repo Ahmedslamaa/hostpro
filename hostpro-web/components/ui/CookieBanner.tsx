@@ -55,7 +55,7 @@ export function CookieBanner() {
           <div className="flex-1">
             <h3 className="font-bold text-[#2A0E1B] text-sm">Vos données, votre contrôle</h3>
             <p className="text-xs text-[#8A6B76] mt-1 leading-relaxed">
-              HOST PRO utilise des cookies pour garantir le fonctionnement de la plateforme et améliorer votre expérience.
+              Host Pro utilise des cookies pour garantir le fonctionnement de la plateforme et améliorer votre expérience.
               Conformément au{" "}
               <strong className="text-[#2A0E1B]">RGPD</strong> et à la directive ePrivacy, vous pouvez personnaliser vos préférences.{" "}
               <Link href="/privacy" className="text-[#C51950] hover:underline font-medium">

@@ -139,6 +139,7 @@ export function SeoLanding({ page }: { page: SeoPage }) {
             <Link key={c.slug} href={`/${c.slug}`}>Gestion locative {c.city}</Link>
           ))}
           {page.slug !== CONCIERGERIE_PAGE.slug && <Link href={`/${CONCIERGERIE_PAGE.slug}`}>Logiciel conciergerie Airbnb</Link>}
+          <Link href="/guides">Guides pratiques</Link>
         </footer>
       </div>
     </div>

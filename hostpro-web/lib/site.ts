@@ -8,5 +8,8 @@ export const SEO_LANDING_PATHS = [
   "/logiciel-gestion-locative/antibes",
   "/logiciel-gestion-locative/monaco",
   "/logiciel-conciergerie-airbnb",
+  "/guides",
+  "/guides/taxe-de-sejour-nice",
+  "/guides/numero-enregistrement-meuble-de-tourisme",
 ];
 export const INDEXABLE_PATHS = ["/", "/cgu", "/privacy", ...SEO_LANDING_PATHS];

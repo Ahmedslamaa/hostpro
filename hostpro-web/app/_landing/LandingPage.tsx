@@ -1202,6 +1202,7 @@ export default function LandingPage() {
             <Link href="/logiciel-gestion-locative/antibes" className="lp-nav-link" style={{ fontSize: 14, padding: 0 }}>Antibes</Link>
             <Link href="/logiciel-gestion-locative/monaco" className="lp-nav-link" style={{ fontSize: 14, padding: 0 }}>Monaco</Link>
             <Link href="/logiciel-conciergerie-airbnb" className="lp-nav-link" style={{ fontSize: 14, padding: 0 }}>Logiciel conciergerie Airbnb</Link>
+            <Link href="/guides" className="lp-nav-link" style={{ fontSize: 14, padding: 0 }}>Guides</Link>
           </nav>
           <span style={{ fontSize: 14, color: MUTED }}>© 2026 Host Pro — Tous droits réservés. Marque, textes, visuels et interface protégés&nbsp;: toute reproduction est interdite.</span>
         </div>

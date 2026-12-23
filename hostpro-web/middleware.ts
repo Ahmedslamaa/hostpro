@@ -16,6 +16,7 @@ const PUBLIC_PATHS = [
   "/crowdfunding",
   "/logiciel-gestion-locative",
   "/logiciel-conciergerie-airbnb",
+  "/guides",
   "/api/v1/auth/login",
   "/api/v1/auth/register",
   "/api/v1/auth/refresh",

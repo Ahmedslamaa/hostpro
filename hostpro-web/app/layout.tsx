@@ -4,6 +4,7 @@ import { CookieBanner } from "@/components/ui/CookieBanner";
 import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
 import { PWAInstallPrompt } from "@/components/PWAInstallPrompt";
 import "./globals.css";
+import { SITE_URL } from "@/lib/site";
 
 // Police unique de la plateforme — Figtree (Google Font, licence OFL).
 const font = Figtree({
@@ -12,7 +13,7 @@ const font = Figtree({
   display: "swap",
 });
 
-const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "https://hostpro-web-phi.vercel.app";
+const APP_URL = SITE_URL;
 
 // ── Viewport (separate export required in Next.js 14) ─────────────────────────
 export const viewport: Viewport = {
@@ -33,12 +34,12 @@ export const metadata: Metadata = {
     default: "Host Pro",
     template: "%s — Host Pro",
   },
-  description: "PMS premium pour gestionnaires locatifs saisonniers — propriétés, réservations, messages unifiés.",
+  description: "Logiciel de gestion locative saisonnière pour hôtes et conciergeries : réservations, ménages, messages et tarifs au même endroit.",
   applicationName: "Host Pro",
   authors: [{ name: "Host Pro" }],
-  keywords: ["gestion locative", "airbnb", "booking", "pms", "property management"],
+  keywords: ["logiciel gestion locative saisonnière", "logiciel conciergerie airbnb", "channel manager", "PMS location courte durée", "gestion airbnb Nice", "Côte d'Azur", "Monaco"],
   metadataBase: new URL(APP_URL),
-  robots: { index: false, follow: false },
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 } },
   manifest: "/manifest.json",
 
   // ── Icons ──────────────────────────────────────────────────────────────────
@@ -82,16 +83,16 @@ export const metadata: Metadata = {
     locale: "fr_FR",
     url: APP_URL,
     siteName: "Host Pro",
-    title: "Host Pro — Gestion Locative",
-    description: "PMS premium pour gestionnaires locatifs saisonniers.",
+    title: "Host Pro — Logiciel de gestion locative saisonnière",
+    description: "Réservations, ménages, messages et tarifs de vos locations saisonnières, depuis un seul écran.",
     images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "Host Pro" }],
   },
 
   // ── Twitter ────────────────────────────────────────────────────────────────
   twitter: {
     card: "summary_large_image",
-    title: "Host Pro — Gestion Locative",
-    description: "PMS premium pour gestionnaires locatifs saisonniers.",
+    title: "Host Pro — Logiciel de gestion locative saisonnière",
+    description: "Réservations, ménages, messages et tarifs de vos locations saisonnières, depuis un seul écran.",
     images: ["/og-image.png"],
   },
 

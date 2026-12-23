@@ -1,3 +1,4 @@
+import { INDEXABLE_PATHS } from "@/lib/site";
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { validateCsrf, setCsrfCookie } from "@/lib/csrf";
@@ -128,7 +129,7 @@ if (isProd) {
 }
 
 // ── Main middleware ───────────────────────────────────────────────────────────
-export function middleware(request: NextRequest) {
+function baseMiddleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   maybeCleanup();
@@ -267,3 +268,25 @@ export const config = {
     "/((?!_next/static|_next/image|favicon\\.ico|robots\\.txt|sitemap\\.xml).*)",
   ],
 };
+
+// ── SEO : domaine canonique + indexation limitée aux pages marketing ──────────
+export function middleware(request: NextRequest) {
+  const host = (request.headers.get("host") || "").toLowerCase();
+  // www.hostpro.fr → hostpro.fr (évite le contenu dupliqué)
+  if (host === "www.hostpro.fr") {
+    const url = request.nextUrl.clone();
+    url.host = "hostpro.fr";
+    url.port = "";
+    url.protocol = "https:";
+    return NextResponse.redirect(url, 308);
+  }
+  const res = baseMiddleware(request);
+  const { pathname } = request.nextUrl;
+  // Seules les pages marketing de hostpro.fr sont indexables ; app, auth,
+  // démo, API et domaines secondaires (*.vercel.app, previews) : noindex.
+  const isFile = /\.[a-z0-9]+$/i.test(pathname);
+  if (!isFile && (host !== "hostpro.fr" || !INDEXABLE_PATHS.includes(pathname))) {
+    res.headers.set("X-Robots-Tag", "noindex, nofollow");
+  }
+  return res;
+}

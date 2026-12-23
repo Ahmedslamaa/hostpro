@@ -3,8 +3,9 @@ import { LogoMark } from "@/components/ui/LogoMark";
 import { Shield, Lock, Eye, Database, Server, Globe, Mail } from "lucide-react";
 
 export const metadata = {
+  alternates: { canonical: "/privacy" },
   title: "Politique de confidentialité",
-  description: "Comment HOST PRO collecte, utilise et protège vos données personnelles.",
+  description: "Comment Host Pro collecte, utilise et protège vos données personnelles.",
 };
 
 function Section({ icon: Icon, title, children }: { icon: any; title: string; children: React.ReactNode }) {

@@ -3,6 +3,7 @@ import { LogoMark } from "@/components/ui/LogoMark";
 import { FileText, UserCheck, CreditCard, ShieldCheck, Server, Scale, Ban, Mail } from "lucide-react";
 
 export const metadata = {
+  alternates: { canonical: "/cgu" },
   title: "Conditions générales d'utilisation",
   description: "Règles d'utilisation de la plateforme Host Pro.",
 };

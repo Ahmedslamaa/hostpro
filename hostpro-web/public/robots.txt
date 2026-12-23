@@ -63,3 +63,5 @@ Allow: /
 Disallow: /api/
 Disallow: /dashboard
 Disallow: /settings
+
+Sitemap: https://hostpro.fr/sitemap.xml

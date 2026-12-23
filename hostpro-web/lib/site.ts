@@ -2,4 +2,11 @@
 export const SITE_URL = "https://hostpro.fr";
 
 /** Pages publiques autorisées à l'indexation Google. Tout le reste reçoit noindex. */
-export const INDEXABLE_PATHS = ["/", "/cgu", "/privacy"];
+export const SEO_LANDING_PATHS = [
+  "/logiciel-gestion-locative/nice",
+  "/logiciel-gestion-locative/cannes",
+  "/logiciel-gestion-locative/antibes",
+  "/logiciel-gestion-locative/monaco",
+  "/logiciel-conciergerie-airbnb",
+];
+export const INDEXABLE_PATHS = ["/", "/cgu", "/privacy", ...SEO_LANDING_PATHS];

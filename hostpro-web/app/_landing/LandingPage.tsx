@@ -1195,6 +1195,14 @@ export default function LandingPage() {
             <Link href="/privacy" className="lp-nav-link">Confidentialité</Link>
             <Link href="/cgu" className="lp-nav-link">CGU</Link>
           </div>
+          <nav aria-label="Host Pro sur la Riviera" className="lp-seo-links" style={{ flexBasis: "100%", display: "flex", gap: "8px 20px", flexWrap: "wrap", justifyContent: "center", fontSize: 14, color: MUTED }}>
+            <span style={{ fontWeight: 600, color: INK }}>Host Pro sur la Riviera :</span>
+            <Link href="/logiciel-gestion-locative/nice" className="lp-nav-link" style={{ fontSize: 14, padding: 0 }}>Gestion locative Nice</Link>
+            <Link href="/logiciel-gestion-locative/cannes" className="lp-nav-link" style={{ fontSize: 14, padding: 0 }}>Cannes</Link>
+            <Link href="/logiciel-gestion-locative/antibes" className="lp-nav-link" style={{ fontSize: 14, padding: 0 }}>Antibes</Link>
+            <Link href="/logiciel-gestion-locative/monaco" className="lp-nav-link" style={{ fontSize: 14, padding: 0 }}>Monaco</Link>
+            <Link href="/logiciel-conciergerie-airbnb" className="lp-nav-link" style={{ fontSize: 14, padding: 0 }}>Logiciel conciergerie Airbnb</Link>
+          </nav>
           <span style={{ fontSize: 14, color: MUTED }}>© 2026 Host Pro — Tous droits réservés. Marque, textes, visuels et interface protégés&nbsp;: toute reproduction est interdite.</span>
         </div>
       </footer>
